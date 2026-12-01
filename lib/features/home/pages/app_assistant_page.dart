@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -505,9 +506,8 @@ class _AppAssistantPanelState extends State<_AppAssistantPanel> {
     };
     if (page != null) {
       setState(() => _proposal = null);
-      await Navigator.of(
-        context,
-      ).push<void>(MaterialPageRoute(builder: (_) => page));
+      await Navigator.of(context)
+          .push<void>(MaterialPageRoute(builder: (_) => page));
       return;
     }
 
@@ -638,49 +638,34 @@ class _AppAssistantPanelState extends State<_AppAssistantPanel> {
         ),
       );
     }
-    final panelColors = ColorScheme.fromSeed(
-      seedColor: colors.primary,
-      brightness: Brightness.dark,
-    );
-    return Theme(
-      data: theme.copyWith(
-        colorScheme: panelColors,
-        textTheme: theme.textTheme.apply(
-          bodyColor: panelColors.onSurface,
-          displayColor: panelColors.onSurface,
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        _buildExpandedPanel(
+          context,
+          status ?? assistantName,
+          avatar,
+          canRename: status == null,
         ),
-      ),
-      child: Builder(
-        builder: (context) => Stack(
-          fit: StackFit.passthrough,
-          children: [
-            _buildExpandedPanel(
-              context,
-              status ?? assistantName,
-              avatar,
-              canRename: status == null,
-            ),
-            for (final isTop in [true, false])
-              Positioned(
-                top: isTop ? 0 : null,
-                bottom: isTop ? null : 0,
-                left: 0,
-                right: 0,
-                height: _dragBorderExtent,
-                child: _buildDragBorder(),
-              ),
-            for (final isLeft in [true, false])
-              Positioned(
-                top: _dragBorderExtent,
-                bottom: _dragBorderExtent,
-                left: isLeft ? 0 : null,
-                right: isLeft ? null : 0,
-                width: _dragBorderExtent,
-                child: _buildDragBorder(),
-              ),
-          ],
-        ),
-      ),
+        for (final isTop in [true, false])
+          Positioned(
+            top: isTop ? 0 : null,
+            bottom: isTop ? null : 0,
+            left: 0,
+            right: 0,
+            height: _dragBorderExtent,
+            child: _buildDragBorder(),
+          ),
+        for (final isLeft in [true, false])
+          Positioned(
+            top: _dragBorderExtent,
+            bottom: _dragBorderExtent,
+            left: isLeft ? 0 : null,
+            right: isLeft ? null : 0,
+            width: _dragBorderExtent,
+            child: _buildDragBorder(),
+          ),
+      ],
     );
   }
 
@@ -711,13 +696,16 @@ class _AppAssistantPanelState extends State<_AppAssistantPanel> {
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final proposal = _proposal;
-    return Material(
-      color: const Color(0xD92D2D32),
+    final media = MediaQuery.of(context);
+    final solid = media.highContrast || media.accessibleNavigation;
+    final radius = BorderRadius.circular(22);
+    final panel = Material(
+      color: solid ? colors.surface : colors.surface.withValues(alpha: .96),
       surfaceTintColor: Colors.transparent,
       elevation: 3,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: .65)),
+        borderRadius: radius,
+        side: BorderSide(color: solid ? colors.outline : colors.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -738,11 +726,26 @@ class _AppAssistantPanelState extends State<_AppAssistantPanel> {
                           : null,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall,
+                        child: Semantics(
+                          label: title,
+                          liveRegion: !canRename,
+                          excludeSemantics: true,
+                          child: AnimatedSwitcher(
+                            duration: media.disableAnimations
+                                ? Duration.zero
+                                : const Duration(milliseconds: 150),
+                            layoutBuilder: (current, previous) => Stack(
+                              alignment: AlignmentDirectional.centerStart,
+                              children: [...previous, ?current],
+                            ),
+                            child: Text(
+                              title,
+                              key: ValueKey(title),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -779,27 +782,25 @@ class _AppAssistantPanelState extends State<_AppAssistantPanel> {
                     ),
                   ),
                 if (_messages.isEmpty)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      spacing: 6,
-                      children: [
-                        for (final label in [
-                          AppAssistantDestination.newChat.label(l10n),
-                          AppAssistantDestination.search.label(l10n),
-                          AppAssistantDestination.creation.label(l10n),
-                          l10n.ryanAssistantDark,
-                          l10n.ryanAssistantLight,
-                        ])
-                          ActionChip(
-                            label: Text(label),
-                            visualDensity: VisualDensity.compact,
-                            onPressed: _busy
-                                ? null
-                                : () => unawaited(_send(shortcut: label)),
-                          ),
-                      ],
-                    ),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 2,
+                    children: [
+                      for (final label in [
+                        AppAssistantDestination.newChat.label(l10n),
+                        AppAssistantDestination.search.label(l10n),
+                        AppAssistantDestination.creation.label(l10n),
+                        l10n.ryanAssistantDark,
+                        l10n.ryanAssistantLight,
+                      ])
+                        ActionChip(
+                          label: Text(label),
+                          materialTapTargetSize: MaterialTapTargetSize.padded,
+                          onPressed: _busy
+                              ? null
+                              : () => unawaited(_send(shortcut: label)),
+                        ),
+                    ],
                   ),
                 for (final message in _messages)
                   Align(
@@ -873,51 +874,53 @@ class _AppAssistantPanelState extends State<_AppAssistantPanel> {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: SizedBox(
-              height: 1,
-              width: double.infinity,
-              child: CustomPaint(
-                painter: _AssistantInputDivider(
-                  colors.outlineVariant.withValues(alpha: .72),
-                ),
-              ),
-            ),
+          Divider(
+            height: 1,
+            indent: 12,
+            endIndent: 12,
+            color: colors.outlineVariant,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 4, 4),
             child: Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: _input,
-                    focusNode: _focus,
-                    enabled: !_busy,
-                    minLines: 1,
-                    maxLines: 2,
-                    maxLength: 1800,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      counterText: '',
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 9,
+                  child: Semantics(
+                    label: l10n.ryanAssistantInput,
+                    child: TextField(
+                      controller: _input,
+                      focusNode: _focus,
+                      enabled: !_busy,
+                      minLines: 1,
+                      maxLines: 2,
+                      maxLength: 1800,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        counterText: '',
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        filled: true,
+                        fillColor: colors.surfaceContainerHigh,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(color: colors.primary),
+                        ),
                       ),
-                      filled: true,
-                      fillColor: colors.surfaceContainerHigh,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _send(),
                     ),
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
                   ),
                 ),
                 IosIconButton(
                   icon: LucideIcons.arrowUp400,
                   minSize: 44,
+                  color: colors.primary,
                   tooltip: l10n.chatComposerSend,
                   onTap: _busy ? null : () => unawaited(_send()),
                 ),
@@ -927,28 +930,21 @@ class _AppAssistantPanelState extends State<_AppAssistantPanel> {
         ],
       ),
     );
+    if (solid) return panel;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        Positioned.fill(
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+        panel,
+      ],
+    );
   }
-}
-
-class _AssistantInputDivider extends CustomPainter {
-  const _AssistantInputDivider(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final y = size.height / 2;
-    for (double x = 0; x < size.width; x += 8) {
-      canvas.drawLine(
-        Offset(x, y),
-        Offset(math.min(x + 4, size.width), y),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_AssistantInputDivider oldDelegate) =>
-      oldDelegate.color != color;
 }
