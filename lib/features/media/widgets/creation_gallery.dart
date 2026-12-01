@@ -30,21 +30,27 @@ class CreationGallery extends StatefulWidget {
   const CreationGallery({
     super.key,
     required this.desktop,
-    required this.onOpenTopic,
+    this.onOpenTopic,
     this.onToggleRail,
+    this.belowMobileFilters,
     this.mobileQuery = '',
     this.favoritesOnly = false,
     this.artworkRequest,
     this.onArtworkOpened,
+    this.onPickReference,
+    this.selectedReferencePaths = const {},
   });
 
   final bool desktop;
   final String mobileQuery;
   final bool favoritesOnly;
-  final OpenCreationTopic onOpenTopic;
+  final OpenCreationTopic? onOpenTopic;
   final VoidCallback? onToggleRail;
+  final Widget? belowMobileFilters;
   final OpenCreationArtwork? artworkRequest;
   final VoidCallback? onArtworkOpened;
+  final ValueChanged<GenerationItemRow>? onPickReference;
+  final Set<String> selectedReferencePaths;
 
   @override
   CreationGalleryState createState() => CreationGalleryState();
@@ -447,9 +453,11 @@ class CreationGalleryState extends State<CreationGallery> {
     final l10n = AppLocalizations.of(context)!;
     final query = widget.desktop ? _search.text : widget.mobileQuery;
     final chat = context.read<ChatService?>();
+    final pickReference = widget.onPickReference;
+    final picking = pickReference != null;
     String? conversationTitle(String id) => chat?.getConversation(id)?.title;
     final items = media.galleryItems(
-      _filter,
+      picking ? CreationGalleryFilter.images : _filter,
       query,
       conversationTitle: conversationTitle,
       favoritesOnly: widget.favoritesOnly,
@@ -473,6 +481,7 @@ class CreationGalleryState extends State<CreationGallery> {
     }
     final colors = Theme.of(context).colorScheme;
     final mobileRecords = AppBrand.isVio && !widget.desktop;
+    final manageMobileWorks = mobileRecords && !picking;
     final selectedItems = items
         .where((item) => _selected.contains(item.id))
         .toList();
@@ -543,7 +552,7 @@ class CreationGalleryState extends State<CreationGallery> {
     final favoritesOnly =
         widget.favoritesOnly || _filter == CreationGalleryFilter.favorites;
     final includeArticles =
-        mobileRecords &&
+        manageMobileWorks &&
         !favoritesOnly &&
         !_showArticles &&
         _filter == CreationGalleryFilter.all;
@@ -644,30 +653,35 @@ class CreationGalleryState extends State<CreationGallery> {
                     item: item,
                     galleryTile: true,
                     desktop: widget.desktop,
-                    marked: _selecting ? _selected.contains(item.id) : null,
+                    marked: picking
+                        ? widget.selectedReferencePaths.contains(item.path)
+                        : _selecting
+                        ? _selected.contains(item.id)
+                        : null,
+                    allowMenu: !picking,
                     dragTarget: _reorderTarget == item.id,
-                    onSelectStart: mobileRecords && !_deleting
+                    onSelectStart: manageMobileWorks && !_deleting
                         ? (details) => _startRectangle(
                             index,
                             items,
                             details.globalPosition,
                           )
                         : null,
-                    onSelectUpdate: mobileRecords && !_deleting
+                    onSelectUpdate: manageMobileWorks && !_deleting
                         ? (details) {
                             if (_rectangleAnchor == null) return;
                             _updateRectangle(items, details.globalPosition);
                             _scrollAtDragEdge(items);
                           }
                         : null,
-                    onSelectEnd: mobileRecords && !_deleting
+                    onSelectEnd: manageMobileWorks && !_deleting
                         ? (_) {
                             if (_rectangleAnchor != null) {
                               _finishGesture();
                             }
                           }
                         : null,
-                    onReorderStart: mobileRecords && !_selecting
+                    onReorderStart: manageMobileWorks && !_selecting
                         ? (details) => setState(() {
                             _reorderId = item.id;
                             _reorderPointer = _touchPositions.keys.firstOrNull;
@@ -691,6 +705,10 @@ class CreationGalleryState extends State<CreationGallery> {
                       anchor: anchor,
                     ),
                     onOpen: () {
+                      if (pickReference != null) {
+                        pickReference(item);
+                        return;
+                      }
                       if (_deleting || _suppressPreview) return;
                       if (_reorderId != null) {
                         if (_reorderPointer == null) _finishGesture();
@@ -779,7 +797,7 @@ class CreationGalleryState extends State<CreationGallery> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.desktop)
+          if (!picking && widget.desktop)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 16, 0),
               child: LayoutBuilder(
@@ -854,44 +872,47 @@ class CreationGalleryState extends State<CreationGallery> {
                 },
               ),
             )
-          else if (AppBrand.isVio)
+          else if (!picking && AppBrand.isVio)
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 7),
-              child: Row(
-                children: [
-                  for (final (filter, icon, label) in [
-                    (
-                      CreationGalleryFilter.all,
-                      LucideIcons.layoutGrid,
-                      l10n.creationFilterAll,
-                    ),
-                    (
-                      CreationGalleryFilter.images,
-                      LucideIcons.image400,
-                      l10n.creationFilterImages,
-                    ),
-                    (
-                      CreationGalleryFilter.videos,
-                      LucideIcons.video400,
-                      l10n.creationFilterVideos,
-                    ),
-                    (
-                      null,
-                      LucideIcons.fileText400,
-                      l10n.creationFilterArticles,
-                    ),
-                  ])
-                    Expanded(
-                      child: Center(child: mobileFilter(filter, icon, label)),
-                    ),
-                  if (_selecting) ...[
-                    const SizedBox(width: 8),
-                    _buildSelectAllButton(l10n, items, selectedItems.length),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: SizedBox(
+                height: CreationMobileBar.rowHeight,
+                child: Row(
+                  children: [
+                    for (final (filter, icon, label) in [
+                      (
+                        CreationGalleryFilter.all,
+                        LucideIcons.layoutGrid,
+                        l10n.creationFilterAll,
+                      ),
+                      (
+                        CreationGalleryFilter.images,
+                        LucideIcons.image400,
+                        l10n.creationFilterImages,
+                      ),
+                      (
+                        CreationGalleryFilter.videos,
+                        LucideIcons.video400,
+                        l10n.creationFilterVideos,
+                      ),
+                      (
+                        null,
+                        LucideIcons.fileText400,
+                        l10n.creationFilterArticles,
+                      ),
+                    ])
+                      Expanded(
+                        child: Center(child: mobileFilter(filter, icon, label)),
+                      ),
+                    if (_selecting) ...[
+                      const SizedBox(width: 8),
+                      _buildSelectAllButton(l10n, items, selectedItems.length),
+                    ],
                   ],
-                ],
+                ),
               ),
             )
-          else
+          else if (!picking)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -945,6 +966,8 @@ class CreationGalleryState extends State<CreationGallery> {
                 ],
               ),
             ),
+          if (mobileRecords && widget.belowMobileFilters != null)
+            widget.belowMobileFilters!,
           Expanded(
             child: includeArticles && articleAttachments != null
                 ? FutureBuilder<List<ChatArticleAttachment>>(
@@ -1097,6 +1120,7 @@ class CreationArtworkTile extends StatefulWidget {
     this.showSource = false,
     this.marked,
     this.dragTarget = false,
+    this.allowMenu = true,
     this.onSelectStart,
     this.onSelectUpdate,
     this.onSelectEnd,
@@ -1113,6 +1137,7 @@ class CreationArtworkTile extends StatefulWidget {
   final bool showSource;
   final bool? marked;
   final bool dragTarget;
+  final bool allowMenu;
   final GestureLongPressStartCallback? onSelectStart;
   final GestureLongPressMoveUpdateCallback? onSelectUpdate;
   final GestureLongPressEndCallback? onSelectEnd;
@@ -1168,7 +1193,10 @@ class _CreationArtworkTileState extends State<CreationArtworkTile> {
           onSecondaryTapDown: widget.desktop
               ? (details) => openMenu(details.globalPosition & Size.zero)
               : null,
-          onLongPress: widget.desktop || widget.onSelectStart != null
+          onLongPress:
+              !widget.allowMenu ||
+                  widget.desktop ||
+                  widget.onSelectStart != null
               ? null
               : openMenu,
           onLongPressStart: widget.onSelectStart,

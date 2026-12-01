@@ -15,10 +15,12 @@ import '../../../core/services/fonts/font_archive.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_settings_rows.dart';
+import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../../shared/widgets/segmented_tabs.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../theme/app_heading_style.dart';
+import '../widgets/custom_theme_widgets.dart';
 
 class RyanChatFontsPage extends StatefulWidget {
   const RyanChatFontsPage({
@@ -36,34 +38,61 @@ class RyanChatFontsPage extends StatefulWidget {
 
 class _RyanChatFontsPageState extends State<RyanChatFontsPage> {
   RyanChatFontScript _script = RyanChatFontScript.chinese;
+  RyanChatTextRole _role = RyanChatTextRole.assistant;
   bool _importing = false;
+
+  Future<void> _updateConversation(
+    String sharedKey,
+    String Function(RyanChatTextRole) roleKey,
+    RyanChatTextRole role,
+    Object? value,
+  ) => context.read<ChatService>().updateConversationExtras(
+    widget.conversationId!,
+    (extras) {
+      final shared = extras.remove(sharedKey);
+      if (shared != null) {
+        for (final recipient in RyanChatTextRole.values) {
+          extras.putIfAbsent(roleKey(recipient), () => shared);
+        }
+      }
+      final key = roleKey(role);
+      if (value == null) {
+        extras.remove(key);
+      } else {
+        extras[key] = value;
+      }
+      return extras;
+    },
+  );
 
   Future<void> _select(RyanChatFontScript script, String? id) async {
     if (widget.appInterface) {
-      final settings = context.read<SettingsProvider>();
-      final family = settings
-          .ryanChatFonts(script)
-          .where((font) => font.id == id)
-          .firstOrNull
-          ?.family;
-      await settings.setAppFontSystemFamily(family);
-    } else if (widget.conversationId case final conversationId?) {
-      await context.read<ChatService>().updateConversationExtras(
-        conversationId,
-        (extras) {
-          final key = ConversationAppearance.fontKey(script);
-          if (id == null) {
-            extras.remove(key);
-          } else {
-            extras[key] = id;
-          }
-          return extras;
-        },
+      await context.read<SettingsProvider>().setRyanAppFont(script, id ?? '');
+    } else if (widget.conversationId != null) {
+      await _updateConversation(
+        ConversationAppearance.fontKey(script),
+        (role) => ConversationAppearance.fontKey(script, role),
+        _role,
+        id,
       );
     } else {
-      await context.read<SettingsProvider>().setRyanChatFont(script, id ?? '');
+      await context.read<SettingsProvider>().setRyanChatFont(
+        script,
+        id ?? '',
+        role: _role,
+      );
     }
   }
+
+  Future<void> _setTextColor(RyanChatTextRole role, int? argb) =>
+      widget.conversationId == null
+      ? context.read<SettingsProvider>().setRyanChatTextColor(argb, role: role)
+      : _updateConversation(
+          ConversationAppearance.textColorKey,
+          ConversationAppearance.textColorKeyFor,
+          role,
+          argb,
+        );
 
   Future<void> _import() async {
     if (_importing) return;
@@ -120,26 +149,27 @@ class _RyanChatFontsPageState extends State<RyanChatFontsPage> {
     final l10n = AppLocalizations.of(context)!;
     final settings = context.watch<SettingsProvider>();
     final conversationId = widget.conversationId;
-    final overrides = conversationId == null
-        ? (chinese: null, english: null)
-        : context.select<ChatService, RyanChatTypeface>(
+    final role = _role;
+    final appearance = conversationId == null
+        ? const ConversationAppearance()
+        : context.select<ChatService, ConversationAppearance>(
             (chat) => ConversationAppearance.fromExtras(
               chat.getConversation(conversationId)?.extras ?? const {},
-            ).fonts,
+            ),
           );
-    final typeface = settings.resolveRyanChatTypeface(overrides);
+    final overrides = appearance.fontsFor(role);
+    final typeface = settings.resolveRyanChatTypeface(overrides, role: role);
+    final globalColor = settings.ryanChatTextColorFor(role);
+    final localColor = appearance.textColorFor(role);
+    final activeColor = localColor ?? globalColor;
+    final editableColor = conversationId == null ? globalColor : localColor;
     final fonts = settings.ryanChatFonts(_script);
     final english = _script == RyanChatFontScript.english;
     final selected = widget.appInterface
-        ? settings.appFontFamily == null
-              ? ''
-              : fonts
-                    .where((font) => font.family == settings.appFontFamily)
-                    .firstOrNull
-                    ?.id
+        ? settings.ryanAppFontId(_script)
         : conversationId != null
         ? (english ? overrides.english : overrides.chinese)
-        : settings.ryanChatFontId(_script) ?? '';
+        : settings.ryanChatFontId(_script, role: role) ?? '';
     final colors = Theme.of(context).colorScheme;
     final previewStyle = Theme.of(
       context,
@@ -171,6 +201,20 @@ class _RyanChatFontsPageState extends State<RyanChatFontsPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
+            if (!widget.appInterface) ...[
+              SegmentedTabs(
+                tabs: [
+                  SegmentedTab(label: l10n.messageStyleSettingsPageRoleUser),
+                  SegmentedTab(
+                    label: l10n.messageStyleSettingsPageRoleAssistant,
+                  ),
+                ],
+                index: role.index,
+                onChanged: (index) =>
+                    setState(() => _role = RyanChatTextRole.values[index]),
+              ),
+              const SizedBox(height: 12),
+            ],
             SectionCard(
               padding: const EdgeInsets.all(16),
               child: Text(
@@ -178,10 +222,68 @@ class _RyanChatFontsPageState extends State<RyanChatFontsPage> {
                     ? '${l10n.ryanPersonalization} · ${l10n.settingsPageTitle}\nABCDEFGHIJKLMNOPQRSTUVWXYZ'
                     : '愿每一次聊天，都轻松一点。\nA quieter way to read and write.',
                 style: widget.appInterface
-                    ? previewStyle.copyWith(fontFamily: settings.appFontFamily)
-                    : applyRyanChatTypeface(previewStyle, typeface),
+                    ? applyRyanAppTypeface(
+                        previewStyle.copyWith(
+                          fontFamily: switch (Theme.of(context).platform) {
+                            TargetPlatform.iOS => '.SF UI Text',
+                            _ => 'Roboto',
+                          },
+                        ),
+                        settings.ryanAppTypeface,
+                      )
+                    : applyRyanChatTypeface(
+                        previewStyle.copyWith(
+                          color: activeColor == null
+                              ? null
+                              : Color(activeColor),
+                        ),
+                        typeface,
+                      ),
               ),
             ),
+            if (!widget.appInterface) ...[
+              const SizedBox(height: 12),
+              SectionCard(
+                child: IosNavRow(
+                  icon: Lucide.Palette,
+                  label: l10n.messageStyleSettingsPageTextColor,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircleAvatar(
+                        radius: 10,
+                        backgroundColor: activeColor == null
+                            ? colors.onSurface
+                            : Color(activeColor),
+                      ),
+                      if (editableColor != null)
+                        IosIconButton(
+                          icon: Lucide.RotateCcw,
+                          size: 18,
+                          minSize: 44,
+                          tooltip: l10n.assistantEditClearButton,
+                          onTap: () => _setTextColor(role, null),
+                        ),
+                    ],
+                  ),
+                  onTap: () async {
+                    final picked = await showAppColorPicker(
+                      context,
+                      title: l10n.messageStyleSettingsPageTextColor,
+                      initial: activeColor == null
+                          ? colors.onSurface
+                          : Color(activeColor),
+                    );
+                    if (mounted && picked != null) {
+                      await _setTextColor(
+                        role,
+                        picked.withValues(alpha: 1).toARGB32(),
+                      );
+                    }
+                  },
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             SegmentedTabs(
               tabs: [

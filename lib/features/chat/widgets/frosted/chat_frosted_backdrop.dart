@@ -111,11 +111,15 @@ class ChatBackdropSpec {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final local = context.watch<ConversationAppearance?>();
+    final global = context.select<SettingsProvider, ChatWallpaperAppearance?>(
+      (settings) => settings.ryanGlobalChatWallpaper,
+    );
     final appearance = context
         .select<AssistantProvider, ChatWallpaperAppearance>(
           (provider) => ConversationAppearance.resolveWallpaper(
             provider.currentAssistant,
             local,
+            global,
           ),
         );
     final settings = appearance.settings;

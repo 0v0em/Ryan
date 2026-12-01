@@ -50,7 +50,7 @@ class KelivoApplication : Application() {
 
     @Suppress("DEPRECATION")
     private fun bundledVoiceEngineId(): String? = try {
-        val service = ComponentName(packageName, "com.psyche.kelivo.voice.NailongSpeechService")
+        val service = ComponentName(packageName, "com.psyche.kelivo.voice.RyanSpeechService")
         packageManager.getServiceInfo(service, 0).takeIf { it.enabled }?.packageName
     } catch (_: PackageManager.NameNotFoundException) {
         null

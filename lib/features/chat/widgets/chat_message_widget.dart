@@ -1320,6 +1320,7 @@ class ChatMessageWidget extends StatefulWidget {
   final String? assistantName;
   final String? assistantAvatar; // path/url/emoji; null => use initial
   final VoidCallback? onPickAssistantAvatar;
+  final bool conversationAiIdentity;
   final bool showUserAvatar;
   final bool showTokenStats;
   final VoidCallback? onRegenerate;
@@ -1393,6 +1394,7 @@ class ChatMessageWidget extends StatefulWidget {
     this.assistantName,
     this.assistantAvatar,
     this.onPickAssistantAvatar,
+    this.conversationAiIdentity = false,
     this.showUserAvatar = true,
     this.showTokenStats = true,
     this.onRegenerate,
@@ -2131,11 +2133,26 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final userName = context.select<UserProvider, String>((u) => u.name);
-    final userAvatarType = context.select<UserProvider, String?>(
+    final (avatarVisibility, localType, localValue) = context
+        .select<ConversationAppearance?, (bool?, String?, String?)>(
+          (appearance) => (
+            appearance?.showUserAvatar,
+            appearance?.userAvatar?.type.name,
+            appearance?.userAvatar?.value,
+          ),
+        );
+    final globalType = context.select<UserProvider, String?>(
       (u) => u.avatarType,
     );
-    final userAvatarValue = context.select<UserProvider, String?>(
+    final globalValue = context.select<UserProvider, String?>(
       (u) => u.avatarValue,
+    );
+    final userAvatarType = localType ?? globalType;
+    final userAvatarValue = localValue ?? globalValue;
+    final showAvatar = avatarVisibility ?? widget.showUserAvatar;
+    Future<bool> editAvatar() => pickUserAvatarImage(
+      context,
+      conversationId: _usesRyanUserMenu ? widget.message.conversationId : null,
     );
     final userMessageSettings = context
         .select<
@@ -2181,7 +2198,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     );
     final showUserActions = userMessageSettings.showActions && !bubbleChat;
     final showHeader =
-        widget.showUserAvatar ||
+        showAvatar ||
         userMessageSettings.showName ||
         userMessageSettings.showTimestamp;
     final showVersionSwitcher = (widget.versionCount ?? 1) > 1;
@@ -2251,14 +2268,12 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                         ),
                     ],
                   ),
-                if (widget.showUserAvatar) ...[
+                if (showAvatar) ...[
                   const SizedBox(width: 8),
                   // User avatar
                   _withAvatarGallery(
                     _buildUserAvatar(userAvatarType, userAvatarValue, cs),
-                    _usesRyanUserMenu
-                        ? () => pickUserAvatarImage(context)
-                        : null,
+                    _usesRyanUserMenu ? editAvatar : null,
                   ),
                 ],
               ],
@@ -2435,7 +2450,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         ],
       ),
     );
-    if (!bubbleChat) return body;
+    if (!bubbleChat || !showAvatar) return body;
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2445,7 +2460,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           padding: const EdgeInsetsDirectional.only(top: 7, end: 16),
           child: _withAvatarGallery(
             _buildUserAvatar(userAvatarType, userAvatarValue, cs),
-            () => pickUserAvatarImage(context),
+            editAvatar,
           ),
         ),
       ],
@@ -2502,11 +2517,15 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
 
   Widget _withChatTypeface(BuildContext context, Widget child) {
     if (!AppBrand.isVio || !PlatformUtils.isMobileTarget) return child;
+    final role = widget.message.role == 'user'
+        ? RyanChatTextRole.user
+        : RyanChatTextRole.assistant;
     final overrides = context.select<ConversationAppearance?, RyanChatTypeface>(
-      (appearance) => appearance?.fonts ?? (chinese: null, english: null),
+      (appearance) =>
+          appearance?.fontsFor(role) ?? (chinese: null, english: null),
     );
     final fonts = context.select<SettingsProvider, RyanChatTypeface>(
-      (settings) => settings.resolveRyanChatTypeface(overrides),
+      (settings) => settings.resolveRyanChatTypeface(overrides, role: role),
     );
     if (fonts.chinese == null && fonts.english == null) return child;
     final inherited = DefaultTextStyle.of(context).style;
@@ -3569,6 +3588,65 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     ];
   }
 
+  Future<void> _renameConversationAi(String? name, bool showModel) async {
+    final chat = context.read<ChatService>();
+    final conversationId = widget.message.conversationId;
+    final l10n = AppLocalizations.of(context)!;
+    var draft = name ?? '';
+    var show = showModel;
+    final chosen = await showDialog<({String name, bool showModel})>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(l10n.ryanConversationAiName),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: draft,
+                autofocus: true,
+                onChanged: (value) => setState(() => draft = value),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.ryanConversationShowModel),
+                value: draft.trim().isEmpty || show,
+                onChanged: draft.trim().isEmpty
+                    ? null
+                    : (selected) => setState(() => show = selected ?? true),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, (name: draft.trim(), showModel: show)),
+              child: Text(MaterialLocalizations.of(context).saveButtonLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    await chat.updateConversationExtras(conversationId, (extras) {
+      if (chosen.name.isEmpty) {
+        extras.remove(ConversationAppearance.aiNameKey);
+      } else {
+        extras[ConversationAppearance.aiNameKey] = chosen.name;
+      }
+      if (chosen.name.isEmpty || chosen.showModel) {
+        extras.remove(ConversationAppearance.showAiModelKey);
+      } else {
+        extras[ConversationAppearance.showAiModelKey] = false;
+      }
+      return extras;
+    });
+  }
+
   Widget _buildAssistantMessage() {
     final cs = Theme.of(context).colorScheme;
     final fg = computeChatSurfaceForegroundPalette(context);
@@ -3618,6 +3696,26 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final modelDisplayName = context.select<SettingsProvider, String>(
       _resolveModelDisplayName,
     );
+    final (aiName, showAiModel) = widget.conversationAiIdentity
+        ? context.select<ChatService?, (String?, bool)>((chat) {
+            final extras = chat
+                ?.getConversation(widget.message.conversationId)
+                ?.extras;
+            final name = extras?[ConversationAppearance.aiNameKey];
+            return (
+              name is String && name.trim().isNotEmpty ? name : null,
+              extras?[ConversationAppearance.showAiModelKey] != false,
+            );
+          })
+        : (null, true);
+    final assistantName = widget.assistantName?.trim();
+    final headerName =
+        aiName ??
+        (widget.useAssistantName || !showAiModel
+            ? assistantName?.isNotEmpty == true
+                  ? assistantName!
+                  : _assistantNameFallback()
+            : modelDisplayName);
     final assistant = _assistantForMessage();
 
     final parsedInlineThinking = _legacyInlineThinkingFor(widget);
@@ -3761,19 +3859,43 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (showModelName)
-                          Text(
-                            widget.useAssistantName
-                                ? (widget.assistantName?.trim().isNotEmpty ==
-                                          true
-                                      ? widget.assistantName!.trim()
-                                      : _assistantNameFallback())
-                                : modelDisplayName,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: AppFontWeights.medium,
-                              color: cs.onSurface.withValues(alpha: 0.7),
+                        if (showModelName || aiName != null || !showAiModel)
+                          Semantics(
+                            button: widget.conversationAiIdentity,
+                            child: GestureDetector(
+                              onTap: widget.conversationAiIdentity
+                                  ? () => _renameConversationAi(
+                                      aiName,
+                                      showAiModel,
+                                    )
+                                  : null,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    headerName,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: AppFontWeights.medium,
+                                      color: cs.onSurface.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                    ),
+                                  ),
+                                  if (aiName != null &&
+                                      showAiModel &&
+                                      showModelName)
+                                    Text(
+                                      modelDisplayName,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         if (showModelTimestamp)

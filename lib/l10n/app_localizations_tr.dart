@@ -12466,7 +12466,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Daha güvenilir arka plan çalışması için sınırsız pil kullanımına izin verin.';
 
   @override
-  String get backgroundAutostart => 'Otomatik başlatma ve arka plan kullanımı';
+  String get backgroundAutostart => 'Uygulama başlatma yönetimi';
 
   @override
   String get backgroundAutostartDetail =>
@@ -20065,13 +20065,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fal kataloğuna göz atmak veya uç nokta kimliği girmek için + düğmesine dokunun.';
 
   @override
-  String get ryanWelcomeTitle => 'Bugün ne konuşalım?';
-
-  @override
-  String get ryanWelcomeHint =>
-      'Soru sor, dosya ekle veya görsel ya da video oluştur.';
-
-  @override
   String get ryanWelcomeInput => 'Ryan’a sor';
 
   @override
@@ -20471,7 +20464,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ryanPersonalization => 'Kişiselleştirme';
 
   @override
-  String get ryanBubbleBackground => 'Sohbet balonu arka planı';
+  String get ryanBubbleBackground => 'Sohbet balonu ayarları';
 
   @override
   String get ryanBubbleBackgroundReset =>
@@ -20502,7 +20495,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ryanConversationAssistantBubble => 'Asistanın balonu';
 
   @override
-  String get ryanConversationPersona => 'Asistan karakteri';
+  String get ryanConversationPersona => 'Ayar';
 
   @override
   String get ryanConversationPersonaHint =>
@@ -20557,7 +20550,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get themePaletteEveningGold => 'Akşam Altını';
 
   @override
-  String get creationClearWorkbench => 'Çalışma alanını temizle';
+  String get creationClearWorkbench => 'Çalışma alanını toparla';
 
   @override
   String get ryanBubbleTexture => 'Doku';
@@ -20618,4 +20611,107 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ryanAvatarHistoryEmpty => 'Önceki avatar yok';
+
+  @override
+  String get ryanWelcomeLateNight => 'Gecenin bu saatinde merhaba.';
+
+  @override
+  String get ryanWelcomeMorning => 'Günaydın.';
+
+  @override
+  String get ryanWelcomeAfternoon => 'İyi günler.';
+
+  @override
+  String get ryanWelcomeEvening => 'İyi akşamlar.';
+
+  @override
+  String get ryanWelcomeQuoteWrite =>
+      'Yazıya dökünce ne düşündüğün daha iyi anlaşılır.';
+
+  @override
+  String get backgroundAutostartManual =>
+      'Sistem ayarlarında Uygulama başlatma veya Otomatik başlatma seçeneğini arayın ve bu uygulamayı bulun.';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty =>
+      'Anlamak, neyi bilmediğini kabul etmekle başlar.';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions =>
+      'Bazı cevaplar, sorunun ardındaki varsayımlarda saklıdır.';
+
+  @override
+  String get ryanWelcomeQuoteTime =>
+      'Düşüncelerine zaman ver, kendine de biraz alan tanı.';
+
+  @override
+  String get ryanWelcomeQuotePerspective =>
+      'Her bakış açısı bazı şeyleri gösterir, bazılarını gözden kaçırır.';
+
+  @override
+  String get creationReferenceGallery => 'Galeri';
+
+  @override
+  String get creationReferenceRecent => 'Son kullanılanlar';
+
+  @override
+  String get ryanVoiceBuiltIn => 'Yerleşik sesler';
+
+  @override
+  String get ryanVoiceMale => 'Erkek sesleri';
+
+  @override
+  String get ryanVoiceFemale => 'Kadın sesleri';
+
+  @override
+  String get ryanVoiceYouthful => 'Genç ve hafif';
+
+  @override
+  String get ryanVoiceClear => 'Genç ve net';
+
+  @override
+  String get ryanVoiceLively => 'Yetişkin ve canlı';
+
+  @override
+  String get ryanVoiceSteady => 'Olgun ve dengeli';
+
+  @override
+  String get ryanVoiceMellow => 'Yaş almış ve sakin';
+
+  @override
+  String get ryanVoiceAdvancedSettings => 'Diğer ayarlar';
+
+  @override
+  String get ryanConversationAiName => 'Yapay zekâ takma adı';
+
+  @override
+  String get ryanConversationShowModel => 'Modeli göster';
+
+  @override
+  String get ryanSystemSettings => 'Sistem ayarları';
+
+  @override
+  String get ryanSystemWallpaper => 'Arayüz arka planı';
+
+  @override
+  String get ryanSystemStylePresets => 'Hazır stiller';
+
+  @override
+  String get ryanSystemStyleMist => 'Mavi sis';
+
+  @override
+  String get ryanSystemStyleSand => 'Sıcak kum';
+
+  @override
+  String get ryanSystemStyleForest => 'Orman yeşili';
+
+  @override
+  String get ryanSystemStyleDusk => 'Mor alacakaranlık';
+
+  @override
+  String get ryanPersonalizationReset => 'Varsayılan görünümü geri yükle';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      'Sohbet arka planı, balonlar, yazı tipleri, metin renkleri, avatar görünürlüğü ve arayüz görünümü varsayılanlara döner. Sohbete özel ayarlar korunur.';
 }

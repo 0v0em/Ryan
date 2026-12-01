@@ -231,6 +231,15 @@ void main() {
     ];
     final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
     expect(find.text(l10n.chatInputBarToolsTooltip), findsNothing);
+    final labels = [
+      l10n.ryanAttachmentFiles,
+      l10n.ryanAttachmentPhotos,
+      l10n.ryanAttachmentCamera,
+    ];
+    for (final (i, label) in labels.indexed) {
+      expect(find.text(label), findsNothing);
+      expect(tester.widget<Icon>(icons[i]).semanticLabel, label);
+    }
     for (final icon in icons) {
       await tester.tap(icon);
       await tester.pump();

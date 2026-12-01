@@ -12029,7 +12029,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '배터리 사용을 제한 없이 허용하면 백그라운드 작업이 더 안정적으로 실행됩니다.';
 
   @override
-  String get backgroundAutostart => '자동 시작 및 백그라운드 실행';
+  String get backgroundAutostart => '앱 시작 관리';
 
   @override
   String get backgroundAutostartDetail =>
@@ -19338,12 +19338,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '＋를 눌러 fal 모델을 보거나 엔드포인트 ID를 입력하세요.';
 
   @override
-  String get ryanWelcomeTitle => '오늘은 무슨 이야기를 나눌까요?';
-
-  @override
-  String get ryanWelcomeHint => '질문하거나 파일을 첨부하고, 이미지나 동영상도 만들어 보세요.';
-
-  @override
   String get ryanWelcomeInput => 'Ryan에게 묻기';
 
   @override
@@ -19728,7 +19722,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ryanPersonalization => '개인 설정';
 
   @override
-  String get ryanBubbleBackground => '채팅 말풍선 배경';
+  String get ryanBubbleBackground => '말풍선 설정';
 
   @override
   String get ryanBubbleBackgroundReset => '채팅 말풍선 배경을 초기화할까요?';
@@ -19758,7 +19752,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ryanConversationAssistantBubble => '어시스턴트 말풍선';
 
   @override
-  String get ryanConversationPersona => '어시스턴트 캐릭터 설정';
+  String get ryanConversationPersona => '설정';
 
   @override
   String get ryanConversationPersonaHint => '이 대화에서 어시스턴트가 맡을 역할과 말투를 적어 주세요.';
@@ -19811,7 +19805,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themePaletteEveningGold => '저녁 금빛';
 
   @override
-  String get creationClearWorkbench => '작업대 비우기';
+  String get creationClearWorkbench => '작업대 정리';
 
   @override
   String get ryanBubbleTexture => '질감';
@@ -19872,4 +19866,102 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ryanAvatarHistoryEmpty => '이전 아바타가 없습니다';
+
+  @override
+  String get ryanWelcomeLateNight => '밤이 깊었네요.';
+
+  @override
+  String get ryanWelcomeMorning => '좋은 아침이에요.';
+
+  @override
+  String get ryanWelcomeAfternoon => '좋은 오후예요.';
+
+  @override
+  String get ryanWelcomeEvening => '좋은 저녁이에요.';
+
+  @override
+  String get ryanWelcomeQuoteWrite => '적어 보면, 내가 무슨 생각을 하는지 더 또렷해져요.';
+
+  @override
+  String get backgroundAutostartManual =>
+      '시스템 설정에서 ‘앱 시작 관리’ 또는 ‘자동 시작’을 검색한 후 이 앱을 찾으세요.';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty => '모른다는 사실을 인정하는 데서 이해가 시작돼요.';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions => '어떤 답은 질문의 전제 속에 숨어 있어요.';
+
+  @override
+  String get ryanWelcomeQuoteTime => '생각에는 시간을 주고, 자신에게도 조금 여유를 남겨요.';
+
+  @override
+  String get ryanWelcomeQuotePerspective => '어떤 관점이든 보이는 것이 있고 놓치는 것도 있어요.';
+
+  @override
+  String get creationReferenceGallery => '갤러리';
+
+  @override
+  String get creationReferenceRecent => '최근';
+
+  @override
+  String get ryanVoiceBuiltIn => '내장 음성';
+
+  @override
+  String get ryanVoiceMale => '남성 음성';
+
+  @override
+  String get ryanVoiceFemale => '여성 음성';
+
+  @override
+  String get ryanVoiceYouthful => '젊고 경쾌한';
+
+  @override
+  String get ryanVoiceClear => '젊고 또렷한';
+
+  @override
+  String get ryanVoiceLively => '밝고 활기찬 성인';
+
+  @override
+  String get ryanVoiceSteady => '성숙하고 안정적인';
+
+  @override
+  String get ryanVoiceMellow => '연륜이 느껴지는 느긋한';
+
+  @override
+  String get ryanVoiceAdvancedSettings => '추가 설정';
+
+  @override
+  String get ryanConversationAiName => 'AI 별명';
+
+  @override
+  String get ryanConversationShowModel => '모델 표시';
+
+  @override
+  String get ryanSystemSettings => '시스템 설정';
+
+  @override
+  String get ryanSystemWallpaper => '화면 배경';
+
+  @override
+  String get ryanSystemStylePresets => '스타일 프리셋';
+
+  @override
+  String get ryanSystemStyleMist => '푸른 안개';
+
+  @override
+  String get ryanSystemStyleSand => '따뜻한 모래';
+
+  @override
+  String get ryanSystemStyleForest => '숲의 초록';
+
+  @override
+  String get ryanSystemStyleDusk => '보랏빛 저녁';
+
+  @override
+  String get ryanPersonalizationReset => '기본 모양 복원';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      '채팅 배경, 말풍선, 글꼴, 글자색, 아바타 표시, 화면 모양을 기본값으로 복원합니다. 개별 채팅 설정은 유지됩니다.';
 }

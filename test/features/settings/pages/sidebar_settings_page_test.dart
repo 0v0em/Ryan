@@ -4,6 +4,7 @@ import 'package:Kelivo/features/settings/pages/sidebar_settings_page.dart';
 import 'package:Kelivo/features/settings/widgets/sidebar_entries_editor.dart';
 import 'package:Kelivo/icons/lucide_adapter.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:Kelivo/shared/widgets/page_swipe_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,10 +22,14 @@ void main() {
         return settings;
       }))!;
       addTearDown(settings.dispose);
+      final history = PageSwipeHistory();
       await tester.pumpWidget(
         ChangeNotifierProvider.value(
           value: settings,
           child: MaterialApp(
+            navigatorObservers: [history],
+            builder: (_, child) =>
+                PageSwipeNavigation(history: history, child: child!),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Builder(
@@ -55,8 +60,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Open'), findsOneWidget);
       expect(find.byType(SidebarSettingsPage), findsNothing);
+      final width =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      await tester.dragFrom(Offset(width - 5, 180), const Offset(-160, 0));
+      await tester.pumpAndSettle();
+      expect(find.byType(SidebarSettingsPage), findsOneWidget);
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    variant: TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
   );
 
   testWidgets('moving blocks shows the drop line and Escape cancels the move', (

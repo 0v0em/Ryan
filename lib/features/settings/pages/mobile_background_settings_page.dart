@@ -14,6 +14,7 @@ import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../../shared/widgets/option_sheet.dart';
 import '../../../shared/widgets/ios_settings_rows.dart';
+import '../widgets/mobile_autostart_settings.dart';
 import 'background_overlay_settings_page.dart';
 
 /// Both mobile platforms have a full page; platform-only controls are grouped
@@ -343,7 +344,7 @@ class _MobileBackgroundSettingsPageState
                   Lucide.Power,
                   l.backgroundAutostart,
                   l.backgroundPermissionUnknown,
-                  () => _open('autostart'),
+                  () => openMobileAutostartSettings(context, coordinator),
                   subtitle:
                       '${status.text('manufacturer')} · ${l.backgroundAutostartDetail}',
                 ),

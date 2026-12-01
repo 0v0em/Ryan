@@ -48,6 +48,9 @@ class ChatAssistantBackground extends StatelessWidget {
         ConversationAppearance.resolveWallpaper(
           context.watch<AssistantProvider>().currentAssistant,
           context.watch<ConversationAppearance?>(),
+          context.select<SettingsProvider, ChatWallpaperAppearance?>(
+            (settings) => settings.ryanGlobalChatWallpaper,
+          ),
         );
     if (appearance.animatedTheme) {
       return preview == null

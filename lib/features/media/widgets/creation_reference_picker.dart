@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
+import '../../../core/app_brand.dart';
 import '../../../core/models/media_creation.dart';
 import '../../../core/services/media/media_request.dart';
 import '../../../core/services/tool_image.dart';
@@ -28,6 +29,7 @@ import '../../../theme/app_font_weights.dart';
 import '../../../utils/app_directories.dart';
 import '../../home/services/composer_clipboard.dart';
 import '../providers/media_creation_controller.dart';
+import 'creation_gallery.dart';
 import 'creation_lightbox.dart';
 
 typedef ReferencePathsCallback = void Function(List<String> paths);
@@ -40,6 +42,7 @@ Future<void> showCreationReferenceSources(
   MediaReferenceRole? frameRole,
 }) async {
   final l10n = AppLocalizations.of(context)!;
+  final ryanMobile = AppBrand.isVio && !desktop;
   Future<void> chooseFiles() async {
     final files = await FilePicker.platform.pickFiles(
       type: FileType.image,
@@ -71,12 +74,14 @@ Future<void> showCreationReferenceSources(
   }
 
   Future<void> recent() async {
-    final selected = await _showRecentImages(
-      context,
-      desktop: desktop,
-      limit: limit,
-      frameRole: frameRole,
-    );
+    final selected = ryanMobile
+        ? await _showReferenceWorks(context, limit)
+        : await _showRecentImages(
+            context,
+            desktop: desktop,
+            limit: limit,
+            frameRole: frameRole,
+          );
     if (context.mounted && selected != null && selected.isNotEmpty) {
       onSelected(selected);
     }
@@ -115,25 +120,32 @@ Future<void> showCreationReferenceSources(
       icon: desktop ? Lucide.FolderOpen : Lucide.Image,
       label: desktop
           ? l10n.creationChooseReferenceFile
+          : ryanMobile
+          ? l10n.creationReferenceGallery
           : l10n.creationChooseFromLibrary,
       onTap: () => run(desktop ? chooseFiles : choosePhotos),
     ),
     if (!desktop)
       ActionSheetItem(
         icon: Lucide.Camera,
-        label: l10n.creationTakeReferencePhoto,
+        label: ryanMobile
+            ? l10n.ryanAttachmentCamera
+            : l10n.creationTakeReferencePhoto,
         onTap: () => run(camera),
       ),
     ActionSheetItem(
       icon: LucideIcons.images,
-      label: l10n.creationRecentImages,
+      label: ryanMobile
+          ? l10n.creationReferenceRecent
+          : l10n.creationRecentImages,
       onTap: () => run(recent),
     ),
-    ActionSheetItem(
-      icon: Lucide.Clipboard,
-      label: l10n.creationPasteReference,
-      onTap: () => run(paste),
-    ),
+    if (!ryanMobile)
+      ActionSheetItem(
+        icon: Lucide.Clipboard,
+        label: l10n.creationPasteReference,
+        onTap: () => run(paste),
+      ),
   ];
   if (!desktop) {
     await showCreationActions(
@@ -190,6 +202,72 @@ List<String> creationImagePaths(Iterable<String> files) => [
   for (final path in files)
     if (inferMediaMimeFromSource(path).startsWith('image/')) path,
 ];
+
+Future<List<String>?> _showReferenceWorks(BuildContext context, int limit) {
+  final media = context.read<MediaCreationController>();
+  return Navigator.of(context).push<List<String>>(
+    MaterialPageRoute(
+      builder: (_) => ChangeNotifierProvider.value(
+        value: media,
+        child: _ReferenceWorksPage(limit: limit),
+      ),
+    ),
+  );
+}
+
+class _ReferenceWorksPage extends StatefulWidget {
+  const _ReferenceWorksPage({required this.limit});
+
+  final int limit;
+
+  @override
+  State<_ReferenceWorksPage> createState() => _ReferenceWorksPageState();
+}
+
+class _ReferenceWorksPageState extends State<_ReferenceWorksPage> {
+  final _selected = <String>{};
+
+  void _toggle(String path) {
+    setState(() {
+      if (_selected.remove(path)) return;
+      if (widget.limit == 1) _selected.clear();
+      if (_selected.length < widget.limit) _selected.add(path);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        leadingWidth: 48,
+        automaticallyImplyLeading: false,
+        titleSpacing: 8,
+        centerTitle: false,
+        title: Text(l10n.creationWorksPage),
+      ),
+      body: CreationSurface(
+        tint: true,
+        child: CreationGallery(
+          desktop: false,
+          selectedReferencePaths: _selected,
+          onPickReference: (item) => _toggle(item.path),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: CreationAction(
+          tone: CreationActionTone.primary,
+          onPressed: _selected.isEmpty
+              ? null
+              : () => Navigator.of(context).pop(_selected.toList()),
+          child: Text(l10n.creationAddSelected(_selected.length)),
+        ),
+      ),
+    );
+  }
+}
 
 Future<List<String>?> _showRecentImages(
   BuildContext context, {

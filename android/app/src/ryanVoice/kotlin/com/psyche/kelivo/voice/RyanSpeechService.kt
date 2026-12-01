@@ -19,14 +19,16 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.roundToInt
 
-class NailongSpeechService : TextToSpeechService() {
+class RyanSpeechService : TextToSpeechService() {
     private val version = AtomicInteger()
     private val lifecycle = Any()
     private var synthesizing = false
     private var destroyed = false
     private var engine: OfflineTts? = null
-    private val reference by lazy {
-        val bytes = assets.open("$ASSETS/reference.pcm").use { it.readBytes() }
+    private val references = mutableMapOf<String, FloatArray>()
+
+    private fun referenceFor(profile: Profile): FloatArray = references.getOrPut(profile.id) {
+        val bytes = assets.open("$ASSETS/reference-${profile.id}.pcm").use { it.readBytes() }
         val pcm = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
         FloatArray(pcm.remaining()) { pcm.get() / 32768f }
     }
@@ -65,12 +67,22 @@ class NailongSpeechService : TextToSpeechService() {
             synthesizing = true
         }
         try {
+            val profile = PROFILES.firstOrNull { request.voiceName?.startsWith("${it.id}-") == true }
+                ?: PROFILES.first()
             val tts = engine ?: createEngine().also { engine = it }
             if (version.get() != requestVersion) return
-            if (callback.start(tts.sampleRate(), AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS) return
 
             val output = ByteArray(callback.maxBufferSize / 2 * 2)
+            var playbackStarted = false
             fun send(samples: FloatArray): Boolean {
+                if (samples.isEmpty()) return true
+                if (version.get() != requestVersion) return false
+                if (!playbackStarted) {
+                    playbackStarted = callback.start(
+                        tts.sampleRate(), AudioFormat.ENCODING_PCM_16BIT, 1,
+                    ) == TextToSpeech.SUCCESS
+                    if (!playbackStarted) return false
+                }
                 var offset = 0
                 while (offset < samples.size) {
                     if (version.get() != requestVersion) return false
@@ -95,10 +107,10 @@ class NailongSpeechService : TextToSpeechService() {
             val audio = tts.generateWithConfigAndCallback(
                 request.charSequenceText.toString(),
                 GenerationConfig(
-                    speed = (request.speechRate / 100f).coerceIn(0.5f, 2f),
-                    referenceAudio = reference,
-                    referenceSampleRate = 44100,
-                    referenceText = "啊，我才不要这样，好害羞啊。",
+                    speed = (request.speechRate / 100f * profile.speed).coerceIn(0.5f, 2f),
+                    referenceAudio = referenceFor(profile),
+                    referenceSampleRate = 22050,
+                    referenceText = REFERENCE_TEXT,
                     numSteps = 4,
                 ),
             ) { samples ->
@@ -142,7 +154,7 @@ class NailongSpeechService : TextToSpeechService() {
     // Open large ONNX files through the filesystem loader. The asset loader
     // reads an entire compressed model into a buffer before creating its session.
     private fun modelPath(name: String): String {
-        val directory = File(codeCacheDir, "nailong-zipvoice-int8")
+        val directory = File(codeCacheDir, "ryan-zipvoice-int8")
         check(directory.isDirectory || directory.mkdirs()) { "Could not create voice cache" }
         val target = File(directory, name)
         if (target.isFile && target.length() > 0) return target.absolutePath
@@ -180,12 +192,24 @@ class NailongSpeechService : TextToSpeechService() {
         else -> null
     }
 
+    private data class Profile(val id: String, val speed: Float)
+
     private companion object {
-        const val TAG = "NailongSpeechService"
-        const val ASSETS = "nailong"
-        val VOICES = listOf(
-            Voice("nailong-zh", Locale.SIMPLIFIED_CHINESE, Voice.QUALITY_HIGH, Voice.LATENCY_HIGH, false, emptySet()),
-            Voice("nailong-en", Locale.US, Voice.QUALITY_HIGH, Voice.LATENCY_HIGH, false, emptySet()),
-        )
+        const val TAG = "RyanSpeechService"
+        const val ASSETS = "voices"
+        const val REFERENCE_TEXT = "Hello, I can read a message aloud for you. Let us begin."
+        val PROFILES = listOf("male", "female").flatMap { group ->
+            listOf(1.12f, 1.02f, 1.07f, .94f, .83f).mapIndexed { index, speed ->
+                Profile("$group${index + 1}", speed)
+            }
+        }
+        val VOICES = PROFILES.flatMap { profile ->
+            listOf(
+                "${profile.id}-zh" to Locale.SIMPLIFIED_CHINESE,
+                "${profile.id}-en" to Locale.US,
+            ).map { (name, locale) ->
+                Voice(name, locale, Voice.QUALITY_HIGH, Voice.LATENCY_HIGH, false, emptySet())
+            }
+        }
     }
 }

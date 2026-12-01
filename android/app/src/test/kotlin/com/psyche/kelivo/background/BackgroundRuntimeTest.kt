@@ -3,12 +3,15 @@ package com.psyche.kelivo.background
 import android.app.Activity
 import android.app.AppOpsManager
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.Settings
 import android.view.View
 import android.widget.LinearLayout
 import com.psyche.kelivo.KelivoApplication
@@ -27,6 +30,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowPowerManager
 import org.robolectric.shadows.ShadowSettings
 import org.robolectric.util.ReflectionHelpers
@@ -62,6 +66,41 @@ class BackgroundRuntimeTest {
     }
 
     private val app get() = RuntimeEnvironment.getApplication() as KelivoApplication
+
+    class LaunchSettingsActivity : Activity() {
+        val attempts = mutableListOf<Intent>()
+        var launchManager: ComponentName? = null
+
+        override fun startActivity(intent: Intent) {
+            attempts += intent
+            if (intent.action == Settings.ACTION_SETTINGS) return
+            if (intent.component != null && intent.component == launchManager) return
+            throw ActivityNotFoundException()
+        }
+    }
+
+    @Test fun honorAutostartOpensLaunchManagementOrReportsItUnavailable() {
+        ShadowBuild.setManufacturer("HONOR")
+        val (runtime, messenger) = setup()
+        val activity = Robolectric.buildActivity(LaunchSettingsActivity::class.java).setup().get()
+        runtime.attachActivity(activity)
+        val launchManager = ComponentName(
+            "com.hihonor.systemmanager",
+            "com.hihonor.systemmanager.startupmgr.ui.StartupAppControlActivity",
+        )
+        activity.launchManager = launchManager
+        messenger.call("openSettings", "autostart") { assertEquals(true, it) }
+        assertEquals(launchManager, activity.attempts.single().component)
+
+        activity.attempts.clear()
+        activity.launchManager = null
+        messenger.call("openSettings", "autostart") { assertEquals(false, it) }
+        assertEquals(launchManager, activity.attempts.first().component)
+        assertTrue(activity.attempts.all { it.component != null })
+
+        messenger.call("openSettings", "system")
+        assertEquals(Settings.ACTION_SETTINGS, activity.attempts.last().action)
+    }
 
     @Test fun grantedScreenTimeToolRunsAfterItsActivityIsDestroyed() {
         val messenger = Messenger()

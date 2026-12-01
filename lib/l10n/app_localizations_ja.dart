@@ -12103,7 +12103,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'より信頼性の高いバックグラウンド作業のため、無制限のバッテリー使用を許可します。';
 
   @override
-  String get backgroundAutostart => '自動起動とバックグラウンドの使用';
+  String get backgroundAutostart => 'アプリ起動管理';
 
   @override
   String get backgroundAutostartDetail =>
@@ -19458,12 +19458,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '+ をタップして fal カタログを参照するか、エンドポイント ID を入力します。';
 
   @override
-  String get ryanWelcomeTitle => '今日は何を話しましょうか？';
-
-  @override
-  String get ryanWelcomeHint => '質問する、ファイルを添付する、または何かを作成します。';
-
-  @override
   String get ryanWelcomeInput => 'Ryanに質問';
 
   @override
@@ -19849,7 +19843,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ryanPersonalization => 'パーソナライズ';
 
   @override
-  String get ryanBubbleBackground => '吹き出しの背景';
+  String get ryanBubbleBackground => '吹き出し設定';
 
   @override
   String get ryanBubbleBackgroundReset => '吹き出しの背景をリセットしますか？';
@@ -19879,7 +19873,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ryanConversationAssistantBubble => '相手の吹き出し';
 
   @override
-  String get ryanConversationPersona => '相手のキャラクター設定';
+  String get ryanConversationPersona => '設定';
 
   @override
   String get ryanConversationPersonaHint => 'このチャットでのアシスタントの役割や話し方を記入してください。';
@@ -19930,7 +19924,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themePaletteEveningGold => '夕暮れの金色';
 
   @override
-  String get creationClearWorkbench => '制作画面をクリア';
+  String get creationClearWorkbench => '作業台を片づける';
 
   @override
   String get ryanBubbleTexture => '質感';
@@ -19991,4 +19985,102 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ryanAvatarHistoryEmpty => '過去のアバターはありません';
+
+  @override
+  String get ryanWelcomeLateNight => '夜も更けましたね。';
+
+  @override
+  String get ryanWelcomeMorning => 'おはようございます。';
+
+  @override
+  String get ryanWelcomeAfternoon => 'こんにちは。';
+
+  @override
+  String get ryanWelcomeEvening => 'こんばんは。';
+
+  @override
+  String get ryanWelcomeQuoteWrite => '書いてみると、自分が何を考えているのかが見えてくる。';
+
+  @override
+  String get backgroundAutostartManual =>
+      '端末の設定で「アプリ起動」または「自動起動」を検索し、このアプリを探してください。';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty => '知らないことを認めるところから、理解は始まる。';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions => '答えが、問いの前提に隠れていることもある。';
+
+  @override
+  String get ryanWelcomeQuoteTime => '考えが育つ時間を、自分には少し余裕を。';
+
+  @override
+  String get ryanWelcomeQuotePerspective => 'どの視点にも、見えるものと見落とすものがある。';
+
+  @override
+  String get creationReferenceGallery => 'ギャラリー';
+
+  @override
+  String get creationReferenceRecent => '最近';
+
+  @override
+  String get ryanVoiceBuiltIn => '内蔵音声';
+
+  @override
+  String get ryanVoiceMale => '男性の声';
+
+  @override
+  String get ryanVoiceFemale => '女性の声';
+
+  @override
+  String get ryanVoiceYouthful => '若々しく軽やか';
+
+  @override
+  String get ryanVoiceClear => '若く明瞭';
+
+  @override
+  String get ryanVoiceLively => '大人の明るい声';
+
+  @override
+  String get ryanVoiceSteady => '落ち着いた大人の声';
+
+  @override
+  String get ryanVoiceMellow => '年長者風でゆったり';
+
+  @override
+  String get ryanVoiceAdvancedSettings => 'その他の設定';
+
+  @override
+  String get ryanConversationAiName => 'AI のニックネーム';
+
+  @override
+  String get ryanConversationShowModel => 'モデルを表示';
+
+  @override
+  String get ryanSystemSettings => 'システム設定';
+
+  @override
+  String get ryanSystemWallpaper => '画面の背景';
+
+  @override
+  String get ryanSystemStylePresets => 'プリセット';
+
+  @override
+  String get ryanSystemStyleMist => '青い霧';
+
+  @override
+  String get ryanSystemStyleSand => '暖かな砂色';
+
+  @override
+  String get ryanSystemStyleForest => '森の緑';
+
+  @override
+  String get ryanSystemStyleDusk => '紫の夕暮れ';
+
+  @override
+  String get ryanPersonalizationReset => '外観を初期設定に戻す';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      'チャット背景、吹き出し、フォント、文字色、アバター表示、画面の外観を初期設定に戻します。チャットごとの設定は保持されます。';
 }

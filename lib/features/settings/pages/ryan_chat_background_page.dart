@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../core/models/chat_wallpaper_settings.dart';
 import '../../../core/models/conversation_appearance.dart';
 import '../../../core/providers/assistant_provider.dart';
+import '../../../core/providers/settings_provider.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
@@ -21,16 +22,18 @@ import '../../../utils/file_import_helper.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../chat/widgets/chat_assistant_background.dart';
 import '../widgets/custom_theme_widgets.dart';
+import '../widgets/ryan_interface_backdrop.dart';
 
 class RyanChatBackgroundPage extends StatefulWidget {
-  const RyanChatBackgroundPage({
-    super.key,
-    this.assistantId,
-    this.conversationId,
-  }) : assert((assistantId == null) != (conversationId == null));
+  const RyanChatBackgroundPage({super.key, this.conversationId})
+    : systemInterface = false;
 
-  final String? assistantId;
+  const RyanChatBackgroundPage.system({super.key})
+    : conversationId = null,
+      systemInterface = true;
+
   final String? conversationId;
+  final bool systemInterface;
 
   @override
   State<RyanChatBackgroundPage> createState() => _RyanChatBackgroundPageState();
@@ -40,21 +43,25 @@ class _RyanChatBackgroundPageState extends State<RyanChatBackgroundPage> {
   bool _busy = false;
 
   Future<void> _save(ChatWallpaperSettings? settings, {String? photo}) async {
+    if (widget.systemInterface) {
+      final preferences = context.read<SettingsProvider>();
+      final imported = photo == null ? null : await _importPhoto(photo);
+      await preferences.setRyanInterfaceWallpaper(
+        settings == null
+            ? null
+            : (
+                image: imported ?? preferences.ryanInterfaceWallpaper?.image,
+                settings: settings,
+                animatedTheme: false,
+              ),
+      );
+      return;
+    }
     if (widget.conversationId case final id?) {
       final chat = context.read<ChatService>();
       final owner = chat.getConversation(id);
       if (owner == null) return;
-      String? managedPhoto;
-      if (photo != null) {
-        final root = await AppDirectories.getImagesDirectory();
-        managedPhoto = await FileImportHelper.copyXFile(
-          XFile(photo),
-          Directory(p.join(root.path, 'wallpapers')),
-        );
-        if (managedPhoto == null) {
-          throw StateError('Could not save the cropped wallpaper');
-        }
-      }
+      final managedPhoto = photo == null ? null : await _importPhoto(photo);
       await chat.updateConversationExtras(id, (extras) {
         final settingsKey = ConversationAppearance.wallpaperSettingsKey;
         final photoKey = ConversationAppearance.wallpaperKey;
@@ -64,28 +71,39 @@ class _RyanChatBackgroundPageState extends State<RyanChatBackgroundPage> {
         } else {
           extras[settingsKey] = settings.toJson();
           if (managedPhoto != null) {
-            extras[photoKey] = SandboxPathResolver.canonicalize(managedPhoto);
+            extras[photoKey] = managedPhoto;
           }
         }
         return extras;
       }, expectedOwner: owner);
       return;
     }
-    final assistants = context.read<AssistantProvider>();
-    final assistant = assistants.getById(widget.assistantId!);
-    if (assistant == null) return;
-    await assistants.updateAssistant(
-      assistant.copyWith(
-        background: photo,
-        clearBackground: settings == null,
-        useGradientBackground: false,
-        wallpaperSettings:
-            settings ??
-            assistant.wallpaperSettings.copyWith(
-              style: ChatWallpaperStyle.automatic,
-            ),
-      ),
+    final preferences = context.read<SettingsProvider>();
+    final current = ConversationAppearance.resolveWallpaper(
+      context.read<AssistantProvider>().currentAssistant,
+      null,
+      preferences.ryanGlobalChatWallpaper,
     );
+    final imported = photo == null ? null : await _importPhoto(photo);
+    await preferences.setRyanGlobalChatWallpaper(
+      settings == null
+          ? defaultChatWallpaper
+          : (
+              image: imported ?? current.image,
+              settings: settings,
+              animatedTheme: false,
+            ),
+    );
+  }
+
+  Future<String> _importPhoto(String photo) async {
+    final root = await AppDirectories.getImagesDirectory();
+    final saved = await FileImportHelper.copyXFile(
+      XFile(photo),
+      Directory(p.join(root.path, 'wallpapers')),
+    );
+    if (saved == null) throw StateError('Could not save the cropped wallpaper');
+    return SandboxPathResolver.canonicalize(saved);
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -114,22 +132,15 @@ class _RyanChatBackgroundPageState extends State<RyanChatBackgroundPage> {
       imageQuality: 85,
     );
     if (picked == null || !mounted) return;
-    final assistants = context.read<AssistantProvider>();
-    final assistantId = widget.assistantId;
     final crop = await cropWallpaperPhoto(context, picked.path);
     if (crop == null) return;
     try {
       if (mounted) await _save(settings, photo: crop);
     } finally {
-      // The assistant importer can keep the source on a copy failure.
-      // Preserve it only if the saved reference still points at the source.
-      if (assistantId == null ||
-          assistants.getById(assistantId)?.background != crop) {
-        try {
-          await File(crop).delete();
-        } on FileSystemException {
-          // The file may already have been removed by cache cleanup.
-        }
+      try {
+        await File(crop).delete();
+      } on FileSystemException {
+        // The file may already have been removed by cache cleanup.
       }
     }
   });
@@ -139,28 +150,43 @@ class _RyanChatBackgroundPageState extends State<RyanChatBackgroundPage> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final assistants = context.watch<AssistantProvider>();
+    final system = widget.systemInterface;
+    final assistants = system ? null : context.watch<AssistantProvider>();
+    final scopedWallpaper = context
+        .select<SettingsProvider, ChatWallpaperAppearance?>(
+          (settings) => system
+              ? settings.ryanInterfaceWallpaper
+              : settings.ryanGlobalChatWallpaper,
+        );
     final id = widget.conversationId;
     final conversation = id == null
         ? null
         : context.watch<ChatService>().getConversation(id);
-    final assistantId = widget.assistantId ?? conversation?.assistantId;
+    final assistantId = conversation?.assistantId;
     final assistant = assistantId == null
-        ? assistants.currentAssistant
-        : assistants.getById(assistantId);
+        ? assistants?.currentAssistant
+        : assistants?.getById(assistantId);
     final local = conversation == null
         ? null
         : ConversationAppearance.fromExtras(conversation.extras);
-    final appearance = ConversationAppearance.resolveWallpaper(
-      assistant,
-      local,
-    );
+    final appearance = system
+        ? scopedWallpaper ?? defaultChatWallpaper
+        : ConversationAppearance.resolveWallpaper(
+            assistant,
+            local,
+            scopedWallpaper,
+          );
     final settings = appearance.settings;
     final hasPhoto = appearance.image?.trim().isNotEmpty ?? false;
     final gradient = settings.style == ChatWallpaperStyle.gradient;
 
     void changeStyle(ChatWallpaperStyle style) {
-      final next = settings.copyWith(style: style);
+      final next = settings.copyWith(
+        style: style,
+        fadePhoto: hasPhoto && style == ChatWallpaperStyle.gradient
+            ? true
+            : null,
+      );
       if (!hasPhoto &&
           (style == ChatWallpaperStyle.clear ||
               style == ChatWallpaperStyle.softFocus)) {
@@ -202,7 +228,11 @@ class _RyanChatBackgroundPageState extends State<RyanChatBackgroundPage> {
 
     return SettingsScaffold(
       appBar: settingsAppBar(
-        title: Text(l10n.assistantEditChatBackgroundTitle),
+        title: Text(
+          system
+              ? l10n.ryanSystemWallpaper
+              : l10n.assistantEditChatBackgroundTitle,
+        ),
       ),
       body: SafeArea(
         top: false,
@@ -223,7 +253,12 @@ class _RyanChatBackgroundPageState extends State<RyanChatBackgroundPage> {
                           aspectRatio: MediaQuery.sizeOf(context).aspectRatio,
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: ChatAssistantBackground(preview: appearance),
+                            child: system
+                                ? RyanInterfaceBackdrop(
+                                    wallpaper: appearance,
+                                    child: const SizedBox.expand(),
+                                  )
+                                : ChatAssistantBackground(preview: appearance),
                           ),
                         ),
                       ),
@@ -359,7 +394,9 @@ class _RyanChatBackgroundPageState extends State<RyanChatBackgroundPage> {
                 ],
               ],
             ),
-            if (id == null
+            if (system
+                ? scopedWallpaper != null
+                : id == null
                 ? hasPhoto ||
                       appearance.animatedTheme ||
                       settings.style != ChatWallpaperStyle.automatic

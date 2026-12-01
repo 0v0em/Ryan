@@ -2664,6 +2664,11 @@ class _MessageListViewState extends State<MessageListView> {
       showModelIcon: useAssistAvatar ? false : presentation.showModelIcon,
       useAssistantAvatar: useAssistAvatar && message.role == 'assistant',
       useAssistantName: useAssistName && message.role == 'assistant',
+      conversationAiIdentity:
+          AppBrand.isVio &&
+          PlatformUtils.isMobileTarget &&
+          message.role == 'assistant' &&
+          !widget.selecting,
       assistantName: (useAssistAvatar || useAssistName)
           ? (assistant?.name ?? 'Assistant')
           : null,

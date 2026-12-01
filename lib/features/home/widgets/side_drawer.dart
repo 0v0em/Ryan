@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/app_brand.dart';
 import '../../settings/pages/settings_page.dart';
+import '../../settings/widgets/ryan_interface_backdrop.dart';
 import '../../../core/models/usage_event.dart';
 import '../../../core/providers/external_backup_auto_provider.dart';
 import '../../../core/services/backup/backup_folder_access.dart';
@@ -197,6 +198,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
   final _selectionRowKeys = <String, GlobalKey>{};
 
   bool _selectionMode = false;
+  bool _copyingSelection = false;
   final Set<String> _selectedConversationIds = <String>{};
   String? _selectionAssistantId;
   InteractiveDrawerController? _hostDrawer;
@@ -560,8 +562,8 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     );
   }
 
-  Future<void> _deleteConversation(ChatItem chat, {bool confirm = true}) async {
-    if (confirm && !await _confirmDeleteConversation(context, chat)) return;
+  Future<void> _deleteConversation(ChatItem chat) async {
+    if (!await _confirmDeleteConversation(context, chat)) return;
     if (!mounted) return;
 
     final chatService = context.read<ChatService>();
@@ -583,7 +585,6 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
       chatService: chatService,
       deletingCurrent: deletingCurrent,
       nextConversationId: nextId,
-      keepDrawerOpen: !confirm,
     );
   }
 
@@ -651,14 +652,13 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     return confirmed == true;
   }
 
-  void _enterSelectionMode(String seedId) {
+  void _enterSelectionMode([String? seedId]) {
     Haptics.light();
     if (!mounted) return;
     setState(() {
       _selectionMode = true;
-      _selectedConversationIds
-        ..clear()
-        ..add(seedId);
+      _selectedConversationIds.clear();
+      if (seedId != null) _selectedConversationIds.add(seedId);
       _selectionAssistantId = context
           .read<AssistantProvider>()
           .currentAssistantId;
@@ -759,6 +759,151 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
         _selectedConversationIds.addAll(ids);
       }
     });
+  }
+
+  Widget _conversationGroupHeader(
+    BuildContext context,
+    String label,
+    List<_SidebarRow> rows,
+    _SidebarHeaderKind kind,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final canAct = _selectedConversationIds.isNotEmpty;
+    final options = [
+      (
+        _ConversationGroupAction.select,
+        Lucide.ListChecks,
+        l10n.sideDrawerMenuSelect,
+        true,
+      ),
+      (
+        _ConversationGroupAction.selectAll,
+        Lucide.Check,
+        l10n.sideDrawerSelectionSelectAll,
+        true,
+      ),
+      (
+        _ConversationGroupAction.copy,
+        Lucide.Copy,
+        l10n.sideDrawerMenuCopy,
+        canAct,
+      ),
+      (
+        _ConversationGroupAction.delete,
+        Lucide.Trash2,
+        l10n.sideDrawerMenuDelete,
+        canAct,
+      ),
+    ];
+    final actionButton = PopupMenuButton<_ConversationGroupAction>(
+      key: ValueKey('conversation-group-actions-${kind.name}'),
+      tooltip: '$label · ${l10n.chatMessageWidgetMoreTooltip}',
+      position: PopupMenuPosition.under,
+      padding: EdgeInsets.zero,
+      icon: Icon(
+        Lucide.ListChecks,
+        size: 18,
+        color: cs.onSurface.withValues(alpha: .55),
+      ),
+      onSelected: (action) {
+        switch (action) {
+          case _ConversationGroupAction.select:
+            if (!_selectionMode) _enterSelectionMode();
+          case _ConversationGroupAction.selectAll:
+            if (!_selectionMode) _enterSelectionMode();
+            setState(() {
+              _selectedConversationIds.addAll(
+                rows
+                    .whereType<_SidebarTileRow>()
+                    .where(
+                      (tile) =>
+                          tile.chat.isPinned ==
+                          (kind == _SidebarHeaderKind.pinned),
+                    )
+                    .map((tile) => tile.chat.id),
+              );
+            });
+          case _ConversationGroupAction.copy:
+            unawaited(_copySelected());
+          case _ConversationGroupAction.delete:
+            unawaited(_deleteSelected());
+        }
+      },
+      itemBuilder: (context) => [
+        for (final (action, icon, label, enabled) in options)
+          PopupMenuItem(
+            value: action,
+            enabled: enabled,
+            child: Row(
+              children: [
+                Icon(icon, size: 18),
+                const SizedBox(width: 12),
+                Text(label),
+              ],
+            ),
+          ),
+      ],
+    );
+    final isPinned = kind == _SidebarHeaderKind.pinned;
+    return Padding(
+      key: ValueKey('conversation-group-header-${kind.name}'),
+      padding: const EdgeInsetsDirectional.only(start: 14, end: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: isPinned
+                    ? const SizedBox.shrink()
+                    : Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+              ),
+              actionButton,
+            ],
+          ),
+          if (isPinned)
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: cs.outlineVariant.withValues(alpha: .55),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _copySelected() async {
+    if (_copyingSelection || _selectedConversationIds.isEmpty) return;
+    _copyingSelection = true;
+    final service = context.read<ChatService>();
+    final copied = <String>[];
+    try {
+      for (final id in _selectedConversationIds.toList()) {
+        await service.duplicateConversation(id);
+        copied.add(id);
+      }
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          message: AppLocalizations.of(context)!.ryanAssistantActionFailed,
+          type: NotificationType.error,
+        );
+      }
+    } finally {
+      _copyingSelection = false;
+      if (mounted && _selectionMode) {
+        setState(() => _selectedConversationIds.removeAll(copied));
+        if (_selectedConversationIds.isEmpty) _exitSelectionMode();
+      }
+    }
   }
 
   Future<void> _deleteSelected() async {
@@ -875,12 +1020,11 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     required ChatService chatService,
     required bool deletingCurrent,
     required String? nextConversationId,
-    bool keepDrawerOpen = false,
   }) {
     if (!(deletingCurrent || chatService.currentConversationId == null)) return;
-    final closeDrawer =
-        !keepDrawerOpen &&
-        !context.read<SettingsProvider>().keepSidebarOpenOnTopicTap;
+    final closeDrawer = !context
+        .read<SettingsProvider>()
+        .keepSidebarOpenOnTopicTap;
     final preferNewChat = context.read<SettingsProvider>().newChatAfterDelete;
     if (preferNewChat && widget.onNewConversation != null) {
       widget.onNewConversation!.call(closeDrawer: closeDrawer);
@@ -1576,14 +1720,23 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
             onEditName: () => _editUserName(context),
           )
         : null;
+    final ryanMobileSelection = AppBrand.isVio && !_isDesktop;
     final selectionActions = !_selectionMode
         ? null
         : SidebarSelectionActionBar(
             key: const ValueKey('sidebar-selection-action-bar'),
             selectedCount: _selectedConversationIds.length,
             allSelectedPinned: allSelectedPinned,
-            onPin: _pinSelected,
-            onMove: _moveSelected,
+            onPin: ryanMobileSelection ? null : _pinSelected,
+            onMove: ryanMobileSelection ? null : _moveSelected,
+            onCopy: ryanMobileSelection ? _copySelected : null,
+            onRename:
+                ryanMobileSelection && _selectedConversationIds.length == 1
+                ? () => showConversationRenameDialog(
+                    context,
+                    _selectedConversationIds.single,
+                  )
+                : null,
             onDelete: _deleteSelected,
           );
     final footer = AnimatedSwitcher(
@@ -1734,7 +1887,13 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     }
 
     if (widget.frostedPhoneDrawer) {
-      return SizedBox(key: const ValueKey('ryan-phone-sidebar'), child: inner);
+      final wallpaper = settings.ryanInterfaceWallpaper;
+      return SizedBox(
+        key: const ValueKey('ryan-phone-sidebar'),
+        child: wallpaper == null
+            ? inner
+            : RyanInterfaceBackdrop(wallpaper: wallpaper, child: inner),
+      );
     }
     return Drawer(
       backgroundColor: cs.surface,
@@ -3201,13 +3360,16 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     // membership/order events as the previous id-join string without
     // allocating it.
     var listSignature = 0;
+    var pinnedCount = 0;
     for (final row in rows) {
       if (row is _SidebarTileRow) {
         listSignature = Object.hash(listSignature, row.chat.id);
+        if (row.chat.isPinned) pinnedCount++;
       }
     }
 
     final showDates = context.watch<SettingsProvider>().showChatListDate;
+    final ryanMobile = AppBrand.isVio && !_isDesktop;
     final visibleRows = <_SidebarRow>[
       for (final row in rows)
         if (row is! _SidebarHeaderRow ||
@@ -3215,10 +3377,23 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
             showDates)
           row,
     ];
+    if (ryanMobile) {
+      final chatStart = visibleRows.indexWhere(
+        (row) => switch (row) {
+          _SidebarHeaderRow(:final kind) ||
+          _SidebarTileRow(:final kind) => kind == _SidebarHeaderKind.date,
+        },
+      );
+      if (chatStart >= 0) {
+        visibleRows.insert(
+          chatStart,
+          const _SidebarHeaderRow(kind: _SidebarHeaderKind.chat),
+        );
+      }
+    }
 
     final prefixCount = leading != null ? 1 : 0;
 
-    final ryanMobile = AppBrand.isVio && !_isDesktop;
     Widget buildRow(BuildContext context, int index) {
       if (leading != null && index == 0) {
         return KeyedSubtree(
@@ -3229,12 +3404,20 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
       final rowIndex = index - prefixCount;
       final row = visibleRows[rowIndex];
       if (row is _SidebarHeaderRow) {
+        final l10n = AppLocalizations.of(context)!;
         final headerLabel = switch (row.kind) {
-          _SidebarHeaderKind.pinned => AppLocalizations.of(
-            context,
-          )!.sideDrawerPinnedLabel,
+          _SidebarHeaderKind.pinned => l10n.sideDrawerPinnedLabel,
+          _SidebarHeaderKind.chat => l10n.ryanDrawerChats,
           _SidebarHeaderKind.date => _dateLabel(context, row.dateBucket!),
         };
+        if (ryanMobile && row.kind != _SidebarHeaderKind.date) {
+          return _conversationGroupHeader(
+            context,
+            headerLabel,
+            visibleRows,
+            row.kind,
+          );
+        }
         return Padding(
           key: ValueKey((row.kind, row.dateBucket)),
           padding: const EdgeInsets.fromLTRB(14, 6, 0, 6),
@@ -3269,6 +3452,9 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
       );
       final tileContent = _ChatTile(
         chat: tile.chat,
+        pinDepth: ryanMobile && isPinnedSection
+            ? 1 - tile.indexInSection / math.max(1, pinnedCount - 1)
+            : null,
         textColor: textBase,
         loading: widget.loadingConversationIds.contains(tile.chat.id),
         selectionMode: _selectionMode,
@@ -3289,9 +3475,6 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
             : () => _showChatMenu(context, tile.chat),
         onDoubleTap: ryanMobile && !_selectionMode
             ? () => unawaited(chatService.togglePinConversation(tile.chat.id))
-            : null,
-        onMenu: ryanMobile && !_selectionMode
-            ? () => _showChatMenu(context, tile.chat)
             : null,
         onSlideSelect: ryanMobile && _selectionMode
             ? (position) =>
@@ -3319,8 +3502,10 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
                 );
 
       if (ryanMobile && !_selectionMode) {
-        chatTile = _SwipeDeleteConversation(
-          onDelete: () => _deleteConversation(tile.chat, confirm: false),
+        chatTile = _SwipeCopyConversation(
+          onCopy: () async {
+            await chatService.duplicateConversation(tile.chat.id);
+          },
           child: chatTile,
         );
       }
@@ -3437,7 +3622,9 @@ class _ChatGroup {
   _ChatGroup({required this.date, required this.items});
 }
 
-enum _SidebarHeaderKind { pinned, date }
+enum _SidebarHeaderKind { pinned, chat, date }
+
+enum _ConversationGroupAction { select, selectAll, copy, delete }
 
 sealed class _SidebarRow {
   const _SidebarRow();
@@ -3445,11 +3632,7 @@ sealed class _SidebarRow {
 
 class _SidebarHeaderRow extends _SidebarRow {
   const _SidebarHeaderRow({required this.kind, this.dateBucket})
-    : assert(
-        kind == _SidebarHeaderKind.pinned
-            ? dateBucket == null
-            : dateBucket != null,
-      );
+    : assert((kind == _SidebarHeaderKind.date) == (dateBucket != null));
 
   final _SidebarHeaderKind kind;
 
@@ -3473,26 +3656,25 @@ class _SidebarTileRow extends _SidebarRow {
   final DateTime? dateBucket;
 }
 
-class _SwipeDeleteConversation extends StatefulWidget {
-  const _SwipeDeleteConversation({required this.child, required this.onDelete});
+class _SwipeCopyConversation extends StatefulWidget {
+  const _SwipeCopyConversation({required this.child, required this.onCopy});
 
   final Widget child;
-  final Future<void> Function() onDelete;
+  final Future<void> Function() onCopy;
 
   @override
-  State<_SwipeDeleteConversation> createState() =>
-      _SwipeDeleteConversationState();
+  State<_SwipeCopyConversation> createState() => _SwipeCopyConversationState();
 }
 
-class _SwipeDeleteConversationState extends State<_SwipeDeleteConversation> {
+class _SwipeCopyConversationState extends State<_SwipeCopyConversation> {
   static const _slideDuration = Duration(milliseconds: 180);
   double _fraction = 0;
   bool _dragging = false;
-  bool _deleting = false;
+  bool _copying = false;
 
   void _reset() => setState(() {
     _dragging = false;
-    _deleting = false;
+    _copying = false;
     _fraction = 0;
   });
 
@@ -3502,18 +3684,18 @@ class _SwipeDeleteConversationState extends State<_SwipeDeleteConversation> {
       return;
     }
 
-    final delete = widget.onDelete;
+    final copy = widget.onCopy;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : _slideDuration;
     setState(() {
       _dragging = false;
-      _deleting = true;
+      _copying = true;
       _fraction = 1;
     });
     await Future<void>.delayed(duration);
     try {
-      await delete();
+      await copy();
     } catch (_) {
       if (mounted) {
         showAppSnackBar(
@@ -3536,10 +3718,10 @@ class _SwipeDeleteConversationState extends State<_SwipeDeleteConversation> {
       builder: (context, bounds) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragStart: _deleting
+        onHorizontalDragStart: _copying
             ? null
             : (_) => setState(() => _dragging = true),
-        onHorizontalDragUpdate: _deleting
+        onHorizontalDragUpdate: _copying
             ? null
             : (details) {
                 final delta = (details.primaryDelta ?? 0) * sign;
@@ -3550,26 +3732,26 @@ class _SwipeDeleteConversationState extends State<_SwipeDeleteConversation> {
                   ),
                 );
               },
-        onHorizontalDragEnd: _deleting ? null : (_) => unawaited(_finishDrag()),
-        onHorizontalDragCancel: _deleting ? null : _reset,
+        onHorizontalDragEnd: _copying ? null : (_) => unawaited(_finishDrag()),
+        onHorizontalDragCancel: _copying ? null : _reset,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: _fraction),
           duration: _dragging || reduced ? Duration.zero : _slideDuration,
           curve: Curves.easeOutCubic,
-          child: IgnorePointer(ignoring: _deleting, child: widget.child),
+          child: IgnorePointer(ignoring: _copying, child: widget.child),
           builder: (context, fraction, child) => ClipRect(
             child: Stack(
               children: [
                 if (fraction > 0)
                   PositionedDirectional(
-                    key: const ValueKey('conversation-swipe-delete'),
+                    key: const ValueKey('conversation-swipe-copy'),
                     end: 0,
                     top: 0,
                     bottom: 4,
                     width: bounds.maxWidth * fraction,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: colors.error,
+                        color: colors.primary,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Align(
@@ -3577,9 +3759,9 @@ class _SwipeDeleteConversationState extends State<_SwipeDeleteConversation> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Icon(
-                            Lucide.Trash2,
+                            Lucide.Copy,
                             size: 18,
-                            color: colors.onError,
+                            color: colors.onPrimary,
                           ),
                         ),
                       ),
@@ -3602,10 +3784,10 @@ class _ChatTile extends StatefulWidget {
   const _ChatTile({
     required this.chat,
     required this.textColor,
+    this.pinDepth,
     this.onTap,
     this.onLongPress,
     this.onDoubleTap,
-    this.onMenu,
     this.onSlideSelect,
     this.onSecondaryTap,
     this.loading = false,
@@ -3616,10 +3798,10 @@ class _ChatTile extends StatefulWidget {
 
   final ChatItem chat;
   final Color textColor;
+  final double? pinDepth;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final VoidCallback? onDoubleTap;
-  final VoidCallback? onMenu;
   final ValueChanged<Offset>? onSlideSelect;
   final void Function(Offset globalPosition)? onSecondaryTap;
   final bool loading;
@@ -3663,7 +3845,8 @@ class _ChatTileState extends State<_ChatTile> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final compression = context.select<ChatService, ContextTaskIndicator?>(
       (service) => contextTaskIndicator(
         service.contextCompression.taskFor(widget.chat.id),
@@ -3679,11 +3862,30 @@ class _ChatTileState extends State<_ChatTile> {
     );
     final embedded =
         context.findAncestorWidgetOfExactType<SideDrawer>()?.embedded ?? false;
+    final ryanMobile = AppBrand.isVio && !_isDesktop;
     final Color tileColor;
     if (widget.selectionMode) {
       tileColor = widget.selected
           ? cs.primary.withValues(alpha: embedded ? 0.20 : 0.16)
           : (embedded ? Colors.transparent : cs.surface);
+    } else if (ryanMobile) {
+      final depth = widget.pinDepth;
+      final dark = theme.brightness == Brightness.dark;
+      if (depth != null) {
+        final surface = dark ? cs.surfaceContainerHigh : cs.surface;
+        final shade = dark ? cs.shadow : cs.onSurface;
+        final strength = ui.lerpDouble(
+          dark ? .15 : .045,
+          dark ? .53 : .17,
+          depth,
+        )!;
+        tileColor = Color.alphaBlend(
+          shade.withValues(alpha: strength),
+          surface,
+        );
+      } else {
+        tileColor = embedded ? Colors.transparent : cs.surface;
+      }
     } else if (embedded) {
       // In tablet embedded mode, keep current highlight, others transparent
       tileColor = isCurrent
@@ -3725,6 +3927,15 @@ class _ChatTileState extends State<_ChatTile> {
                 onDoubleTap: widget.onDoubleTap,
                 baseColor: base,
                 borderRadius: BorderRadius.circular(16),
+                border: ryanMobile && isCurrent && !widget.selectionMode
+                    ? Border.all(
+                        color: Color.lerp(
+                          cs.outline,
+                          cs.primary,
+                          .55,
+                        )!.withValues(alpha: .62),
+                      )
+                    : null,
                 haptics: false,
                 onTap: widget.selectionMode
                     ? () {
@@ -3738,7 +3949,7 @@ class _ChatTileState extends State<_ChatTile> {
                 padding: EdgeInsets.fromLTRB(
                   _isDesktop ? 14 : 14,
                   _isDesktop ? 9 : 10,
-                  widget.onMenu == null ? 8 : 38,
+                  8,
                   _isDesktop ? 9 : 10,
                 ),
                 child: TweenAnimationBuilder<double>(
@@ -3750,7 +3961,7 @@ class _ChatTileState extends State<_ChatTile> {
                       children: [
                         ClipRect(
                           child: SizedBox(
-                            width: 28 * t,
+                            width: 38 * t,
                             child: GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               dragStartBehavior: DragStartBehavior.down,
@@ -3836,23 +4047,6 @@ class _ChatTileState extends State<_ChatTile> {
                   },
                 ),
               ),
-              if (widget.onMenu case final onMenu?)
-                PositionedDirectional(
-                  end: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: 38,
-                  child: IosIconButton(
-                    key: ValueKey('conversation-menu-${widget.chat.id}'),
-                    icon: Lucide.Ellipsis,
-                    size: 16,
-                    color: widget.textColor.withValues(alpha: .48),
-                    semanticLabel: AppLocalizations.of(
-                      context,
-                    )!.chatMessageWidgetMoreTooltip,
-                    onTap: onMenu,
-                  ),
-                ),
             ],
           ),
         ),

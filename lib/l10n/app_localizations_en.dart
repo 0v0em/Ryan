@@ -12384,7 +12384,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow unrestricted battery usage for more reliable background work.';
 
   @override
-  String get backgroundAutostart => 'Autostart and background usage';
+  String get backgroundAutostart => 'App launch management';
 
   @override
   String get backgroundAutostartDetail =>
@@ -19954,13 +19954,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap + to browse the fal catalog or enter an endpoint ID.';
 
   @override
-  String get ryanWelcomeTitle => 'What shall we talk about?';
-
-  @override
-  String get ryanWelcomeHint =>
-      'Ask a question, attach a file, or create something.';
-
-  @override
   String get ryanWelcomeInput => 'Ask Ryan';
 
   @override
@@ -20360,7 +20353,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ryanPersonalization => 'Personalization';
 
   @override
-  String get ryanBubbleBackground => 'Chat bubble background';
+  String get ryanBubbleBackground => 'Bubble settings';
 
   @override
   String get ryanBubbleBackgroundReset => 'Reset chat bubble backgrounds?';
@@ -20390,7 +20383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ryanConversationAssistantBubble => 'Assistant bubble';
 
   @override
-  String get ryanConversationPersona => 'Assistant persona';
+  String get ryanConversationPersona => 'Setup';
 
   @override
   String get ryanConversationPersonaHint =>
@@ -20445,7 +20438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themePaletteEveningGold => 'Evening Gold';
 
   @override
-  String get creationClearWorkbench => 'Clear workbench';
+  String get creationClearWorkbench => 'Tidy up';
 
   @override
   String get ryanBubbleTexture => 'Texture';
@@ -20506,4 +20499,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ryanAvatarHistoryEmpty => 'No previous avatars';
+
+  @override
+  String get ryanWelcomeLateNight => 'Good evening, night owl.';
+
+  @override
+  String get ryanWelcomeMorning => 'Good morning.';
+
+  @override
+  String get ryanWelcomeAfternoon => 'Good afternoon.';
+
+  @override
+  String get ryanWelcomeEvening => 'Good evening.';
+
+  @override
+  String get ryanWelcomeQuoteWrite =>
+      'Writing things down can bring your thoughts into focus.';
+
+  @override
+  String get backgroundAutostartManual =>
+      'Open system Settings and search for App launch or Auto-start, then find this app.';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty =>
+      'Understanding begins with admitting what you don’t know.';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions =>
+      'Some answers lie in the assumptions behind the question.';
+
+  @override
+  String get ryanWelcomeQuoteTime =>
+      'Give your ideas time, and give yourself a little room.';
+
+  @override
+  String get ryanWelcomeQuotePerspective =>
+      'Every perspective brings some things into view and leaves others out.';
+
+  @override
+  String get creationReferenceGallery => 'Gallery';
+
+  @override
+  String get creationReferenceRecent => 'Recent';
+
+  @override
+  String get ryanVoiceBuiltIn => 'Built-in voices';
+
+  @override
+  String get ryanVoiceMale => 'Male voices';
+
+  @override
+  String get ryanVoiceFemale => 'Female voices';
+
+  @override
+  String get ryanVoiceYouthful => 'Youthful and bright';
+
+  @override
+  String get ryanVoiceClear => 'Young and clear';
+
+  @override
+  String get ryanVoiceLively => 'Adult and lively';
+
+  @override
+  String get ryanVoiceSteady => 'Mature and steady';
+
+  @override
+  String get ryanVoiceMellow => 'Older and unhurried';
+
+  @override
+  String get ryanVoiceAdvancedSettings => 'More settings';
+
+  @override
+  String get ryanConversationAiName => 'AI nickname';
+
+  @override
+  String get ryanConversationShowModel => 'Show model';
+
+  @override
+  String get ryanSystemSettings => 'System settings';
+
+  @override
+  String get ryanSystemWallpaper => 'Interface background';
+
+  @override
+  String get ryanSystemStylePresets => 'Preset styles';
+
+  @override
+  String get ryanSystemStyleMist => 'Blue mist';
+
+  @override
+  String get ryanSystemStyleSand => 'Warm sand';
+
+  @override
+  String get ryanSystemStyleForest => 'Forest green';
+
+  @override
+  String get ryanSystemStyleDusk => 'Violet dusk';
+
+  @override
+  String get ryanPersonalizationReset => 'Restore default appearance';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      'Restore the defaults for chat backgrounds, bubbles, fonts, text colors, avatar visibility, and interface appearance. Individual chat settings will be preserved.';
 }

@@ -601,12 +601,31 @@ _AttachmentReferences _readReferences(
   }
 
   for (final row in database.select(
-    'SELECT extras_json FROM conversation_rows WHERE instr(extras_json, ?) > 0',
-    [ConversationAppearance.wallpaperKey],
+    '''SELECT extras_json FROM conversation_rows
+       WHERE instr(extras_json, ?) > 0 OR instr(extras_json, ?) > 0
+          OR instr(extras_json, ?) > 0 OR instr(extras_json, ?) > 0''',
+    [
+      ConversationAppearance.wallpaperKey,
+      ConversationAppearance.userBubbleKey,
+      ConversationAppearance.assistantBubbleKey,
+      ConversationAppearance.userAvatarKey,
+    ],
   )) {
     final extras = jsonDecode(row['extras_json'] as String);
-    if (extras is Map) {
-      add(appearance, extras[ConversationAppearance.wallpaperKey]);
+    if (extras is Map<String, dynamic>) {
+      final style = ConversationAppearance.fromExtras(extras);
+      add(appearance, style.wallpaper);
+      add(appearance, style.userBubble?.customBackground?.imagePath);
+      add(appearance, style.assistantBubble?.customBackground?.imagePath);
+      if (style.userAvatar case AvatarConfig(
+        type: AvatarType.file,
+        :final value,
+      )) {
+        add(appearance, value);
+      }
+      for (final avatar in ConversationAppearance.avatarHistory(extras)) {
+        if (avatar.type == AvatarType.file) add(appearance, avatar.value);
+      }
     }
   }
   for (final row in database.select('SELECT payload FROM assistant_rows')) {
@@ -667,6 +686,22 @@ _AttachmentReferences _readReferences(
           );
         }
       }
+    }
+  }
+  for (final row in database.select(
+    'SELECT value FROM preference_rows WHERE key IN (?, ?)',
+    [
+      BusinessKeyRegistry.ryanInterfaceWallpaperKey,
+      BusinessKeyRegistry.ryanGlobalChatWallpaperKey,
+    ],
+  )) {
+    final value = jsonDecode(row['value'] as String);
+    if (value is! String) continue;
+    try {
+      final wallpaper = jsonDecode(value);
+      if (wallpaper is Map) add(appearance, wallpaper['image']);
+    } on FormatException {
+      // The settings loader ignores malformed wallpapers as well.
     }
   }
   for (final row in database.select(

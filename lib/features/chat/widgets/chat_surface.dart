@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:Kelivo/core/models/conversation_appearance.dart';
+import 'package:Kelivo/core/models/ryan_chat_fonts.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/theme/chat_bubble_style.dart';
 import 'package:Kelivo/utils/sandbox_path_resolver.dart';
@@ -35,13 +36,14 @@ TextStyle? chatPersonalizedTextStyle(
   BuildContext context, {
   required bool isUser,
 }) {
+  final role = isUser ? RyanChatTextRole.user : RyanChatTextRole.assistant;
   final localColor = context.select<ConversationAppearance?, int?>(
-    (appearance) => appearance?.textColor,
+    (appearance) => appearance?.textColorFor(role),
   );
   final color =
       localColor ??
       context.select<SettingsProvider?, int?>(
-        (settings) => settings?.ryanChatTextColor,
+        (settings) => settings?.ryanChatTextColorFor(role),
       );
   if (color == null) return null;
 
@@ -144,35 +146,13 @@ TextStyle _readableTextStyle(Color color, List<Color> surfaces) {
 ({ChatMessageBackgroundStyle style, ChatBubbleStyleOverrides overrides})
 _chatSurfaceStyleSelection(BuildContext context, ChatBubbleStyleTarget target) {
   final appearance = context.watch<ConversationAppearance?>();
-  final bubble = switch (target) {
-    ChatBubbleStyleTarget.user => appearance?.userBubble,
-    ChatBubbleStyleTarget.assistant => appearance?.assistantBubble,
-    ChatBubbleStyleTarget.thinkingToolCard => null,
-  };
+  final bubble = appearance?.bubbleFor(target);
   if (bubble != null) {
-    final surface = context
-        .select<SettingsProvider?, (ChatBubbleTexture, double?)>((s) {
-          final overrides = s?.chatBubbleStyleOverridesFor(target);
-          return (
-            overrides?.texture ?? ChatBubbleTexture.smooth,
-            overrides?.surfaceOpacity,
-          );
-        });
-    final background = Color(bubble);
-    final foreground =
-        ThemeData.estimateBrightnessForColor(background) == Brightness.dark
-        ? Colors.white
-        : Colors.black;
     return (
-      style: ChatMessageBackgroundStyle.solid,
-      overrides: ChatBubbleStyleOverrides(
-        backgroundArgbLight: bubble,
-        backgroundArgbDark: bubble,
-        textArgbLight: foreground.toARGB32(),
-        textArgbDark: foreground.toARGB32(),
-        texture: surface.$1,
-        surfaceOpacity: surface.$2,
-      ),
+      style:
+          bubble.customBackground?.style ??
+          ChatMessageBackgroundStyle.defaultStyle,
+      overrides: bubble,
     );
   }
   try {
@@ -223,11 +203,7 @@ Color chatSurfacePlainTextColor(BuildContext context, {bool isUser = false}) {
   if (selection.style == ChatMessageBackgroundStyle.defaultStyle) {
     return cs.onSurface;
   }
-  if (!isUser &&
-      selection.overrides.customBackground != null &&
-      !context.select<SettingsProvider, bool>(
-        (s) => s.assistantBodyBubbleVisible,
-      )) {
+  if (!chatMessageShowsBubble(context, isUser: isUser)) {
     return cs.onSurface;
   }
   return resolveBubbleStyle(

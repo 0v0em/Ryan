@@ -1,9 +1,12 @@
+import 'dart:math';
+
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_font_weights.dart';
 
-class MobileChatWelcome extends StatelessWidget {
+class MobileChatWelcome extends StatefulWidget {
   const MobileChatWelcome({
     super.key,
     required this.temporary,
@@ -18,13 +21,54 @@ class MobileChatWelcome extends StatelessWidget {
   final Widget? footer;
 
   @override
+  State<MobileChatWelcome> createState() => _MobileChatWelcomeState();
+}
+
+class _MobileChatWelcomeState extends State<MobileChatWelcome> {
+  late int _hour;
+  late final AppLifecycleListener _lifecycle;
+  int? _quoteIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _hour = clock.now().hour;
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        final hour = clock.now().hour;
+        if (_hour != hour) setState(() => _hour = hour);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
+    final greeting = switch (_hour) {
+      < 5 => l10n.ryanWelcomeLateNight,
+      < 12 => l10n.ryanWelcomeMorning,
+      < 18 => l10n.ryanWelcomeAfternoon,
+      _ => l10n.ryanWelcomeEvening,
+    };
+    final quotes = [
+      l10n.ryanWelcomeQuoteUncertainty,
+      l10n.ryanWelcomeQuoteAssumptions,
+      l10n.ryanWelcomeQuoteWrite,
+      l10n.ryanWelcomeQuoteTime,
+      l10n.ryanWelcomeQuotePerspective,
+    ];
+    final quote = quotes[_quoteIndex ??= Random().nextInt(quotes.length)];
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(26, topInset, 26, bottomInset),
+      padding: EdgeInsets.fromLTRB(26, widget.topInset, 26, widget.bottomInset),
       child: Align(
         alignment: const Alignment(0, -.16),
         child: SingleChildScrollView(
@@ -36,7 +80,7 @@ class MobileChatWelcome extends StatelessWidget {
               children: [
                 const SizedBox(height: 91),
                 Text(
-                  temporary ? l10n.temporaryChatTitle : l10n.ryanWelcomeTitle,
+                  widget.temporary ? l10n.temporaryChatTitle : greeting,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: colors.onSurface,
@@ -49,8 +93,8 @@ class MobileChatWelcome extends StatelessWidget {
                   alignment: Alignment.topCenter,
                   children: [
                     for (final (hint, visible) in [
-                      (l10n.ryanWelcomeHint, !temporary),
-                      (l10n.temporaryChatEmptyMessage, temporary),
+                      (quote, !widget.temporary),
+                      (l10n.temporaryChatEmptyMessage, widget.temporary),
                     ])
                       Visibility(
                         visible: visible,
@@ -68,7 +112,7 @@ class MobileChatWelcome extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (footer case final action?) ...[
+                if (widget.footer case final action?) ...[
                   const SizedBox(height: 14),
                   action,
                 ],

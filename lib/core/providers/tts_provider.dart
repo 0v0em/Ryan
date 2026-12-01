@@ -226,6 +226,14 @@ class TtsProvider extends ChangeNotifier {
             'app.bundled_voice',
           ).invokeMethod<String>('engineId');
         } catch (_) {}
+        if (usingBundledVoice &&
+            _systemVoice != null &&
+            !RegExp(
+              r'^(male|female)[1-5]-(zh|en)$',
+            ).hasMatch(_systemVoice!.name)) {
+          _systemVoice = null;
+          await preferences.remove(_voiceKey);
+        }
       }
       await _kickEngine();
       await _ensureBound(timeout: const Duration(seconds: 5));
@@ -629,6 +637,26 @@ class TtsProvider extends ChangeNotifier {
   }) async {
     if (!_initialized) return;
     return _speakQueued(text, flush: flush, plainText: plainText);
+  }
+
+  Future<void> previewBundledVoice(String profile) async {
+    if (_bundledVoiceEngineId == null || !_initialized) return;
+    await stop();
+    final session = _sessionId;
+    if (!_backgroundSpeechAllowed) return;
+    await _claimSpeechAudio();
+    if (session != _sessionId || !_backgroundSpeechAllowed) {
+      _releaseSpeechWork();
+      return;
+    }
+    try {
+      _previewPlaying = true;
+      await _player.play(AssetSource('voice_previews/$profile.mp3'));
+    } catch (_) {
+      _previewPlaying = false;
+      _releaseSpeechWork();
+      rethrow;
+    }
   }
 
   Future<void> speakWithNetworkService(

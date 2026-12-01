@@ -8,19 +8,23 @@ import '../../icons/lucide_adapter.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 
 class AppBackButton extends StatelessWidget {
-  const AppBackButton({super.key});
+  const AppBackButton({super.key, this.onTap, this.tooltip});
+
+  final VoidCallback? onTap;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    if (ModalRoute.of(context)?.impliesAppBarDismissal != true) {
+    if (onTap == null &&
+        ModalRoute.of(context)?.impliesAppBarDismissal != true) {
       return const SizedBox.shrink();
     }
     return IosIconButton(
       icon: Lucide.AppBack,
       size: 22,
       minSize: 44,
-      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      onTap: () => Navigator.maybePop(context),
+      tooltip: tooltip ?? MaterialLocalizations.of(context).backButtonTooltip,
+      onTap: onTap ?? () => Navigator.maybePop(context),
     );
   }
 }

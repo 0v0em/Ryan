@@ -113,6 +113,7 @@ class HomeMobileScaffold extends StatelessWidget {
       side: DrawerSide.left,
       onClosedSwipeRight: onClosedSwipeRight,
       edgeSwipeOnly: AppBrand.isVio,
+      openingEdgePadding: AppBrand.isVio && !creationSelected ? 48 : 24,
       drawerWidth: frostedPhoneDrawer
           ? width
           : width * (AppBrand.isVio ? .86 : .75),
@@ -238,8 +239,16 @@ class HomeMobileScaffold extends StatelessWidget {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
+      leadingWidth: AppBrand.isVio ? 48 : null,
+      centerTitle: AppBrand.isVio ? false : null,
       leading: AppBrand.isVio
-          ? null
+          ? AppBackButton(
+              tooltip: l10n.sideDrawerHistory,
+              onTap: () {
+                onDismissKeyboard();
+                (onClosedSwipeRight ?? onToggleDrawer)();
+              },
+            )
           : Center(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -259,7 +268,7 @@ class HomeMobileScaffold extends StatelessWidget {
                 ),
               ),
             ),
-      titleSpacing: AppBrand.isVio ? 18 : 6,
+      titleSpacing: AppBrand.isVio ? 8 : 6,
       title: Row(
         children: [
           if (!AppBrand.isVio && useNewAssistantAvatarUx && !welcome) ...[

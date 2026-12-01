@@ -9,6 +9,8 @@ import '../../../core/app_brand.dart';
 import '../widgets/mobile_chat_welcome.dart';
 import '../../../core/providers/update_provider.dart';
 import '../../media/pages/media_creation_page.dart';
+import '../../media/widgets/creation_controls.dart';
+import '../../settings/widgets/mobile_autostart_settings.dart';
 import '../../media/providers/media_creation_controller.dart';
 import '../services/composer_document_route.dart';
 import '../../chat/controllers/conversation_find_controller.dart';
@@ -722,7 +724,11 @@ class _HomePageState extends State<HomePage>
         ),
       );
       if (destination != null && mounted) {
-        await background.openSettings(destination);
+        if (destination == 'autostart') {
+          await openMobileAutostartSettings(context, background);
+        } else {
+          await background.openSettings(destination);
+        }
       }
     } finally {
       _checkingBatteryOptimization = false;
@@ -1544,7 +1550,10 @@ class _HomePageState extends State<HomePage>
               )
             : null,
         body: AppAssistantOverlay(
-          topInset: _chatTopOverlayInset(context),
+          topInset: creation && AppBrand.isVio
+              ? MediaQuery.paddingOf(context).top +
+                    2 * CreationMobileBar.rowHeight
+              : _chatTopOverlayInset(context),
           bottomInset: _controller.inputBarHeight,
           visible: showAssistant,
           conversationId: _controller.currentConversation?.id,
@@ -1563,6 +1572,7 @@ class _HomePageState extends State<HomePage>
               ? MediaCreationPage(
                   key: _mediaCreationKey,
                   onOpenDrawer: () => _drawerController.open(),
+                  onExit: _openChatSurface,
                   artworkRequest: _artworkRequest,
                   onArtworkOpened: () => setState(() => _artworkRequest = null),
                 )
@@ -2017,6 +2027,7 @@ class _HomePageState extends State<HomePage>
         : null;
     if (mobileWelcome) {
       return MobileChatWelcome(
+        key: ValueKey(_controller.currentConversation?.id),
         temporary: _controller.isTemporaryConversation,
         topInset: topContentPadding,
         bottomInset: bottomContentPadding,

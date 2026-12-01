@@ -90,16 +90,19 @@ class BottomToolsSheet extends StatelessWidget {
                   icon,
                   size: 25,
                   color: Theme.of(context).colorScheme.onSurface,
+                  semanticLabel: attachmentsOnly ? label : null,
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: AppFontWeights.semibold,
+                if (!attachmentsOnly) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: AppFontWeights.semibold,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

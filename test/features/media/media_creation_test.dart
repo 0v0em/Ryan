@@ -52,12 +52,34 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:image/image.dart' as image;
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../support/business_test_harness.dart';
 
 const _model = 'gpt-image-2';
+
+class _ReferenceSourcePicker extends ImagePickerPlatform {
+  final sources = <ImageSource>[];
+
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) async {
+    sources.add(source);
+    return null;
+  }
+
+  @override
+  Future<List<XFile>> getMultiImageWithOptions({
+    MultiImagePickerOptions options = const MultiImagePickerOptions(),
+  }) async {
+    sources.add(ImageSource.gallery);
+    return [];
+  }
+}
 
 class _GalleryArticleChat extends ChatService {
   @override
@@ -260,8 +282,7 @@ void main() {
           desktop: desktop,
           withReferences: true,
         );
-        await _revealCreationTopics(tester);
-        await tester.tap(find.text('Mountain trip').first);
+        await _openSeededCreationTopic(tester);
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Reference images 2'));
         await tester.pumpAndSettle();
@@ -909,12 +930,17 @@ void main() {
         await repository.watchItems().firstWhere((items) => items.length == 13);
       });
       await tester.pump();
-      await tester.tap(find.text('All creations').hitTestable().first);
+      if (AppBrand.isVio) {
+        await tester.dragFrom(const Offset(220, 240), const Offset(-150, 0));
+      } else {
+        await tester.tap(find.text('All creations').hitTestable().first);
+      }
       await tester.pumpAndSettle();
       final artwork = find.byWidgetPredicate(
         (w) => w is CreationArtworkTile && w.item.batchId == 'later-18',
       );
       await tester.tap(artwork.hitTestable().first);
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('More').hitTestable().last);
       await tester.pumpAndSettle();
@@ -937,8 +963,7 @@ void main() {
         count: 1,
         laterBatches: 120,
       );
-      await _revealCreationTopics(tester);
-      await tester.tap(find.text('Mountain trip'));
+      await _openSeededCreationTopic(tester);
       await tester.pumpAndSettle();
       final first = find.text('A wide mountain lake');
       await tester.scrollUntilVisible(
@@ -989,8 +1014,7 @@ void main() {
         count: 1,
         laterBatches: 30,
       );
-      await _revealCreationTopics(tester);
-      await tester.tap(find.text('Mountain trip'));
+      await _openSeededCreationTopic(tester);
       await tester.pumpAndSettle();
       expect(find.text('Study 30').hitTestable(), findsOneWidget);
       expect(find.text('A wide mountain lake').hitTestable(), findsNothing);
@@ -1097,32 +1121,24 @@ void main() {
       final media = await _pumpCreationGallery(
         tester,
         desktop: false,
-        seedTopic: AppBrand.isVio,
+        seedTopic: false,
       );
       await tester.pumpAndSettle();
-      final menu = find.byTooltip('Display and waiting games');
+      final menu = find.byTooltip(
+        AppBrand.isVio ? 'Settings' : 'Display and waiting games',
+      );
       expect(menu.hitTestable(), findsOneWidget);
       Future<void> openMenu() async {
-        if (AppBrand.isVio) {
-          await tester.longPress(menu);
-        } else {
-          await tester.runAsync(() => tester.tap(menu));
-        }
+        await tester.tap(menu);
         await tester.pumpAndSettle();
       }
 
       if (AppBrand.isVio) {
-        await tester.runAsync(() async {
-          await tester.tap(menu);
-          await media.preferences.flushPendingWrites();
-        });
-        await tester.pumpAndSettle();
-        expect(media.topicView, CreationTopicView.covers);
-        expect(find.byType(AlertDialog), findsNothing);
         await openMenu();
         final dialog = find.byType(AlertDialog);
         expect(dialog, findsOneWidget);
         expect(tester.getCenter(dialog).dy, closeTo(422, 2));
+        expect(find.text('List'), findsNothing);
         await tester.drag(dialog, const Offset(-150, 0));
         await tester.pumpAndSettle();
         expect(dialog, findsNothing);
@@ -1137,8 +1153,10 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await choose('List');
-      expect(media.topicView, CreationTopicView.list);
+      if (!AppBrand.isVio) {
+        await choose('List');
+        expect(media.topicView, CreationTopicView.list);
+      }
       await choose('Name topics automatically');
       expect(media.autoTitle, isFalse);
       await choose('Off');
@@ -1169,8 +1187,7 @@ void main() {
           desktop: desktop,
           count: 1,
         );
-        await _revealCreationTopics(tester);
-        await tester.tap(find.text('Mountain trip').first);
+        await _openSeededCreationTopic(tester);
         await tester.pumpAndSettle();
         final timeline = tester.getRect(find.byType(CreationTimeline));
         final prompt = tester.getRect(find.text('A wide mountain lake'));
@@ -1410,8 +1427,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       await _pumpCreationGallery(tester, desktop: false);
-      await _revealCreationTopics(tester);
-      await tester.tap(find.text('Mountain trip').first);
+      await _openSeededCreationTopic(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byType(CreationArtworkTile).first);
       await tester.pumpAndSettle();
@@ -1534,8 +1550,7 @@ void main() {
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-      await _revealCreationTopics(tester);
-      await tester.tap(find.text('Mountain trip').first);
+      await _openSeededCreationTopic(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byType(CreationArtworkTile).first);
       await tester.pumpAndSettle();
@@ -1618,8 +1633,7 @@ void main() {
       addTearDown(
         () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
-      await _revealCreationTopics(tester);
-      await tester.tap(find.text('Mountain trip').first);
+      await _openSeededCreationTopic(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.byType(CreationArtworkTile).first);
       await tester.pumpAndSettle();
@@ -1696,6 +1710,194 @@ void main() {
   );
 
   testWidgets(
+    'Ryan keeps four waiting cells in one stage and switches pages without leaving the route',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final media = await _pumpCreationGallery(
+        tester,
+        desktop: false,
+        count: 1,
+        laterBatches: 1,
+      );
+      final repository = media.runner.repository;
+      await tester.runAsync(() async {
+        await repository.updateBatch(
+          'later-1',
+          const GenerationBatchRowsCompanion(
+            paramsJson: Value('{"count":4}'),
+            status: Value(GenerationStatus.running),
+          ),
+        );
+        await repository.watchBatches().firstWhere(
+          (rows) => rows.any((row) => row.status.isActive),
+        );
+      });
+      final page = find.byType(MediaCreationPage);
+      final originalRoute = ModalRoute.of(tester.element(page));
+      await _openSeededCreationTopic(tester);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      final timeline = find.byType(CreationTimeline);
+      expect(ModalRoute.of(tester.element(timeline)), same(originalRoute));
+      final waiting = find.byWidgetPredicate(
+        (widget) =>
+            widget is CreationWaitingCard && widget.batch.id == 'later-1',
+      );
+      expect(waiting, findsOneWidget);
+      final cells = [
+        for (var ordinal = 0; ordinal < 4; ordinal++)
+          tester.getRect(find.byKey(ValueKey(('later-1', ordinal)))),
+      ];
+      expect(cells[0].right, lessThan(cells[1].left));
+      expect(cells[0].bottom, lessThan(cells[2].top));
+      expect(tester.getRect(waiting).height, greaterThan(cells.first.height));
+
+      await tester.dragFrom(const Offset(220, 96), const Offset(-150, 0));
+      await tester.pumpAndSettle();
+      expect(find.byType(CreationGallery), findsOneWidget);
+      expect(timeline, findsNothing);
+      expect(media.batch('later-1')!.status.isActive, isTrue);
+      await tester.dragFrom(const Offset(110, 96), const Offset(150, 0));
+      await tester.pumpAndSettle();
+      expect(timeline, findsOneWidget);
+      expect(waiting, findsOneWidget);
+      expect(media.workbenchTopicId, 'topic');
+    },
+    skip: !AppBrand.isVio,
+  );
+
+  testWidgets(
+    'Ryan renames the topic inline and deletes only the tapped batch',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final media = await _pumpCreationGallery(
+        tester,
+        desktop: false,
+        count: 1,
+        laterBatches: 1,
+      );
+      await _openSeededCreationTopic(tester);
+      await tester.pumpAndSettle();
+      final workbench = find.byType(MediaCreationPage);
+      final l10n = AppLocalizations.of(tester.element(workbench))!;
+      final promptTitle = find.text('Mountain trip').hitTestable();
+      await tester.dragFrom(const Offset(180, 235), const Offset(0, 450));
+      await tester.pumpAndSettle();
+      expect(promptTitle, findsOneWidget);
+      await tester.runAsync(() => tester.tap(promptTitle));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.creationRenameTopic).hitTestable(), findsOneWidget);
+      await tester.enterText(
+        find.byType(EditableText).hitTestable(),
+        'Updated collection',
+      );
+      await tester.tap(find.text('Save'));
+      for (
+        var i = 0;
+        i < 100 && media.topic('topic')?.title != 'Updated collection';
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Updated collection'), findsOneWidget);
+      expect(find.text('A wide mountain lake'), findsOneWidget);
+      final group = find.byKey(const ValueKey('batch')).first;
+      final remove = find
+          .descendant(
+            of: group,
+            matching: find.byTooltip(l10n.creationDeleteBatch),
+          )
+          .hitTestable();
+      expect(remove, findsOneWidget);
+      await tester.tap(remove);
+      for (
+        var i = 0;
+        i < 100 &&
+            media.batchesFor('topic').any((batch) => batch.id == 'batch');
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(media.batchesFor('topic').map((batch) => batch.id), ['later-1']);
+    },
+    skip: !AppBrand.isVio,
+  );
+
+  testWidgets(
+    'Ryan reference sources open the phone library, camera, and Works picker',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final previousPicker = ImagePickerPlatform.instance;
+      final picker = _ReferenceSourcePicker();
+      ImagePickerPlatform.instance = picker;
+      addTearDown(() => ImagePickerPlatform.instance = previousPicker);
+
+      final media = await _pumpCreationGallery(
+        tester,
+        desktop: false,
+        count: 1,
+      );
+      await _openSeededCreationTopic(tester);
+      await tester.pumpAndSettle();
+      final composer = find.byType(CreationComposer).hitTestable();
+      final l10n = AppLocalizations.of(tester.element(composer))!;
+      final addReference = find.descendant(
+        of: composer,
+        matching: find.byTooltip(l10n.creationAddReference),
+      );
+
+      for (final source in [
+        l10n.creationReferenceGallery,
+        l10n.ryanAttachmentCamera,
+        l10n.creationReferenceRecent,
+      ]) {
+        await tester.tap(addReference);
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.creationPasteReference), findsNothing);
+        await tester.tap(find.text(source));
+        await tester.pumpAndSettle();
+      }
+
+      expect(picker.sources, [ImageSource.gallery, ImageSource.camera]);
+      expect(find.text(l10n.creationWorksPage), findsOneWidget);
+      final tile = find.descendant(
+        of: find.byType(CreationGallery),
+        matching: find.byType(CreationArtworkTile),
+      );
+      expect(tile, findsOneWidget);
+      final selectedPath = tester.widget<CreationArtworkTile>(tile).item.path;
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.creationAddSelected(1)));
+      await tester.pumpAndSettle();
+      expect(find.byType(CreationGallery), findsNothing);
+      expect(
+        media.imageReferences('topic').map((reference) => reference.path),
+        [selectedPath],
+      );
+      expect(media.imageReferences(null), isEmpty);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+    },
+    skip: !AppBrand.isVio,
+  );
+
+  testWidgets(
     'Ryan creation gallery places icon filters and resizes with pinch',
     (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -1716,18 +1918,14 @@ void main() {
         tester.element(find.byType(MediaCreationPage)),
       )!;
       final display = find.byTooltip(l10n.settingsPageTitle);
-      final search = find.byTooltip(l10n.creationSearchTopics);
-      final searchPosition = tester.getCenter(search);
+      final search = find.byTooltip(l10n.creationSearchGallery);
+      final displayPosition = tester.getCenter(display);
       expect(display, findsOneWidget);
+      expect(find.byTooltip(l10n.creationSearchTopics), findsNothing);
+      expect(search, findsNothing);
       expect(find.byTooltip(l10n.creationWorksPage), findsNothing);
       expect(find.byType(CreationTopicCard), findsNothing);
-      expect(tester.getCenter(display).dx, lessThan(searchPosition.dx));
-      expect(tester.getCenter(display).dy, searchPosition.dy);
-      await tester.tap(search);
-      await tester.pumpAndSettle();
-      expect(find.byType(CreationTopicCard), findsOneWidget);
-      expect(find.text('Mountain trip'), findsOneWidget);
-      await tester.tap(find.text('Mountain trip'));
+      await _openSeededCreationTopic(tester);
       await tester.pumpAndSettle();
       final clear = find.text(l10n.creationClearWorkbench);
       expect(clear.hitTestable(), findsOneWidget);
@@ -1744,24 +1942,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l10n.creationWaitGame), findsNothing);
       final swipeToWorks = await tester.startGesture(const Offset(120, 240));
-      await swipeToWorks.moveBy(const Offset(125, 0));
+      await swipeToWorks.moveBy(const Offset(-125, 0));
       await tester.pump();
       expect(find.byType(CreationSurface), findsOneWidget);
       expect(find.byType(CreationComposer), findsOneWidget);
       expect(find.byType(CreationGallery), findsOneWidget);
-      expect(tester.getCenter(search).dx, greaterThan(searchPosition.dx));
-      expect(
-        tester.getCenter(find.byTooltip(l10n.creationSearchGallery)).dx,
-        lessThan(searchPosition.dx),
-      );
+      expect(tester.getCenter(display).dx, lessThan(displayPosition.dx));
+      final allFilter = find.byTooltip(l10n.creationFilterAll);
+      final incomingFilterX = tester.getCenter(allFilter).dx;
+      expect(search, findsNothing);
       await swipeToWorks.up();
       await tester.pumpAndSettle();
       expect(find.byType(CreationComposer), findsNothing);
       expect(find.byTooltip(l10n.ryanCreationWorkbench), findsNothing);
-      expect(
-        tester.getCenter(find.byTooltip(l10n.creationSearchGallery)),
-        searchPosition,
-      );
+      final searchPosition = tester.getCenter(search);
+      expect(tester.getCenter(allFilter).dx, lessThan(incomingFilterX));
+      expect(tester.getCenter(allFilter).dy, lessThan(searchPosition.dy));
       final gallery = find.byType(CreationGallery);
       final grid = find.descendant(
         of: gallery,
@@ -1784,6 +1980,7 @@ void main() {
       expect(centers[1] - centers[0], closeTo(centers[3] - centers[2], 1));
       expect(centers[2] - centers[1], closeTo(centers[1] - centers[0], 1));
       final allWorks = find.byTooltip(l10n.creationWorksPage);
+      expect(tester.getCenter(allWorks).dy, searchPosition.dy);
       final likedWorks = find.byTooltip(l10n.creationFilterFavorites);
       final artworks = find.byType(CreationArtworkTile);
       final article = find.text('Project notes.md');
@@ -1832,13 +2029,15 @@ void main() {
       await second.up();
       expect(grid, findsOneWidget);
       final swipeToWorkbench = await tester.startGesture(center);
-      await swipeToWorkbench.moveBy(const Offset(-125, 0));
+      await swipeToWorkbench.moveBy(const Offset(125, 0));
       await tester.pump();
       expect(find.byType(CreationGallery), findsOneWidget);
       expect(find.byType(CreationComposer), findsOneWidget);
+      expect(tester.getCenter(search), searchPosition);
       await swipeToWorkbench.up();
       await tester.pumpAndSettle();
       expect(find.byType(CreationComposer), findsOneWidget);
+      expect(search, findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -1914,9 +2113,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       final media = await _pumpCreationGallery(tester, desktop: false);
-      await _revealCreationTopics(tester);
-      final title = find.text('Mountain trip');
-      await tester.tap(title.first);
+      await _openSeededCreationTopic(tester);
       await tester.pumpAndSettle();
       final timeline = find.byType(CreationTimeline);
       final route = ModalRoute.of(tester.element(timeline))!;
@@ -1937,12 +2134,13 @@ void main() {
       expect(timeline, findsOneWidget);
       await swipe(295);
       expect(timeline, findsNothing);
-      await tester.tap(title.first);
+      await _openSeededCreationTopic(tester);
       await tester.pumpAndSettle();
       expect(find.text('Keep this draft'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    skip: AppBrand.isVio,
   );
 
   testWidgets('the rewrite panel can be dismissed at its trailing edge', (
@@ -2057,7 +2255,7 @@ void main() {
         desktop: false,
         count: 6,
       );
-      await tester.dragFrom(const Offset(120, 240), const Offset(125, 0));
+      await tester.dragFrom(const Offset(220, 240), const Offset(-125, 0));
       await tester.pumpAndSettle();
       final gallery = find.byType(CreationGallery);
       final tiles = find.descendant(
@@ -2288,17 +2486,19 @@ void main() {
           );
         });
         await tester.pump();
-        await _revealCreationTopics(tester);
-        await tester.tap(find.text('Mountain trip'));
+        await _openSeededCreationTopic(tester);
         for (var frame = 0; frame < 6; frame++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
         expect(find.byType(CreationTimeline), findsOneWidget);
         if (AppBrand.isVio) {
-          final cancel = find.byTooltip('Cancel');
-          expect(cancel, findsOneWidget);
+          final l10n = AppLocalizations.of(
+            tester.element(find.byType(CreationTimeline)),
+          )!;
+          final remove = find.byTooltip(l10n.creationDeleteBatch);
+          expect(remove, findsOneWidget);
           expect(
-            find.descendant(of: cancel, matching: find.byIcon(LucideIcons.x)),
+            find.descendant(of: remove, matching: find.byIcon(LucideIcons.x)),
             findsOneWidget,
           );
           expect(find.text('Cancel'), findsNothing);
@@ -2396,8 +2596,7 @@ void main() {
           (rows) => rows.single.status.isActive,
         );
       });
-      await _revealCreationTopics(tester);
-      await tester.tap(find.text('Mountain trip'));
+      await _openSeededCreationTopic(tester);
       for (var frame = 0; frame < 6; frame++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -2850,41 +3049,55 @@ void main() {
           find.text(desktop ? '1 image' : 'Auto · 1 image'),
           findsOneWidget,
         );
-        final modelAvatars = find.byWidgetPredicate(
-          (w) =>
-              w is ConfigurableAvatar &&
-              w.fallbackAsset == 'assets/icons/openai.svg' &&
-              w.name == _model,
-        );
-        expect(
-          find.descendant(of: composer, matching: modelAvatars),
-          findsOneWidget,
-        );
-        await tester.tap(find.text(_model).hitTestable().last);
-        await tester.pumpAndSettle();
-        expect(modelAvatars, findsNWidgets(2));
-        for (final avatar in tester.widgetList<ConfigurableAvatar>(
-          modelAvatars,
-        )) {
-          expect(avatar.withBackground, isFalse);
+        if (AppBrand.isVio && !desktop) {
+          final headerModel = find.text(_model).hitTestable();
+          expect(headerModel, findsOneWidget);
+          expect(
+            tester.getCenter(headerModel).dy,
+            lessThan(tester.getTopLeft(composer).dy),
+          );
+          await tester.tap(headerModel);
+          await tester.pumpAndSettle();
+          expect(find.byType(CreationSearchBox).hitTestable(), findsOneWidget);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        } else {
+          final modelAvatars = find.byWidgetPredicate(
+            (w) =>
+                w is ConfigurableAvatar &&
+                w.fallbackAsset == 'assets/icons/openai.svg' &&
+                w.name == _model,
+          );
+          expect(
+            find.descendant(of: composer, matching: modelAvatars),
+            findsOneWidget,
+          );
+          await tester.tap(find.text(_model).hitTestable().last);
+          await tester.pumpAndSettle();
+          expect(modelAvatars, findsNWidgets(2));
+          for (final avatar in tester.widgetList<ConfigurableAvatar>(
+            modelAvatars,
+          )) {
+            expect(avatar.withBackground, isFalse);
+          }
+          final menuIcon = modelAvatars.hitTestable().last;
+          final menuText = find.text(_model).hitTestable().last;
+          final labelColumn = find
+              .ancestor(of: menuText, matching: find.byType(Column))
+              .first;
+          expect(
+            tester.getCenter(menuIcon).dy,
+            closeTo(tester.getCenter(labelColumn).dy, 1),
+          );
+          final search = find.byType(CreationSearchBox).hitTestable().last;
+          expect(
+            tester.getTopLeft(find.text('Test Images')).dy -
+                tester.getBottomLeft(search).dy,
+            inInclusiveRange(6.0, 20.0),
+          );
+          await tester.tapAt(const Offset(1, 1));
+          await tester.pumpAndSettle();
         }
-        final menuIcon = modelAvatars.hitTestable().last;
-        final menuText = find.text(_model).hitTestable().last;
-        final labelColumn = find
-            .ancestor(of: menuText, matching: find.byType(Column))
-            .first;
-        expect(
-          tester.getCenter(menuIcon).dy,
-          closeTo(tester.getCenter(labelColumn).dy, 1),
-        );
-        final search = find.byType(CreationSearchBox).hitTestable().last;
-        expect(
-          tester.getTopLeft(find.text('Test Images')).dy -
-              tester.getBottomLeft(search).dy,
-          inInclusiveRange(6.0, 20.0),
-        );
-        await tester.tapAt(const Offset(1, 1));
-        await tester.pumpAndSettle();
 
         await tester.tap(find.text(desktop ? '1 image' : 'Auto · 1 image'));
         await tester.pumpAndSettle();
@@ -2957,14 +3170,15 @@ void main() {
   }
 }
 
-Future<void> _revealCreationTopics(WidgetTester tester) async {
-  final page = find.byType(MediaCreationPage);
-  if (!AppBrand.isVio || page.evaluate().isEmpty) return;
-  final l10n = AppLocalizations.of(tester.element(page))!;
-  final search = find.byTooltip(l10n.creationSearchTopics);
-  if (search.evaluate().isEmpty) return;
-  await tester.tap(search);
-  await tester.pump(const Duration(milliseconds: 350));
+Future<void> _openSeededCreationTopic(WidgetTester tester) async {
+  if (AppBrand.isVio && find.byType(MediaCreationPage).evaluate().isNotEmpty) {
+    final composer = tester.widget<CreationComposer>(
+      find.byType(CreationComposer),
+    );
+    composer.onSent('topic');
+  } else {
+    await tester.tap(find.text('Mountain trip').first);
+  }
 }
 
 Future<MediaCreationController> _pumpCreationGallery(
@@ -2990,18 +3204,20 @@ Future<MediaCreationController> _pumpCreationGallery(
         await settings.loaded;
         await settings.setProviderConfig(_provider.id, provider ?? _provider);
         final repository = MediaRepository(harness.database);
+        final folder = await Directory.systemTemp.createTemp(
+          'creation-gallery-test',
+        );
         final runner = MediaGenerationRunner(
           repository: repository,
-          files: const MediaFileStore(),
+          files: MediaFileStore(
+            directory: () async => Directory('${folder.path}/generations'),
+          ),
           clientFactory: (_, _) => MockClient(
             (_) async =>
                 http.Response('{"error":{"message":"Fixture response"}}', 400),
           ),
         );
         await runner.initialized;
-        final folder = await Directory.systemTemp.createTemp(
-          'creation-gallery-test',
-        );
         if (seedTopic) {
           final file = await File(
             '${folder.path}/result.png',

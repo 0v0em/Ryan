@@ -4561,7 +4561,7 @@
   "backgroundNotificationsPermission": "通知权限",
   "backgroundBatteryOptimization": "电池优化",
   "backgroundBatteryOptimizationDetail": "允许不受限制地使用电池可改善后台运行。",
-  "backgroundAutostart": "自启动与后台运行",
+  "backgroundAutostart": "应用启动管理",
   "backgroundAutostartDetail": "请手动检查设备的自启动和后台限制。Android 无法可靠查询这些厂商设置的授权状态。",
   "backgroundLocationPermission": "定位权限",
   "backgroundLocationAlways": "允许持续后台定位",
@@ -7068,8 +7068,6 @@
   "chatCreationVideoUnavailable": "视频生成失败",
   "providerDetailPageAddModelManually": "手动添加",
   "creationFalMergedCatalogHint": "点「＋」浏览 fal 模型，也可以手动输入端点 ID。",
-  "ryanWelcomeTitle": "今天聊点什么？",
-  "ryanWelcomeHint": "可以提问、传文件，也可以生成图片或视频。",
   "ryanWelcomeInput": "问 Ryan",
   "ryanCreationWorkbench": "创作台",
   "ryanSettingsTools": "工具",
@@ -7188,7 +7186,7 @@
   "ryanSkillUsed": "已用技能：{name}",
   "creationSuggestedResolution": "建议分辨率",
   "ryanPersonalization": "个性化",
-  "ryanBubbleBackground": "气泡背景",
+  "ryanBubbleBackground": "气泡设置",
   "ryanBubbleGradient": "渐变",
   "ryanBubbleGradientStart": "起始色",
   "ryanBubbleGradientEnd": "结束色",
@@ -7198,7 +7196,7 @@
   "ryanBubbleBackgroundReset": "恢复默认聊天气泡背景？",
   "ryanConversationMyBubble": "我的气泡",
   "ryanConversationAssistantBubble": "对方气泡",
-  "ryanConversationPersona": "对方人设",
+  "ryanConversationPersona": "设定",
   "ryanConversationPersonaHint": "写下你希望对方在这条聊天里扮演什么角色、怎么说话。",
   "ryanAssistantPromptTitle": "怎么回答",
   "ryanAssistantPromptHelp": "和这个助手聊天时，它都会参考这里的要求。改完会自动保存。",
@@ -7215,7 +7213,7 @@
   "ryanInterfaceFonts": "系统字体",
   "themePaletteSeaGlass": "海盐青",
   "themePaletteEveningGold": "暮金",
-  "creationClearWorkbench": "清理创作台",
+  "creationClearWorkbench": "打扫桌面",
   "ryanBubbleTexture": "质感",
   "ryanBubbleTextureSmooth": "平滑",
   "ryanBubbleTextureSatin": "缎面",
@@ -7247,5 +7245,112 @@
   },
   "@ryanAvatarHistoryEmpty": {
     "description": "Empty state for the list of previously used avatars in Ryan."
-  }
+  },
+  "ryanWelcomeLateNight": "夜深了。",
+  "@ryanWelcomeLateNight": {
+    "description": "Late night greeting on the empty Ryan phone chat, based on local device time."
+  },
+  "ryanWelcomeMorning": "早上好。",
+  "@ryanWelcomeMorning": {
+    "description": "Morning greeting on the empty Ryan phone chat, based on local device time."
+  },
+  "ryanWelcomeAfternoon": "下午好。",
+  "@ryanWelcomeAfternoon": {
+    "description": "Afternoon greeting on the empty Ryan phone chat, based on local device time."
+  },
+  "ryanWelcomeEvening": "晚上好。",
+  "@ryanWelcomeEvening": {
+    "description": "Evening greeting on the empty Ryan phone chat, based on local device time."
+  },
+  "ryanWelcomeQuoteWrite": "写下来，才看得清自己在想什么。",
+  "@ryanWelcomeQuoteWrite": {
+    "description": "A line about writing to clarify what you think. One of the random lines under the greeting on the empty Ryan phone chat."
+  },
+  "backgroundAutostartManual": "请在系统设置中搜索「应用启动管理」或「自启动」，然后找到此应用。",
+  "@backgroundAutostartManual": {
+    "description": "Instructions when Android cannot directly open the device vendor’s app launch management screen."
+  },
+  "ryanWelcomeQuoteUncertainty": "理解的起点，是承认自己还不知道。",
+  "@ryanWelcomeQuoteUncertainty": {
+    "description": "A line about admitting what you do not know. One of the random lines under the greeting on the empty Ryan phone chat."
+  },
+  "ryanWelcomeQuoteAssumptions": "有些答案，藏在问题的前提里。",
+  "@ryanWelcomeQuoteAssumptions": {
+    "description": "A line about looking at the assumptions behind a question. One of the random lines under the greeting on the empty Ryan phone chat."
+  },
+  "ryanWelcomeQuoteTime": "给想法一点时间，也给自己留一点余地。",
+  "@ryanWelcomeQuoteTime": {
+    "description": "A line about giving ideas and yourself time. One of the random lines under the greeting on the empty Ryan phone chat."
+  },
+  "ryanWelcomeQuotePerspective": "每个角度都能看见一些，也会错过一些。",
+  "@ryanWelcomeQuotePerspective": {
+    "description": "A line about the limits of every perspective. One of the random lines under the greeting on the empty Ryan phone chat."
+  },
+  "creationReferenceGallery": "图库",
+  "@creationReferenceGallery": {
+    "description": "Action label in the Ryan mobile reference image source menu. Opens the phone photo library."
+  },
+  "creationReferenceRecent": "最近",
+  "@creationReferenceRecent": {
+    "description": "Action label in the Ryan mobile reference image source menu. Opens Works to select an existing artwork."
+  },
+  "@creationClearWorkbench": {
+    "description": "Quiet action at the bottom of the Ryan creation timeline. Returns to a tidy workbench while keeping generated works."
+  },
+  "@backgroundAutostart": {
+    "description": "Button that opens the Android manufacturer’s app launch management screen, in the startup guide and background settings."
+  },
+  "ryanVoiceBuiltIn": "内置音色",
+  "@ryanVoiceBuiltIn": {
+    "description": "Title of the Ryan Android offline voice picker and its Settings entry."
+  },
+  "ryanVoiceMale": "男声",
+  "@ryanVoiceMale": {
+    "description": "Voice picker tab for masculine-sounding offline voices."
+  },
+  "ryanVoiceFemale": "女声",
+  "@ryanVoiceFemale": {
+    "description": "Voice picker tab for feminine-sounding offline voices."
+  },
+  "ryanVoiceYouthful": "青春 · 轻快",
+  "@ryanVoiceYouthful": {
+    "description": "Name of a Ryan offline voice preset, describing the synthesized age impression and style: Youthful and bright."
+  },
+  "ryanVoiceClear": "青年 · 清晰",
+  "@ryanVoiceClear": {
+    "description": "Name of a Ryan offline voice preset, describing the synthesized age impression and style: Young and clear."
+  },
+  "ryanVoiceLively": "成年 · 明快",
+  "@ryanVoiceLively": {
+    "description": "Name of a Ryan offline voice preset, describing the synthesized age impression and style: Adult and lively."
+  },
+  "ryanVoiceSteady": "成熟 · 沉稳",
+  "@ryanVoiceSteady": {
+    "description": "Name of a Ryan offline voice preset, describing the synthesized age impression and style: Mature and steady."
+  },
+  "ryanVoiceMellow": "长辈感 · 舒缓",
+  "@ryanVoiceMellow": {
+    "description": "Name of a Ryan offline voice preset, describing the synthesized age impression and style: Older and unhurried."
+  },
+  "ryanVoiceAdvancedSettings": "更多设置",
+  "@ryanVoiceAdvancedSettings": {
+    "description": "Expands engine, language and voice configuration in the system TTS settings sheet."
+  },
+  "ryanConversationAiName": "AI 昵称",
+  "@ryanConversationAiName": {
+    "description": "Title of the chat dialog for choosing a nickname for the AI in this conversation."
+  },
+  "ryanConversationShowModel": "显示模型",
+  "@ryanConversationShowModel": {
+    "description": "Checkbox to show the actual reply model under the AI nickname in this conversation."
+  },
+  "ryanSystemSettings": "系统设定",
+  "ryanSystemWallpaper": "界面背景",
+  "ryanSystemStylePresets": "预设风格",
+  "ryanSystemStyleMist": "雾蓝",
+  "ryanSystemStyleSand": "暖砂",
+  "ryanSystemStyleForest": "苔绿",
+  "ryanSystemStyleDusk": "暮紫",
+  "ryanPersonalizationReset": "恢复默认外观",
+  "ryanPersonalizationResetDescription": "恢复聊天背景、气泡、字体、文字颜色、头像显示和系统界面的默认设置。每个对话的单独设置会保留。"
 }

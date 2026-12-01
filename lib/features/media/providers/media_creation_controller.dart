@@ -116,8 +116,15 @@ class MediaCreationController extends ChangeNotifier {
         ) ??
         const [];
     _topicsSubscription = runner.repository.watchTopics().listen((topics) {
+      final previous = _topicsById;
       _topics = topics;
       _topicsById = {for (final topic in topics) topic.id: topic};
+      final openTopic = _workbenchTopicId;
+      if (openTopic != null &&
+          previous.containsKey(openTopic) &&
+          !_topicsById.containsKey(openTopic)) {
+        _workbenchTopicId = null;
+      }
       notifyListeners();
     }, onError: _storageError);
     _batchesSubscription = runner.repository.watchBatches().listen((batches) {
@@ -196,10 +203,19 @@ class MediaCreationController extends ChangeNotifier {
   final _repeatingBatches = <String>{};
   final _namingTopics = <String>{};
   final _lastSubmissionByTopic = <String, String>{};
+  String? _workbenchTopicId;
   MediaMode _mode = MediaMode.image;
   bool _disposed = false;
 
   MediaMode get mode => _mode;
+  String? get workbenchTopicId => _workbenchTopicId;
+
+  void showWorkbenchTopic(String? id) {
+    if (_workbenchTopicId == id) return;
+    _workbenchTopicId = id;
+    notifyListeners();
+  }
+
   List<GenerationTopicRow> get topics => _topics;
   GenerationTopicRow? topic(String id) => _topicsById[id];
   List<GenerationBatchRow> batchesFor(String id) =>

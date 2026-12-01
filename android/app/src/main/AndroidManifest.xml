@@ -89,10 +89,10 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".voice.NailongSpeechService"
-            android:label="奶龙"
-            android:enabled="${nailongEngineEnabled}"
-            android:process=":nailong"
+            android:name=".voice.RyanSpeechService"
+            android:label="Ryan Voices"
+            android:enabled="${bundledVoiceEnabled}"
+            android:process=":voices"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.TTS_SERVICE" />

@@ -124,8 +124,9 @@ class BackgroundRuntime(private val context: Context) {
                             result.success(null)
                         }
                         "openSettings" -> {
-                            openSettings(call.arguments as? String ?: "app")
-                            result.success(null)
+                            val destination = call.arguments as? String ?: "app"
+                            val opened = openSettings(destination)
+                            result.success(if (destination == "autostart") opened else null)
                         }
                         "audioOwner" -> result.success(null) // iOS audio-session arbitration
                         else -> result.notImplemented()
@@ -369,7 +370,7 @@ class BackgroundRuntime(private val context: Context) {
         return true
     }
 
-    fun openSettings(destination: String) {
+    fun openSettings(destination: String): Boolean {
         val host = activity.get() ?: throw IllegalStateException("foreground_activity_required")
         val packageUri = Uri.parse("package:${context.packageName}")
         val intents = mutableListOf<Intent>()
@@ -391,21 +392,31 @@ class BackgroundRuntime(private val context: Context) {
             "liveUpdates" -> if (Build.VERSION.SDK_INT >= 36) intents +=
                 Intent("android.settings.MANAGE_APP_PROMOTED_NOTIFICATIONS").putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             "autostart" -> intents += vendorSettings().map { (pkg, name) -> Intent().setComponent(ComponentName(pkg, name)) }
+            "system" -> intents += Intent(Settings.ACTION_SETTINGS)
         }
-        intents += Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+        if (destination != "autostart" && destination != "system") {
+            intents += Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+        }
         for (intent in intents) {
-            try { host.startActivity(intent); return }
+            try { host.startActivity(intent); return true }
             catch (_: android.content.ActivityNotFoundException) { /* try next device setting */ }
             catch (_: SecurityException) { /* some OEM activities are not exported */ }
         }
+        if (destination == "autostart") return false
         throw IllegalStateException("settings_unavailable")
     }
 
     private fun vendorSettings(): List<Pair<String, String>> {
         val vendor = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
+        fun startupActivities(packageName: String) = listOf(
+            packageName to "$packageName.startupmgr.ui.StartupAppControlActivity",
+            packageName to "$packageName.startupmgr.ui.StartupNormalAppListActivity",
+        )
         return when {
             "xiaomi" in vendor || "redmi" in vendor -> listOf("com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity")
-            "huawei" in vendor || "honor" in vendor -> listOf("com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")
+            "honor" in vendor -> startupActivities("com.hihonor.systemmanager") +
+                startupActivities("com.huawei.systemmanager")
+            "huawei" in vendor -> startupActivities("com.huawei.systemmanager")
             "oppo" in vendor || "oneplus" in vendor || "realme" in vendor -> listOf(
                 "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
                 "com.oppo.safe" to "com.oppo.safe.permission.startup.StartupAppListActivity")

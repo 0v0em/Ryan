@@ -1,3 +1,15 @@
+typedef ChatWallpaperAppearance = ({
+  String? image,
+  ChatWallpaperSettings settings,
+  bool animatedTheme,
+});
+
+const ChatWallpaperAppearance defaultChatWallpaper = (
+  image: null,
+  settings: ChatWallpaperSettings(),
+  animatedTheme: false,
+);
+
 enum ChatWallpaperStyle { automatic, clear, softFocus, solid, gradient }
 
 enum ChatWallpaperGradientDirection { vertical, edges, diagonal }

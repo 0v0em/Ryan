@@ -14,7 +14,6 @@ import '../../../core/models/media_creation.dart';
 import '../../../desktop/hotkeys/chat_action_bus.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../shared/widgets/sliding_segmented_tabs.dart';
-import '../../../shared/widgets/interactive_drawer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/thinking_sheen.dart';
@@ -33,11 +32,13 @@ class MediaCreationPage extends StatefulWidget {
   const MediaCreationPage({
     super.key,
     required this.onOpenDrawer,
+    this.onExit,
     this.artworkRequest,
     this.onArtworkOpened,
   });
 
   final VoidCallback onOpenDrawer;
+  final VoidCallback? onExit;
   final OpenCreationArtwork? artworkRequest;
   final VoidCallback? onArtworkOpened;
 
@@ -52,11 +53,11 @@ class MediaCreationPageState extends State<MediaCreationPage>
   bool _searching = false;
   String _query = '';
   bool _gallery = false;
+  String? _workbenchHighlightBatchId;
   bool _favoritesOnly = false;
   final _swipePointers = <int>{};
   bool _multiTouch = false;
   bool _swipeStartedSelecting = false;
-  bool _swipeFromEdge = false;
   double _swipeDistance = 0;
   double _slideStart = 0;
 
@@ -102,19 +103,17 @@ class MediaCreationPageState extends State<MediaCreationPage>
   }
 
   void _openTopic(String id, {String? batch}) {
+    if (AppBrand.isVio) {
+      _workbenchHighlightBatchId = batch;
+      context.read<MediaCreationController>().showWorkbenchTopic(id);
+      _switchPage(false);
+      return;
+    }
     unawaited(
       Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
-          builder: (topicContext) => _MobileTopicPage(
-            topicId: id,
-            highlightBatchId: batch,
-            onClearWorkbench: AppBrand.isVio
-                ? () {
-                    if (mounted) _switchPage(false);
-                    Navigator.of(topicContext).pop();
-                  }
-                : null,
-          ),
+          builder: (_) =>
+              _MobileTopicPage(topicId: id, highlightBatchId: batch),
         ),
       ),
     );
@@ -140,6 +139,8 @@ class MediaCreationPageState extends State<MediaCreationPage>
     );
   }
 
+  void _exitWorkbench() => (widget.onExit ?? widget.onOpenDrawer)();
+
   Widget _swipeBetweenPages(Widget content) {
     if (!AppBrand.isVio || _searching) return content;
     return Listener(
@@ -159,10 +160,7 @@ class MediaCreationPageState extends State<MediaCreationPage>
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragStart: (details) {
-          _swipeFromEdge =
-              details.localPosition.dx <=
-              InteractiveDrawer.openingEdgeWidthOf(context, DrawerSide.left);
+        onHorizontalDragStart: (_) {
           _swipeDistance = 0;
           _slideStart = _pageSlide.value;
           if (!_multiTouch && !_swipeStartedSelecting) _pageSlide.stop();
@@ -174,11 +172,8 @@ class MediaCreationPageState extends State<MediaCreationPage>
               MediaQuery.disableAnimationsOf(context)) {
             return;
           }
-          final distance = _swipeFromEdge && _swipeDistance > 0
-              ? 0.0
-              : _swipeDistance;
           _pageSlide.value =
-              _slideStart + distance / MediaQuery.sizeOf(context).width;
+              _slideStart - _swipeDistance / MediaQuery.sizeOf(context).width;
         },
         onHorizontalDragCancel: _settlePage,
         onHorizontalDragEnd: (details) {
@@ -190,11 +185,11 @@ class MediaCreationPageState extends State<MediaCreationPage>
             _settlePage();
             return;
           }
-          if (_swipeDistance > 0 && _swipeFromEdge) {
-            widget.onOpenDrawer();
+          if (_swipeDistance > 0 && !_gallery) {
             _settlePage();
-          } else if ((_swipeDistance > 0) != _gallery) {
-            _switchPage(_swipeDistance > 0);
+            _exitWorkbench();
+          } else if ((_swipeDistance < 0) != _gallery) {
+            _switchPage(_swipeDistance < 0);
           } else {
             _settlePage();
           }
@@ -239,21 +234,44 @@ class MediaCreationPageState extends State<MediaCreationPage>
       tint: true,
       child: _swipeBetweenPages(
         ClipRect(
-          child: AnimatedBuilder(
-            animation: _pageSlide,
-            builder: (context, _) {
-              final position = _pageSlide.value;
-              final fade = Curves.easeInOutSine.transform(position);
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (position < 1)
-                    slide(workbench, position, 1 - fade, worksOnly: false),
-                  if (position > 0)
-                    slide(works, position - 1, fade, worksOnly: true),
-                ],
-              );
-            },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AnimatedBuilder(
+                animation: _pageSlide,
+                builder: (context, _) {
+                  final position = _pageSlide.value;
+                  final fade = Curves.easeInOutSine.transform(position);
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (position < 1)
+                        slide(workbench, -position, 1 - fade, worksOnly: false),
+                      if (position > 0)
+                        slide(works, 1 - position, fade, worksOnly: true),
+                    ],
+                  );
+                },
+              ),
+              if (_gallery && !_searching)
+                PositionedDirectional(
+                  top:
+                      MediaQuery.paddingOf(context).top +
+                      CreationMobileBar.rowHeight,
+                  end: 8,
+                  width: 44,
+                  height: CreationMobileBar.rowHeight,
+                  child: Center(
+                    child: IosIconButton(
+                      icon: Lucide.Search,
+                      size: 20,
+                      minSize: 44,
+                      tooltip: l10n.creationSearchGallery,
+                      onTap: () => setState(() => _searching = true),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -266,147 +284,131 @@ class MediaCreationPageState extends State<MediaCreationPage>
     required bool worksOnly,
   }) {
     final showingGallery = AppBrand.isVio ? worksOnly : _gallery;
-    final searching = _searching && (!AppBrand.isVio || _gallery == worksOnly);
     final searchHint = showingGallery
         ? l10n.creationSearchGallery
         : l10n.creationSearchTopics;
-    final topics = !AppBrand.isVio || (searching && !worksOnly)
-        ? media.searchTopics(_query).toList()
-        : const <GenerationTopicRow>[];
+    final searchField = CreationSearchBox(
+      hint: searchHint,
+      mobile: true,
+      autofocus: true,
+      onChanged: (value) => setState(() => _query = value),
+    );
     final gallery = CreationGallery(
       key: _galleryKey,
       desktop: false,
-      mobileQuery: searching ? _query : '',
+      mobileQuery: _searching ? _query : '',
       favoritesOnly: _favoritesOnly,
+      belowMobileFilters: worksOnly
+          ? CreationMobileBar(
+              searching: _searching,
+              leading: _searching
+                  ? AppBackButton(onTap: handleBack)
+                  : const SizedBox.shrink(),
+              title: _searching ? searchField : _worksFavoriteButton(l10n),
+            )
+          : null,
       artworkRequest: widget.artworkRequest,
       onArtworkOpened: widget.onArtworkOpened,
       onOpenTopic: (id, batch) => _openTopic(id, batch: batch),
     );
-    final page = worksOnly
-        ? gallery
-        : CreationComposerStack(
-            desktop: false,
-            composer: CreationComposer(
+    if (worksOnly) return SafeArea(child: gallery);
+
+    final topicId = AppBrand.isVio ? media.workbenchTopicId : null;
+    final page = CreationComposerStack(
+      desktop: false,
+      topicId: topicId,
+      composer: CreationComposer(
+        topicId: topicId,
+        desktop: false,
+        modelInHeader: AppBrand.isVio,
+        onSent: topicId == null ? _openTopic : (_) {},
+      ),
+      content: showingGallery
+          ? gallery
+          : topicId != null
+          ? CreationTimeline(
+              topicId: topicId,
               desktop: false,
-              modelInHeader: AppBrand.isVio,
-              onSent: _openTopic,
+              highlightBatchId: _workbenchHighlightBatchId,
+              onClearWorkbench: () {
+                _workbenchHighlightBatchId = null;
+                media.showWorkbenchTopic(null);
+              },
+            )
+          : AppBrand.isVio
+          ? const SizedBox.expand()
+          : _MobileTopics(
+              query: _query,
+              items: media.searchTopics(_query).toList(),
+              display: media.topicView,
+              onOpen: _openTopic,
             ),
-            content: showingGallery
-                ? gallery
-                : _MobileTopics(
-                    query: _query,
-                    items: topics,
-                    display: AppBrand.isVio
-                        ? CreationTopicView.list
-                        : media.topicView,
-                    onOpen: _openTopic,
-                  ),
-          );
+    );
     return SafeArea(
-      bottom: worksOnly,
+      bottom: false,
       child: Column(
         children: [
-          CreationMobileBar(
-            searching: searching,
-            centerTitle: !AppBrand.isVio || worksOnly,
-            leading: AppBrand.isVio && !searching && !worksOnly
-                ? IosIconButton(
-                    icon: Lucide.Settings2,
-                    size: 20,
-                    visualSize: 44,
-                    minSize: 44,
-                    tooltip: l10n.settingsPageTitle,
-                    onTap: () => showCreationDisplayMenu(
-                      context,
-                      desktop: false,
-                      textOnly: true,
-                    ),
-                  )
-                : worksOnly && !searching
-                ? const SizedBox.shrink()
-                : IosIconButton(
-                    icon: searching ? Lucide.AppBack : null,
-                    builder: searching
-                        ? null
-                        : (color) => SvgPicture.asset(
-                            'assets/icons/list.svg',
-                            width: 14,
-                            height: 14,
-                            colorFilter: ColorFilter.mode(
-                              color,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                    visualSize: 44,
-                    minSize: 44,
-                    tooltip: searching
-                        ? MaterialLocalizations.of(context).backButtonTooltip
-                        : MaterialLocalizations.of(context).showMenuTooltip,
-                    onTap: AppBrand.isVio && searching
-                        ? handleBack
-                        : searching
-                        ? () => setState(() {
-                            _searching = false;
-                            _query = '';
-                          })
-                        : widget.onOpenDrawer,
-                  ),
-            title: searching
-                ? CreationSearchBox(
-                    hint: searchHint,
-                    mobile: true,
-                    autofocus: true,
-                    onChanged: (value) => setState(() => _query = value),
-                  )
-                : worksOnly
-                ? Semantics(
-                    selected: _favoritesOnly,
-                    child: IosIconButton(
-                      icon: _favoritesOnly ? null : LucideIcons.heart400,
-                      builder: _favoritesOnly
-                          ? (color) => SvgPicture.string(
-                              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
-                              '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06'
-                              'a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78'
-                              ' 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>',
-                              width: 22,
-                              height: 22,
-                              colorFilter: ColorFilter.mode(
-                                color,
-                                BlendMode.srcIn,
-                              ),
-                            )
-                          : null,
-                      size: 22,
-                      minSize: 44,
+          if (AppBrand.isVio)
+            CreationMobileBar(
+              standardLeading: true,
+              centerTitle: false,
+              leading: AppBackButton(onTap: _exitWorkbench),
+              title: _CreationModelTitle(media: media),
+              trailing: IosIconButton(
+                icon: Lucide.Settings2,
+                size: 20,
+                minSize: 44,
+                tooltip: l10n.settingsPageTitle,
+                onTap: () => showCreationDisplayMenu(
+                  context,
+                  desktop: false,
+                  textOnly: true,
+                ),
+              ),
+            )
+          else ...[
+            CreationMobileBar(
+              searching: _searching,
+              leading: _searching
+                  ? AppBackButton(
+                      onTap: () => setState(() {
+                        _searching = false;
+                        _query = '';
+                      }),
+                    )
+                  : IosIconButton(
+                      builder: (color) => SvgPicture.asset(
+                        'assets/icons/list.svg',
+                        width: 14,
+                        height: 14,
+                        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                      ),
                       visualSize: 44,
-                      tooltip: _favoritesOnly
-                          ? l10n.creationFilterFavorites
-                          : l10n.creationWorksPage,
-                      onTap: () =>
-                          setState(() => _favoritesOnly = !_favoritesOnly),
+                      minSize: 44,
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).showMenuTooltip,
+                      onTap: widget.onOpenDrawer,
                     ),
-                  )
-                : AppBrand.isVio
-                ? _CreationModelTitle(media: media)
-                : Text(
-                    l10n.creationTitle,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+              title: _searching
+                  ? searchField
+                  : Text(
+                      l10n.creationTitle,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-            trailing: searching
-                ? null
-                : IosIconButton(
-                    icon: Lucide.Search,
-                    size: 20,
-                    minSize: 44,
-                    tooltip: searchHint,
-                    onTap: () => setState(() => _searching = true),
-                  ),
-          ),
-          if (!AppBrand.isVio)
+              trailing: _searching
+                  ? null
+                  : IosIconButton(
+                      icon: Lucide.Search,
+                      size: 20,
+                      minSize: 44,
+                      tooltip: searchHint,
+                      onTap: () => setState(() => _searching = true),
+                    ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: SlidingSegmentedTabs(
@@ -419,8 +421,35 @@ class MediaCreationPageState extends State<MediaCreationPage>
                 onChanged: (index) => _switchPage(index == 1),
               ),
             ),
+          ],
           Expanded(child: page),
         ],
+      ),
+    );
+  }
+
+  Widget _worksFavoriteButton(AppLocalizations l10n) {
+    return Semantics(
+      selected: _favoritesOnly,
+      child: IosIconButton(
+        icon: _favoritesOnly ? null : LucideIcons.heart400,
+        builder: _favoritesOnly
+            ? (color) => SvgPicture.string(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+                '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06'
+                'a5.5 5.5 0 0 0-7.78 7.78L12 21.23l7.78-7.78Z"/></svg>',
+                width: 22,
+                height: 22,
+                colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+              )
+            : null,
+        size: 22,
+        minSize: 44,
+        visualSize: 44,
+        tooltip: _favoritesOnly
+            ? l10n.creationFilterFavorites
+            : l10n.creationWorksPage,
+        onTap: () => setState(() => _favoritesOnly = !_favoritesOnly),
       ),
     );
   }
@@ -536,15 +565,10 @@ class _MobileTopics extends StatelessWidget {
 }
 
 class _MobileTopicPage extends StatelessWidget {
-  const _MobileTopicPage({
-    required this.topicId,
-    this.highlightBatchId,
-    this.onClearWorkbench,
-  });
+  const _MobileTopicPage({required this.topicId, this.highlightBatchId});
 
   final String topicId;
   final String? highlightBatchId;
-  final VoidCallback? onClearWorkbench;
 
   @override
   Widget build(BuildContext context) {
@@ -565,13 +589,9 @@ class _MobileTopicPage extends StatelessWidget {
           child: Column(
             children: [
               CreationMobileBar(
+                standardLeading: AppBrand.isVio,
                 centerTitle: !AppBrand.isVio,
-                leading: IosIconButton(
-                  icon: Lucide.AppBack,
-                  minSize: 44,
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onTap: () => Navigator.of(context).maybePop(),
-                ),
+                leading: const AppBackButton(),
                 title: AppBrand.isVio
                     ? _CreationModelTitle(media: state)
                     : Column(
@@ -600,7 +620,7 @@ class _MobileTopicPage extends StatelessWidget {
                           ),
                         ],
                       ),
-                trailing: topic == null
+                trailing: topic == null || AppBrand.isVio
                     ? null
                     : IosIconButton(
                         icon: Lucide.Ellipsis,
@@ -628,7 +648,6 @@ class _MobileTopicPage extends StatelessWidget {
                     topicId: topicId,
                     desktop: false,
                     highlightBatchId: highlightBatchId,
-                    onClearWorkbench: onClearWorkbench,
                   ),
                 ),
               ),

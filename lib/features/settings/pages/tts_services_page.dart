@@ -98,20 +98,27 @@ class TtsServicesPage extends StatelessWidget {
                                       case final engineId?)
                                     ListTile(
                                       leading: const Icon(Lucide.AudioLines),
-                                      title: const Text('奶龙'),
-                                      selected:
-                                          sp.usingSystemTts &&
-                                          tts.usingBundledVoice,
-                                      trailing:
-                                          sp.usingSystemTts &&
-                                              tts.usingBundledVoice
-                                          ? const Icon(Lucide.Check, size: 16)
+                                      title: Text(l10n.ryanVoiceBuiltIn),
+                                      subtitle:
+                                          tts.usingBundledVoice &&
+                                              sp.usingSystemTts
+                                          ? Text(
+                                              _bundledVoiceLabel(
+                                                l10n,
+                                                tts.systemVoice?.name,
+                                              ),
+                                            )
                                           : null,
-                                      onTap: () async {
-                                        if (tts.isSpeaking) await tts.stop();
-                                        await tts.setEngineId(engineId);
-                                        await sp.setSelectedTtsServiceId(null);
-                                      },
+                                      trailing: const Icon(
+                                        Lucide.ChevronRight,
+                                        size: 17,
+                                      ),
+                                      onTap: () => _showBundledVoices(
+                                        context,
+                                        tts,
+                                        sp,
+                                        engineId,
+                                      ),
                                     ),
                                   ListTile(
                                     leading: const Icon(
@@ -2259,6 +2266,135 @@ class _TtsEditorSwitchField extends StatelessWidget {
   }
 }
 
+List<String> _voiceStyles(AppLocalizations l) => [
+  l.ryanVoiceYouthful,
+  l.ryanVoiceClear,
+  l.ryanVoiceLively,
+  l.ryanVoiceSteady,
+  l.ryanVoiceMellow,
+];
+
+String _bundledVoiceLabel(AppLocalizations l, String? voice) {
+  final id = voice?.split('-').firstOrNull ?? 'male1';
+  final style = (int.tryParse(id.characters.lastOrNull ?? '') ?? 1).clamp(1, 5);
+  return '${id.startsWith('female') ? l.ryanVoiceFemale : l.ryanVoiceMale} · ${_voiceStyles(l)[style - 1]}';
+}
+
+Future<void> _showBundledVoices(
+  BuildContext context,
+  TtsProvider tts,
+  SettingsProvider settings,
+  String engineId,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final styles = _voiceStyles(l10n);
+  var female = tts.systemVoice?.name.startsWith('female') == true;
+  var applying = false;
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: context.overlaySurface,
+    builder: (sheet) => StatefulBuilder(
+      builder: (context, setState) => ListenableBuilder(
+        listenable: tts,
+        builder: (context, _) => SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.ryanVoiceBuiltIn,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: SegmentedButton<bool>(
+                    segments: [
+                      ButtonSegment(
+                        value: false,
+                        label: Text(l10n.ryanVoiceMale),
+                      ),
+                      ButtonSegment(
+                        value: true,
+                        label: Text(l10n.ryanVoiceFemale),
+                      ),
+                    ],
+                    selected: {female},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (value) =>
+                        setState(() => female = value.single),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final (index, style) in styles.indexed)
+                  Builder(
+                    builder: (context) {
+                      final id = '${female ? 'female' : 'male'}${index + 1}';
+                      final name = '$id-zh';
+                      final selected =
+                          settings.usingSystemTts &&
+                          tts.usingBundledVoice &&
+                          (tts.systemVoice?.name == name ||
+                              (tts.systemVoice == null && id == 'male1'));
+                      return ListTile(
+                        selected: selected,
+                        title: Text(style),
+                        leading: selected
+                            ? const Icon(Lucide.Check)
+                            : const Icon(Lucide.AudioLines),
+                        trailing: IconButton(
+                          tooltip: '${l10n.ryanVoicePreview} $style',
+                          icon: const Icon(Lucide.Play, size: 18),
+                          onPressed: applying
+                              ? null
+                              : () async {
+                                  try {
+                                    await tts.previewBundledVoice(id);
+                                  } catch (_) {
+                                    if (context.mounted) {
+                                      showAppSnackBar(
+                                        context,
+                                        message: l10n.ryanAssistantActionFailed,
+                                        type: NotificationType.error,
+                                      );
+                                    }
+                                  }
+                                },
+                        ),
+                        onTap: applying
+                            ? null
+                            : () async {
+                                setState(() => applying = true);
+                                try {
+                                  if (tts.isSpeaking) await tts.stop();
+                                  await tts.setEngineId(engineId);
+                                  await tts.setSystemVoice((
+                                    name: name,
+                                    locale: 'zh-CN',
+                                  ));
+                                  await settings.setSelectedTtsServiceId(null);
+                                } finally {
+                                  if (sheet.mounted) {
+                                    setState(() => applying = false);
+                                  }
+                                }
+                              },
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 Future<void> _showSystemTtsConfig(BuildContext context) async {
   final cs = Theme.of(context).colorScheme;
   final l10n = AppLocalizations.of(context)!;
@@ -2276,6 +2412,77 @@ Future<void> _showSystemTtsConfig(BuildContext context) async {
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (ctx) {
+      final engineOptions = <Widget>[
+        // Engine selector
+        FutureBuilder<List<String>>(
+          future: tts.listEngines(),
+          builder: (context, snap) {
+            final engines = snap.data ?? const <String>[];
+            final cur =
+                tts.engineId ??
+                (!android && engines.isNotEmpty ? engines.first : '');
+            return _sheetSelectRow(
+              context,
+              label: l10n.ttsServicesPageEngineLabel,
+              value: cur.isEmpty ? autoLabel : cur,
+              options: [if (android) autoLabel, ...engines],
+              onSelected: (picked) async {
+                await tts.setEngineId(
+                  android && picked == autoLabel ? null : picked,
+                );
+                if (ctx.mounted) (ctx as Element).markNeedsBuild();
+              },
+            );
+          },
+        ),
+        const SizedBox(height: 4),
+        // Language selector
+        FutureBuilder<List<String>>(
+          future: tts.listLanguages(),
+          builder: (context, snap) {
+            final langs = snap.data ?? const <String>[];
+            final cur =
+                tts.languageTag ??
+                (langs.contains('zh-CN')
+                    ? 'zh-CN'
+                    : (langs.contains('en-US')
+                          ? 'en-US'
+                          : (langs.isNotEmpty ? langs.first : '')));
+            return _sheetSelectRow(
+              context,
+              label: l10n.ttsServicesPageLanguageLabel,
+              value: cur.isEmpty ? l10n.ttsServicesPageAutoLabel : cur,
+              options: langs,
+              onSelected: (picked) async {
+                await tts.setLanguageTag(picked);
+                if (ctx.mounted) (ctx as Element).markNeedsBuild();
+              },
+            );
+          },
+        ),
+        if (AppBrand.isVio && android)
+          FutureBuilder<List<SystemTtsVoice>>(
+            future: tts.listOfflineSystemVoices(),
+            builder: (context, snap) {
+              final voices = snap.data ?? const <SystemTtsVoice>[];
+              return _sheetSelectRow(
+                context,
+                label: l10n.ttsServicesFieldVoiceLabel,
+                value: tts.systemVoice ?? automaticVoice,
+                options: [automaticVoice, ...voices],
+                labelFor: (voice) => voice == automaticVoice
+                    ? autoLabel
+                    : '${voice.name} (${voice.locale})',
+                onSelected: (voice) async {
+                  await tts.setSystemVoice(
+                    voice == automaticVoice ? null : voice,
+                  );
+                  if (ctx.mounted) (ctx as Element).markNeedsBuild();
+                },
+              );
+            },
+          ),
+      ];
       return SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
@@ -2305,74 +2512,13 @@ Future<void> _showSystemTtsConfig(BuildContext context) async {
                 ),
               ),
               const SizedBox(height: 10),
-              // Engine selector
-              FutureBuilder<List<String>>(
-                future: tts.listEngines(),
-                builder: (context, snap) {
-                  final engines = snap.data ?? const <String>[];
-                  final cur =
-                      tts.engineId ??
-                      (!android && engines.isNotEmpty ? engines.first : '');
-                  return _sheetSelectRow(
-                    context,
-                    label: l10n.ttsServicesPageEngineLabel,
-                    value: cur.isEmpty ? autoLabel : cur,
-                    options: [if (android) autoLabel, ...engines],
-                    onSelected: (picked) async {
-                      await tts.setEngineId(
-                        android && picked == autoLabel ? null : picked,
-                      );
-                      if (ctx.mounted) (ctx as Element).markNeedsBuild();
-                    },
-                  );
-                },
-              ),
-              const SizedBox(height: 4),
-              // Language selector
-              FutureBuilder<List<String>>(
-                future: tts.listLanguages(),
-                builder: (context, snap) {
-                  final langs = snap.data ?? const <String>[];
-                  final cur =
-                      tts.languageTag ??
-                      (langs.contains('zh-CN')
-                          ? 'zh-CN'
-                          : (langs.contains('en-US')
-                                ? 'en-US'
-                                : (langs.isNotEmpty ? langs.first : '')));
-                  return _sheetSelectRow(
-                    context,
-                    label: l10n.ttsServicesPageLanguageLabel,
-                    value: cur.isEmpty ? l10n.ttsServicesPageAutoLabel : cur,
-                    options: langs,
-                    onSelected: (picked) async {
-                      await tts.setLanguageTag(picked);
-                      if (ctx.mounted) (ctx as Element).markNeedsBuild();
-                    },
-                  );
-                },
-              ),
-              if (AppBrand.isVio && android)
-                FutureBuilder<List<SystemTtsVoice>>(
-                  future: tts.listOfflineSystemVoices(),
-                  builder: (context, snap) {
-                    final voices = snap.data ?? const <SystemTtsVoice>[];
-                    return _sheetSelectRow(
-                      context,
-                      label: l10n.ttsServicesFieldVoiceLabel,
-                      value: tts.systemVoice ?? automaticVoice,
-                      options: [automaticVoice, ...voices],
-                      labelFor: (voice) => voice == automaticVoice
-                          ? autoLabel
-                          : '${voice.name} (${voice.locale})',
-                      onSelected: (voice) async {
-                        await tts.setSystemVoice(
-                          voice == automaticVoice ? null : voice,
-                        );
-                        if (ctx.mounted) (ctx as Element).markNeedsBuild();
-                      },
-                    );
-                  },
+              if (tts.bundledVoiceEngineId == null)
+                ...engineOptions
+              else
+                ExpansionTile(
+                  title: Text(l10n.ryanVoiceAdvancedSettings),
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 8),
+                  children: engineOptions,
                 ),
               const SizedBox(height: 8),
               Text(

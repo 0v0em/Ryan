@@ -230,6 +230,8 @@ void main() {
             case 'setEngine':
               engineChanges.add(call.arguments as String);
               return 1;
+            case 'setVoice':
+              return 1;
             default:
               return null;
           }
@@ -277,13 +279,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final nailong = find.widgetWithText(ListTile, '奶龙');
-      expect(tester.widget<ListTile>(nailong).selected, isFalse);
-      Future<void> selectEngine(Finder row) async {
+      expect(find.text('奶龙'), findsNothing);
+      Future<void> selectEngine(Finder row, bool Function() ready) async {
         await tester.runAsync(() async {
           final updated = Completer<void>();
           void onUpdate() {
-            if (!updated.isCompleted) updated.complete();
+            if (ready() && !updated.isCompleted) updated.complete();
           }
 
           tts.addListener(onUpdate);
@@ -297,13 +298,29 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await selectEngine(nailong);
-      expect(tester.widget<ListTile>(nailong).selected, isTrue);
+      final builtIn = find.widgetWithText(ListTile, 'Built-in voices');
+      await tester.tap(builtIn);
+      await tester.pumpAndSettle();
+      expect(find.text('Male voices'), findsOneWidget);
+      expect(
+        find.widgetWithText(ListTile, 'Youthful and bright'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(ListTile, 'Older and unhurried'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Female voices'));
+      await tester.pumpAndSettle();
+      final female = find.widgetWithText(ListTile, 'Adult and lively');
+      await selectEngine(female, () => tts.systemVoice?.name == 'female3-zh');
+      expect(tester.widget<ListTile>(female).selected, isTrue);
       expect(settings.ttsServices, isEmpty);
       expect(engineChanges, [engine]);
-
-      await selectEngine(find.text('System TTS'));
-      expect(tester.widget<ListTile>(nailong).selected, isFalse);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await selectEngine(find.text('System TTS'), () => !tts.usingBundledVoice);
+      expect(tts.usingBundledVoice, isFalse);
       expect(engineChanges, [engine, 'system-tts']);
     },
     skip: !AppBrand.isVio,

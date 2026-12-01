@@ -12562,7 +12562,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Разрешите неограниченное использование батареи для более надёжной фоновой работы.';
 
   @override
-  String get backgroundAutostart => 'Автозапуск и фоновая работа';
+  String get backgroundAutostart => 'Управление запуском приложений';
 
   @override
   String get backgroundAutostartDetail =>
@@ -20307,13 +20307,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нажмите «+», чтобы открыть каталог fal или ввести идентификатор эндпоинта.';
 
   @override
-  String get ryanWelcomeTitle => 'О чём поговорим?';
-
-  @override
-  String get ryanWelcomeHint =>
-      'Задайте вопрос, прикрепите файл или создайте изображение или видео.';
-
-  @override
   String get ryanWelcomeInput => 'Спросить Ryan';
 
   @override
@@ -20714,7 +20707,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ryanPersonalization => 'Персонализация';
 
   @override
-  String get ryanBubbleBackground => 'Фон пузырей сообщений';
+  String get ryanBubbleBackground => 'Настройки пузырей сообщений';
 
   @override
   String get ryanBubbleBackgroundReset => 'Сбросить фон пузырей сообщений?';
@@ -20744,7 +20737,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ryanConversationAssistantBubble => 'Пузырь ассистента';
 
   @override
-  String get ryanConversationPersona => 'Роль ассистента';
+  String get ryanConversationPersona => 'Настройка';
 
   @override
   String get ryanConversationPersonaHint =>
@@ -20799,7 +20792,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themePaletteEveningGold => 'Вечернее золото';
 
   @override
-  String get creationClearWorkbench => 'Очистить рабочую область';
+  String get creationClearWorkbench => 'Прибрать рабочую область';
 
   @override
   String get ryanBubbleTexture => 'Фактура';
@@ -20860,4 +20853,107 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ryanAvatarHistoryEmpty => 'Предыдущих аватаров нет';
+
+  @override
+  String get ryanWelcomeLateNight => 'Доброй ночи!';
+
+  @override
+  String get ryanWelcomeMorning => 'Доброе утро!';
+
+  @override
+  String get ryanWelcomeAfternoon => 'Добрый день!';
+
+  @override
+  String get ryanWelcomeEvening => 'Добрый вечер!';
+
+  @override
+  String get ryanWelcomeQuoteWrite =>
+      'Запишите свои мысли, и они станут яснее.';
+
+  @override
+  String get backgroundAutostartManual =>
+      'Откройте системные настройки, найдите раздел «Запуск приложений» или «Автозапуск», а затем выберите это приложение.';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty =>
+      'Понимание начинается с признания того, чего вы не знаете.';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions =>
+      'Иногда ответ скрыт в предпосылках вопроса.';
+
+  @override
+  String get ryanWelcomeQuoteTime =>
+      'Дайте своим мыслям время, а себе — немного свободы.';
+
+  @override
+  String get ryanWelcomeQuotePerspective =>
+      'С каждой точки зрения что-то видно, а что-то остаётся за кадром.';
+
+  @override
+  String get creationReferenceGallery => 'Галерея';
+
+  @override
+  String get creationReferenceRecent => 'Недавние';
+
+  @override
+  String get ryanVoiceBuiltIn => 'Встроенные голоса';
+
+  @override
+  String get ryanVoiceMale => 'Мужские голоса';
+
+  @override
+  String get ryanVoiceFemale => 'Женские голоса';
+
+  @override
+  String get ryanVoiceYouthful => 'Молодой и лёгкий';
+
+  @override
+  String get ryanVoiceClear => 'Молодой и чёткий';
+
+  @override
+  String get ryanVoiceLively => 'Взрослый и живой';
+
+  @override
+  String get ryanVoiceSteady => 'Зрелый и сдержанный';
+
+  @override
+  String get ryanVoiceMellow => 'Возрастной и размеренный';
+
+  @override
+  String get ryanVoiceAdvancedSettings => 'Дополнительные настройки';
+
+  @override
+  String get ryanConversationAiName => 'Имя ИИ';
+
+  @override
+  String get ryanConversationShowModel => 'Показывать модель';
+
+  @override
+  String get ryanSystemSettings => 'Системные настройки';
+
+  @override
+  String get ryanSystemWallpaper => 'Фон интерфейса';
+
+  @override
+  String get ryanSystemStylePresets => 'Готовые стили';
+
+  @override
+  String get ryanSystemStyleMist => 'Голубая дымка';
+
+  @override
+  String get ryanSystemStyleSand => 'Тёплый песок';
+
+  @override
+  String get ryanSystemStyleForest => 'Лесная зелень';
+
+  @override
+  String get ryanSystemStyleDusk => 'Сиреневые сумерки';
+
+  @override
+  String get ryanPersonalizationReset => 'Восстановить оформление по умолчанию';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      'Фон чата, пузыри, шрифты, цвет текста, видимость аватара и оформление интерфейса будут сброшены. Настройки отдельных чатов сохранятся.';
 }

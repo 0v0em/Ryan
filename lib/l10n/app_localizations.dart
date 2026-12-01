@@ -22049,10 +22049,10 @@ abstract class AppLocalizations {
   /// **'Allow unrestricted battery usage for more reliable background work.'**
   String get backgroundBatteryOptimizationDetail;
 
-  /// Action row for vendor autostart/background settings, shown with a manual-check status since Android cannot query it reliably.
+  /// Button that opens the Android manufacturer’s app launch management screen, in the startup guide and background settings.
   ///
   /// In en, this message translates to:
-  /// **'Autostart and background usage'**
+  /// **'App launch management'**
   String get backgroundAutostart;
 
   /// Subtitle explaining autostart and background restrictions must be checked manually because Android cannot query vendor settings.
@@ -34730,18 +34730,6 @@ abstract class AppLocalizations {
   /// **'Tap + to browse the fal catalog or enter an endpoint ID.'**
   String get creationFalMergedCatalogHint;
 
-  /// Friendly heading for a new conversation on the Ryan phone home screen.
-  ///
-  /// In en, this message translates to:
-  /// **'What shall we talk about?'**
-  String get ryanWelcomeTitle;
-
-  /// One short instruction under the welcome title in an empty Ryan chat.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask a question, attach a file, or create something.'**
-  String get ryanWelcomeHint;
-
   /// Placeholder for the compact chat composer on Ryan’s empty phone chat.
   ///
   /// In en, this message translates to:
@@ -35450,10 +35438,10 @@ abstract class AppLocalizations {
   /// **'Personalization'**
   String get ryanPersonalization;
 
-  /// Ryan settings entry and editor title for the background of user and assistant chat bubbles.
+  /// Settings page and entry for separate user and assistant bubble styles, including background, texture, and transparency.
   ///
   /// In en, this message translates to:
-  /// **'Chat bubble background'**
+  /// **'Bubble settings'**
   String get ryanBubbleBackground;
 
   /// Confirmation question before restoring the chat bubble backgrounds to their default style.
@@ -35510,10 +35498,10 @@ abstract class AppLocalizations {
   /// **'Assistant bubble'**
   String get ryanConversationAssistantBubble;
 
-  /// Conversation personalization row and editor title for the assistant role and manner in this chat.
+  /// First row of per-chat personalization and editor title for the current conversation’s assistant instructions.
   ///
   /// In en, this message translates to:
-  /// **'Assistant persona'**
+  /// **'Setup'**
   String get ryanConversationPersona;
 
   /// Help text in the assistant persona editor explaining that the role and manner apply to the current conversation only.
@@ -35612,10 +35600,10 @@ abstract class AppLocalizations {
   /// **'Evening Gold'**
   String get themePaletteEveningGold;
 
-  /// Button after the generated results in a mobile creation topic. It clears the visible workbench and returns to the empty workbench. Works are still saved in the gallery.
+  /// Quiet action at the bottom of the Ryan creation timeline. Returns to a tidy workbench while keeping generated works.
   ///
   /// In en, this message translates to:
-  /// **'Clear workbench'**
+  /// **'Tidy up'**
   String get creationClearWorkbench;
 
   /// Section label for the tactile-looking finish of chat bubbles in Personalization.
@@ -35737,6 +35725,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No previous avatars'**
   String get ryanAvatarHistoryEmpty;
+
+  /// Late night greeting on the empty Ryan phone chat, based on local device time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, night owl.'**
+  String get ryanWelcomeLateNight;
+
+  /// Morning greeting on the empty Ryan phone chat, based on local device time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning.'**
+  String get ryanWelcomeMorning;
+
+  /// Afternoon greeting on the empty Ryan phone chat, based on local device time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon.'**
+  String get ryanWelcomeAfternoon;
+
+  /// Evening greeting on the empty Ryan phone chat, based on local device time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening.'**
+  String get ryanWelcomeEvening;
+
+  /// A line about writing to clarify what you think. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing things down can bring your thoughts into focus.'**
+  String get ryanWelcomeQuoteWrite;
+
+  /// Instructions when Android cannot directly open the device vendor’s app launch management screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system Settings and search for App launch or Auto-start, then find this app.'**
+  String get backgroundAutostartManual;
+
+  /// A line about admitting what you do not know. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Understanding begins with admitting what you don’t know.'**
+  String get ryanWelcomeQuoteUncertainty;
+
+  /// A line about looking at the assumptions behind a question. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Some answers lie in the assumptions behind the question.'**
+  String get ryanWelcomeQuoteAssumptions;
+
+  /// A line about giving ideas and yourself time. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your ideas time, and give yourself a little room.'**
+  String get ryanWelcomeQuoteTime;
+
+  /// A line about the limits of every perspective. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Every perspective brings some things into view and leaves others out.'**
+  String get ryanWelcomeQuotePerspective;
+
+  /// Action label in the Ryan mobile reference image source menu. Opens the phone photo library.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get creationReferenceGallery;
+
+  /// Action label in the Ryan mobile reference image source menu. Opens Works to select an existing artwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get creationReferenceRecent;
+
+  /// Title of the Ryan Android offline voice picker and its Settings entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in voices'**
+  String get ryanVoiceBuiltIn;
+
+  /// Voice picker tab for masculine-sounding offline voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Male voices'**
+  String get ryanVoiceMale;
+
+  /// Voice picker tab for feminine-sounding offline voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Female voices'**
+  String get ryanVoiceFemale;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Youthful and bright.
+  ///
+  /// In en, this message translates to:
+  /// **'Youthful and bright'**
+  String get ryanVoiceYouthful;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Young and clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Young and clear'**
+  String get ryanVoiceClear;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Adult and lively.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult and lively'**
+  String get ryanVoiceLively;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Mature and steady.
+  ///
+  /// In en, this message translates to:
+  /// **'Mature and steady'**
+  String get ryanVoiceSteady;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Older and unhurried.
+  ///
+  /// In en, this message translates to:
+  /// **'Older and unhurried'**
+  String get ryanVoiceMellow;
+
+  /// Expands engine, language and voice configuration in the system TTS settings sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get ryanVoiceAdvancedSettings;
+
+  /// Title of the chat dialog for choosing a nickname for the AI in this conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'AI nickname'**
+  String get ryanConversationAiName;
+
+  /// Checkbox to show the actual reply model under the AI nickname in this conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show model'**
+  String get ryanConversationShowModel;
+
+  /// Name of the interface personalization page, which groups app interface fonts, wallpaper and preset styles.
+  ///
+  /// In en, this message translates to:
+  /// **'System settings'**
+  String get ryanSystemSettings;
+
+  /// Entry and editor title for wallpaper on general app screens, excluding chat, workbench and works.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface background'**
+  String get ryanSystemWallpaper;
+
+  /// Heading above selectable wallpaper presets in system settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset styles'**
+  String get ryanSystemStylePresets;
+
+  /// Name of the muted blue interface wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue mist'**
+  String get ryanSystemStyleMist;
+
+  /// Name of the warm beige interface wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm sand'**
+  String get ryanSystemStyleSand;
+
+  /// Name of the muted green interface wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest green'**
+  String get ryanSystemStyleForest;
+
+  /// Name of the muted violet interface wallpaper preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet dusk'**
+  String get ryanSystemStyleDusk;
+
+  /// Accessible button label and confirmation dialog title for restoring personalization defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default appearance'**
+  String get ryanPersonalizationReset;
+
+  /// Confirmation body listing the global appearance settings that will be reset and explaining that per-conversation settings are preserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the defaults for chat backgrounds, bubbles, fonts, text colors, avatar visibility, and interface appearance. Individual chat settings will be preserved.'**
+  String get ryanPersonalizationResetDescription;
 }
 
 class _AppLocalizationsDelegate

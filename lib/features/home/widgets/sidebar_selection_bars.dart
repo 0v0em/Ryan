@@ -115,15 +115,19 @@ class SidebarSelectionActionBar extends StatelessWidget {
     super.key,
     required this.selectedCount,
     required this.allSelectedPinned,
-    required this.onPin,
-    required this.onMove,
+    this.onPin,
+    this.onMove,
+    this.onCopy,
+    this.onRename,
     required this.onDelete,
   });
 
   final int selectedCount;
   final bool allSelectedPinned;
-  final VoidCallback onPin;
-  final VoidCallback onMove;
+  final VoidCallback? onPin;
+  final VoidCallback? onMove;
+  final VoidCallback? onCopy;
+  final VoidCallback? onRename;
   final VoidCallback onDelete;
 
   @override
@@ -133,6 +137,24 @@ class SidebarSelectionActionBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final enabled = selectedCount > 0;
+    final actions = [
+      if (onPin != null)
+        (
+          allSelectedPinned ? Lucide.PinOff : Lucide.Pin,
+          allSelectedPinned
+              ? l10n.sideDrawerSelectionUnpin
+              : l10n.sideDrawerSelectionPin,
+          cs.onSurface,
+          onPin,
+        ),
+      if (onMove != null)
+        (Lucide.Shuffle, l10n.sideDrawerSelectionMove, cs.primary, onMove),
+      if (onRename != null)
+        (Lucide.Pencil, l10n.sideDrawerMenuRename, cs.onSurface, onRename),
+      if (onCopy != null)
+        (Lucide.Copy, l10n.sideDrawerMenuCopy, cs.primary, onCopy),
+      (Lucide.Trash2, l10n.sideDrawerSelectionDelete, cs.error, onDelete),
+    ];
 
     final bg = cs.surface.withValues(alpha: isDark ? 0.35 : 0.78);
     final shadowColor = cs.shadow.withValues(alpha: isDark ? 0.40 : 0.10);
@@ -165,38 +187,18 @@ class SidebarSelectionActionBar extends StatelessWidget {
                 builder: (context, constraints) {
                   final compact = constraints.maxWidth < 380;
                   return Row(
+                    spacing: 10,
                     children: [
-                      Expanded(
-                        child: _SidebarSelectionActionButton(
-                          icon: allSelectedPinned ? Lucide.PinOff : Lucide.Pin,
-                          label: allSelectedPinned
-                              ? l10n.sideDrawerSelectionUnpin
-                              : l10n.sideDrawerSelectionPin,
-                          color: cs.onSurface,
-                          onTap: enabled ? onPin : null,
-                          dense: compact,
+                      for (final (icon, label, color, onTap) in actions)
+                        Expanded(
+                          child: _SidebarSelectionActionButton(
+                            icon: icon,
+                            label: label,
+                            color: color,
+                            onTap: enabled ? onTap : null,
+                            dense: compact,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _SidebarSelectionActionButton(
-                          icon: Lucide.Shuffle,
-                          label: l10n.sideDrawerSelectionMove,
-                          color: cs.primary,
-                          onTap: enabled ? onMove : null,
-                          dense: compact,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _SidebarSelectionActionButton(
-                          icon: Lucide.Trash2,
-                          label: l10n.sideDrawerSelectionDelete,
-                          color: cs.error,
-                          onTap: enabled ? onDelete : null,
-                          dense: compact,
-                        ),
-                      ),
                     ],
                   );
                 },

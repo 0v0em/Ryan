@@ -8,8 +8,10 @@ import 'package:syncfusion_flutter_core/theme.dart';
 import 'package:syncfusion_flutter_sliders/sliders.dart';
 
 import '../../../core/app_brand.dart';
+import '../../../core/models/conversation_appearance.dart';
 import '../../../core/models/image_edit_document.dart';
 import '../../../core/providers/settings_provider.dart';
+import '../../../core/services/chat/chat_service.dart';
 import '../../../core/services/storage/attachment_file_lock.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../icons/reasoning_icons.dart';
@@ -40,9 +42,14 @@ import '../widgets/custom_theme_widgets.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
 
 class MessageStyleSettingsPage extends StatelessWidget {
-  const MessageStyleSettingsPage({super.key, this.backgroundOnly = false});
+  const MessageStyleSettingsPage({
+    super.key,
+    this.backgroundOnly = false,
+    this.conversationId,
+  });
 
   final bool backgroundOnly;
+  final String? conversationId;
 
   @override
   Widget build(BuildContext context) {
@@ -79,12 +86,15 @@ class MessageStyleSettingsPage extends StatelessWidget {
               onTap: () => resetMessageStyleSettings(
                 context,
                 backgroundOnly: backgroundOnly,
+                conversationId: conversationId,
               ),
             ),
           ),
         ],
       ),
-      body: MessageStyleSettingsBody(backgroundOnly: backgroundOnly),
+      body: backgroundOnly
+          ? _BubbleBackgroundEditor(conversationId: conversationId)
+          : const MessageStyleSettingsBody(),
     );
   }
 }
@@ -92,9 +102,19 @@ class MessageStyleSettingsPage extends StatelessWidget {
 Future<void> resetMessageStyleSettings(
   BuildContext context, {
   bool backgroundOnly = false,
+  String? conversationId,
 }) async {
   final ok = await _confirmReset(context, backgroundOnly: backgroundOnly);
   if (!ok || !context.mounted) return;
+  if (conversationId != null) {
+    await context.read<ChatService>().updateConversationExtras(
+      conversationId,
+      (extras) => extras
+        ..remove(ConversationAppearance.userBubbleKey)
+        ..remove(ConversationAppearance.assistantBubbleKey),
+    );
+    return;
+  }
   final settings = context.read<SettingsProvider>();
   if (backgroundOnly) {
     for (final target in [
@@ -168,7 +188,9 @@ class MessageStyleSettingsBody extends StatefulWidget {
 }
 
 class _BubbleBackgroundEditor extends StatefulWidget {
-  const _BubbleBackgroundEditor();
+  const _BubbleBackgroundEditor({this.conversationId});
+
+  final String? conversationId;
 
   @override
   State<_BubbleBackgroundEditor> createState() =>
@@ -244,7 +266,17 @@ class _BubbleBackgroundEditorState extends State<_BubbleBackgroundEditor> {
     final cs = theme.colorScheme;
     final settings = context.watch<SettingsProvider>();
     final target = _target;
-    final overrides = settings.chatBubbleStyleOverridesFor(target);
+    final id = widget.conversationId;
+    final chat = id == null ? null : context.read<ChatService>();
+    final appearance = id == null
+        ? null
+        : context.select<ChatService, ConversationAppearance>(
+            (chat) => ConversationAppearance.fromExtras(
+              chat.getConversation(id)?.extras ?? const {},
+            ),
+          );
+    final inherited = settings.chatBubbleStyleOverridesFor(target);
+    final overrides = appearance?.bubbleFor(target) ?? inherited;
     final isDark = theme.brightness == Brightness.dark;
     final oldColor = isDark
         ? overrides.backgroundArgbDark ?? overrides.backgroundArgbLight
@@ -280,13 +312,28 @@ class _BubbleBackgroundEditorState extends State<_BubbleBackgroundEditor> {
       ChatBubbleTexture.glass => l10n.ryanBubbleTextureGlass,
     };
 
-    Future<void> save(ChatBubbleBackground background) {
-      final latest = settings.chatBubbleStyleOverridesFor(target);
-      return settings.setChatBubbleStyleOverridesFor(
-        target,
-        latest.copyWith(customBackground: () => background),
-      );
+    Future<void> update(
+      ChatBubbleStyleOverrides Function(ChatBubbleStyleOverrides) change,
+    ) {
+      if (chat == null || id == null) {
+        final latest = settings.chatBubbleStyleOverridesFor(target);
+        return settings.setChatBubbleStyleOverridesFor(target, change(latest));
+      }
+      return chat.updateConversationExtras(id, (extras) {
+        final latest = ConversationAppearance.fromExtras(
+          extras,
+        ).bubbleFor(target);
+        final base =
+            latest ?? inherited.copyWith(customBackground: () => current);
+        extras[ConversationAppearance.bubbleKey(target)] = change(
+          base,
+        ).toJson();
+        return extras;
+      });
     }
+
+    Future<void> save(ChatBubbleBackground background) =>
+        update((style) => style.copyWith(customBackground: () => background));
 
     Future<void> pickColor(
       String label,
@@ -354,11 +401,8 @@ class _BubbleBackgroundEditorState extends State<_BubbleBackgroundEditor> {
         children: [
           _SegmentedToggle(
             segments: [
-              (label: l10n.messageStyleSettingsPageRoleUser, icon: Lucide.User),
-              (
-                label: l10n.messageStyleSettingsPageRoleAssistant,
-                icon: Lucide.Bot,
-              ),
+              (label: l10n.ryanConversationMyBubble, icon: Lucide.User),
+              (label: l10n.ryanConversationAssistantBubble, icon: Lucide.Bot),
             ],
             index: target.index,
             onChanged: (index) => setState(() {
@@ -367,7 +411,13 @@ class _BubbleBackgroundEditorState extends State<_BubbleBackgroundEditor> {
             }),
           ),
           const SizedBox(height: 12),
-          _preview(context, l10n),
+          if (appearance == null)
+            _preview(context, l10n)
+          else
+            Provider<ConversationAppearance?>.value(
+              value: appearance,
+              child: Builder(builder: (context) => _preview(context, l10n)),
+            ),
           const SizedBox(height: 12),
           SectionCard(
             children: [
@@ -392,11 +442,8 @@ class _BubbleBackgroundEditorState extends State<_BubbleBackgroundEditor> {
                             showCheckmark: false,
                             onSelected: (selected) {
                               if (!selected) return;
-                              final latest = settings
-                                  .chatBubbleStyleOverridesFor(target);
-                              settings.setChatBubbleStyleOverridesFor(
-                                target,
-                                latest.copyWith(texture: texture),
+                              update(
+                                (style) => style.copyWith(texture: texture),
                               );
                             },
                           ),
@@ -418,10 +465,9 @@ class _BubbleBackgroundEditorState extends State<_BubbleBackgroundEditor> {
                   onChanged: (value) =>
                       setState(() => _previewOpacity = 1 - value),
                   onChangeEnd: (value) {
-                    final latest = settings.chatBubbleStyleOverridesFor(target);
-                    settings.setChatBubbleStyleOverridesFor(
-                      target,
-                      latest.copyWith(surfaceOpacity: () => 1 - value),
+                    update(
+                      (style) =>
+                          style.copyWith(surfaceOpacity: () => 1 - value),
                     );
                     setState(() => _previewOpacity = null);
                   },
@@ -512,11 +558,12 @@ class _BubbleBackgroundEditorState extends State<_BubbleBackgroundEditor> {
               ),
             ),
           ],
-          if (settings.assistantChatBubbleStyleOverrides.hasCustomSurface ||
-              settings.chatMessageBackgroundStyleFor(
-                    ChatBubbleStyleTarget.assistant,
-                  ) !=
-                  ChatMessageBackgroundStyle.defaultStyle) ...[
+          if (id == null &&
+              (settings.assistantChatBubbleStyleOverrides.hasCustomSurface ||
+                  settings.chatMessageBackgroundStyleFor(
+                        ChatBubbleStyleTarget.assistant,
+                      ) !=
+                      ChatMessageBackgroundStyle.defaultStyle)) ...[
             const SizedBox(height: 12),
             SectionCard(
               child: _SwitchRow(

@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 enum RyanChatFontScript { chinese, english }
+
+enum RyanChatTextRole { user, assistant }
 
 typedef RyanChatTypeface = ({String? chinese, String? english});
 
@@ -80,4 +83,17 @@ TextStyle applyRyanChatTypeface(TextStyle base, RyanChatTypeface fonts) {
     fontFamily: primary,
     fontFamilyFallback: fallbacks.toList(),
   );
+}
+
+TextStyle applyRyanAppTypeface(TextStyle base, RyanChatTypeface fonts) {
+  if (fonts.english != null || fonts.chinese == null) {
+    return applyRyanChatTypeface(base, fonts);
+  }
+  final systemLatin =
+      base.fontFamily ??
+      (defaultTargetPlatform == TargetPlatform.iOS ? '.SF UI Text' : 'Roboto');
+  return applyRyanChatTypeface(base, (
+    chinese: fonts.chinese,
+    english: systemLatin,
+  ));
 }

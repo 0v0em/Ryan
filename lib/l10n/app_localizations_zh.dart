@@ -11821,7 +11821,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundBatteryOptimizationDetail => '允许不受限制地使用电池可改善后台运行。';
 
   @override
-  String get backgroundAutostart => '自启动与后台运行';
+  String get backgroundAutostart => '应用启动管理';
 
   @override
   String get backgroundAutostartDetail =>
@@ -18777,12 +18777,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creationFalMergedCatalogHint => '点「＋」浏览 fal 模型，也可以手动输入端点 ID。';
 
   @override
-  String get ryanWelcomeTitle => '今天聊点什么？';
-
-  @override
-  String get ryanWelcomeHint => '可以提问、传文件，也可以生成图片或视频。';
-
-  @override
   String get ryanWelcomeInput => '问 Ryan';
 
   @override
@@ -19149,7 +19143,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ryanPersonalization => '个性化';
 
   @override
-  String get ryanBubbleBackground => '气泡背景';
+  String get ryanBubbleBackground => '气泡设置';
 
   @override
   String get ryanBubbleBackgroundReset => '恢复默认聊天气泡背景？';
@@ -19179,7 +19173,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ryanConversationAssistantBubble => '对方气泡';
 
   @override
-  String get ryanConversationPersona => '对方人设';
+  String get ryanConversationPersona => '设定';
 
   @override
   String get ryanConversationPersonaHint => '写下你希望对方在这条聊天里扮演什么角色、怎么说话。';
@@ -19230,7 +19224,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themePaletteEveningGold => '暮金';
 
   @override
-  String get creationClearWorkbench => '清理创作台';
+  String get creationClearWorkbench => '打扫桌面';
 
   @override
   String get ryanBubbleTexture => '质感';
@@ -19291,6 +19285,103 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ryanAvatarHistoryEmpty => '暂无历史头像';
+
+  @override
+  String get ryanWelcomeLateNight => '夜深了。';
+
+  @override
+  String get ryanWelcomeMorning => '早上好。';
+
+  @override
+  String get ryanWelcomeAfternoon => '下午好。';
+
+  @override
+  String get ryanWelcomeEvening => '晚上好。';
+
+  @override
+  String get ryanWelcomeQuoteWrite => '写下来，才看得清自己在想什么。';
+
+  @override
+  String get backgroundAutostartManual => '请在系统设置中搜索「应用启动管理」或「自启动」，然后找到此应用。';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty => '理解的起点，是承认自己还不知道。';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions => '有些答案，藏在问题的前提里。';
+
+  @override
+  String get ryanWelcomeQuoteTime => '给想法一点时间，也给自己留一点余地。';
+
+  @override
+  String get ryanWelcomeQuotePerspective => '每个角度都能看见一些，也会错过一些。';
+
+  @override
+  String get creationReferenceGallery => '图库';
+
+  @override
+  String get creationReferenceRecent => '最近';
+
+  @override
+  String get ryanVoiceBuiltIn => '内置音色';
+
+  @override
+  String get ryanVoiceMale => '男声';
+
+  @override
+  String get ryanVoiceFemale => '女声';
+
+  @override
+  String get ryanVoiceYouthful => '青春 · 轻快';
+
+  @override
+  String get ryanVoiceClear => '青年 · 清晰';
+
+  @override
+  String get ryanVoiceLively => '成年 · 明快';
+
+  @override
+  String get ryanVoiceSteady => '成熟 · 沉稳';
+
+  @override
+  String get ryanVoiceMellow => '长辈感 · 舒缓';
+
+  @override
+  String get ryanVoiceAdvancedSettings => '更多设置';
+
+  @override
+  String get ryanConversationAiName => 'AI 昵称';
+
+  @override
+  String get ryanConversationShowModel => '显示模型';
+
+  @override
+  String get ryanSystemSettings => '系统设定';
+
+  @override
+  String get ryanSystemWallpaper => '界面背景';
+
+  @override
+  String get ryanSystemStylePresets => '预设风格';
+
+  @override
+  String get ryanSystemStyleMist => '雾蓝';
+
+  @override
+  String get ryanSystemStyleSand => '暖砂';
+
+  @override
+  String get ryanSystemStyleForest => '苔绿';
+
+  @override
+  String get ryanSystemStyleDusk => '暮紫';
+
+  @override
+  String get ryanPersonalizationReset => '恢复默认外观';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      '恢复聊天背景、气泡、字体、文字颜色、头像显示和系统界面的默认设置。每个对话的单独设置会保留。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31110,7 +31201,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get backgroundBatteryOptimizationDetail => '允许不受限制地使用电池可改善后台运行。';
 
   @override
-  String get backgroundAutostart => '自启动与后台运行';
+  String get backgroundAutostart => '应用启动管理';
 
   @override
   String get backgroundAutostartDetail =>
@@ -38066,12 +38157,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get creationFalMergedCatalogHint => '点「＋」浏览 fal 模型，也可以手动输入端点 ID。';
 
   @override
-  String get ryanWelcomeTitle => '今天聊点什么？';
-
-  @override
-  String get ryanWelcomeHint => '可以提问、传文件，也可以生成图片或视频。';
-
-  @override
   String get ryanWelcomeInput => '问 Ryan';
 
   @override
@@ -38438,7 +38523,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ryanPersonalization => '个性化';
 
   @override
-  String get ryanBubbleBackground => '气泡背景';
+  String get ryanBubbleBackground => '气泡设置';
 
   @override
   String get ryanBubbleBackgroundReset => '恢复默认聊天气泡背景？';
@@ -38468,7 +38553,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ryanConversationAssistantBubble => '对方气泡';
 
   @override
-  String get ryanConversationPersona => '对方人设';
+  String get ryanConversationPersona => '设定';
 
   @override
   String get ryanConversationPersonaHint => '写下你希望对方在这条聊天里扮演什么角色、怎么说话。';
@@ -38519,7 +38604,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get themePaletteEveningGold => '暮金';
 
   @override
-  String get creationClearWorkbench => '清理创作台';
+  String get creationClearWorkbench => '打扫桌面';
 
   @override
   String get ryanBubbleTexture => '质感';
@@ -38580,6 +38665,103 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ryanAvatarHistoryEmpty => '暂无历史头像';
+
+  @override
+  String get ryanWelcomeLateNight => '夜深了。';
+
+  @override
+  String get ryanWelcomeMorning => '早上好。';
+
+  @override
+  String get ryanWelcomeAfternoon => '下午好。';
+
+  @override
+  String get ryanWelcomeEvening => '晚上好。';
+
+  @override
+  String get ryanWelcomeQuoteWrite => '写下来，才看得清自己在想什么。';
+
+  @override
+  String get backgroundAutostartManual => '请在系统设置中搜索「应用启动管理」或「自启动」，然后找到此应用。';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty => '理解的起点，是承认自己还不知道。';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions => '有些答案，藏在问题的前提里。';
+
+  @override
+  String get ryanWelcomeQuoteTime => '给想法一点时间，也给自己留一点余地。';
+
+  @override
+  String get ryanWelcomeQuotePerspective => '每个角度都能看见一些，也会错过一些。';
+
+  @override
+  String get creationReferenceGallery => '图库';
+
+  @override
+  String get creationReferenceRecent => '最近';
+
+  @override
+  String get ryanVoiceBuiltIn => '内置音色';
+
+  @override
+  String get ryanVoiceMale => '男声';
+
+  @override
+  String get ryanVoiceFemale => '女声';
+
+  @override
+  String get ryanVoiceYouthful => '青春 · 轻快';
+
+  @override
+  String get ryanVoiceClear => '青年 · 清晰';
+
+  @override
+  String get ryanVoiceLively => '成年 · 明快';
+
+  @override
+  String get ryanVoiceSteady => '成熟 · 沉稳';
+
+  @override
+  String get ryanVoiceMellow => '长辈感 · 舒缓';
+
+  @override
+  String get ryanVoiceAdvancedSettings => '更多设置';
+
+  @override
+  String get ryanConversationAiName => 'AI 昵称';
+
+  @override
+  String get ryanConversationShowModel => '显示模型';
+
+  @override
+  String get ryanSystemSettings => '系统设定';
+
+  @override
+  String get ryanSystemWallpaper => '界面背景';
+
+  @override
+  String get ryanSystemStylePresets => '预设风格';
+
+  @override
+  String get ryanSystemStyleMist => '雾蓝';
+
+  @override
+  String get ryanSystemStyleSand => '暖砂';
+
+  @override
+  String get ryanSystemStyleForest => '苔绿';
+
+  @override
+  String get ryanSystemStyleDusk => '暮紫';
+
+  @override
+  String get ryanPersonalizationReset => '恢复默认外观';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      '恢复聊天背景、气泡、字体、文字颜色、头像显示和系统界面的默认设置。每个对话的单独设置会保留。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -50418,7 +50600,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backgroundBatteryOptimizationDetail => '允許不受限制地使用電池可改善背景執行。';
 
   @override
-  String get backgroundAutostart => '自動啟動與背景執行';
+  String get backgroundAutostart => '應用程式啟動管理';
 
   @override
   String get backgroundAutostartDetail =>
@@ -57424,12 +57606,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get creationFalMergedCatalogHint => '點「＋」瀏覽 fal 模型，也可以手動輸入端點 ID。';
 
   @override
-  String get ryanWelcomeTitle => '今天想聊什麼？';
-
-  @override
-  String get ryanWelcomeHint => '可以提問、傳檔案，也可以生成圖片或影片。';
-
-  @override
   String get ryanWelcomeInput => '問 Ryan';
 
   @override
@@ -57795,7 +57971,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ryanPersonalization => '個人化';
 
   @override
-  String get ryanBubbleBackground => '氣泡背景';
+  String get ryanBubbleBackground => '氣泡設定';
 
   @override
   String get ryanBubbleBackgroundReset => '恢復預設聊天氣泡背景？';
@@ -57825,7 +58001,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ryanConversationAssistantBubble => '對方氣泡';
 
   @override
-  String get ryanConversationPersona => '對方人設';
+  String get ryanConversationPersona => '設定';
 
   @override
   String get ryanConversationPersonaHint => '寫下你希望對方在這段聊天裡扮演什麼角色、怎麼說話。';
@@ -57876,7 +58052,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get themePaletteEveningGold => '暮金';
 
   @override
-  String get creationClearWorkbench => '清理創作台';
+  String get creationClearWorkbench => '打掃桌面';
 
   @override
   String get ryanBubbleTexture => '質感';
@@ -57937,4 +58113,102 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ryanAvatarHistoryEmpty => '暫無歷史頭像';
+
+  @override
+  String get ryanWelcomeLateNight => '夜深了。';
+
+  @override
+  String get ryanWelcomeMorning => '早安。';
+
+  @override
+  String get ryanWelcomeAfternoon => '午安。';
+
+  @override
+  String get ryanWelcomeEvening => '晚上好。';
+
+  @override
+  String get ryanWelcomeQuoteWrite => '寫下來，才看得清自己在想什麼。';
+
+  @override
+  String get backgroundAutostartManual =>
+      '請在系統設定中搜尋「應用程式啟動管理」或「自動啟動」，然後找到此應用程式。';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty => '理解的起點，是承認自己還不知道。';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions => '有些答案，藏在問題的前提裡。';
+
+  @override
+  String get ryanWelcomeQuoteTime => '給想法一點時間，也給自己留一點餘地。';
+
+  @override
+  String get ryanWelcomeQuotePerspective => '每個角度都能看見一些，也會錯過一些。';
+
+  @override
+  String get creationReferenceGallery => '圖庫';
+
+  @override
+  String get creationReferenceRecent => '最近';
+
+  @override
+  String get ryanVoiceBuiltIn => '內建音色';
+
+  @override
+  String get ryanVoiceMale => '男聲';
+
+  @override
+  String get ryanVoiceFemale => '女聲';
+
+  @override
+  String get ryanVoiceYouthful => '青春 · 輕快';
+
+  @override
+  String get ryanVoiceClear => '青年 · 清晰';
+
+  @override
+  String get ryanVoiceLively => '成年 · 明快';
+
+  @override
+  String get ryanVoiceSteady => '成熟 · 沉穩';
+
+  @override
+  String get ryanVoiceMellow => '長輩感 · 舒緩';
+
+  @override
+  String get ryanVoiceAdvancedSettings => '更多設定';
+
+  @override
+  String get ryanConversationAiName => 'AI 暱稱';
+
+  @override
+  String get ryanConversationShowModel => '顯示模型';
+
+  @override
+  String get ryanSystemSettings => '系統設定';
+
+  @override
+  String get ryanSystemWallpaper => '介面背景';
+
+  @override
+  String get ryanSystemStylePresets => '預設風格';
+
+  @override
+  String get ryanSystemStyleMist => '霧藍';
+
+  @override
+  String get ryanSystemStyleSand => '暖砂';
+
+  @override
+  String get ryanSystemStyleForest => '苔綠';
+
+  @override
+  String get ryanSystemStyleDusk => '暮紫';
+
+  @override
+  String get ryanPersonalizationReset => '恢復預設外觀';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      '恢復聊天背景、氣泡、字體、文字顏色、頭像顯示和系統介面的預設設定。每個對話的個別設定會保留。';
 }

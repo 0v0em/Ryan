@@ -7,6 +7,7 @@ export '../models/image_upload_quality.dart';
 import '../models/attachment_retention.dart';
 import '../models/text_attachment_limit.dart';
 import '../models/ryan_chat_fonts.dart';
+import '../models/chat_wallpaper_settings.dart';
 import '../../utils/platform_utils.dart';
 import '../models/native_compaction.dart';
 import '../../l10n/app_language.dart';
@@ -1387,6 +1388,12 @@ class SettingsProvider extends ChangeNotifier {
     _ryanBubbleChat = prefs.getBool(_ryanBubbleChatKey) ?? false;
     _ryanAppAssistantName = prefs.getString(_ryanAppAssistantNameKey);
     _ryanChatTextColor = prefs.getInt(_ryanChatTextColorKey);
+    _ryanInterfaceWallpaper = _readRyanWallpaper(
+      BusinessKeyRegistry.ryanInterfaceWallpaperKey,
+    );
+    _ryanGlobalChatWallpaper = _readRyanWallpaper(
+      BusinessKeyRegistry.ryanGlobalChatWallpaperKey,
+    );
     _assistantBubbleSplitParagraphs =
         prefs.getBool(_displayAssistantBubbleSplitParagraphsKey) ?? false;
     // display: markdown/math rendering
@@ -2054,15 +2061,122 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   static const _ryanChatFontPrefix = 'display_ryan_chat_font_';
+  static const _ryanAppFontPrefix = 'display_ryan_app_font_';
   static const _ryanChatTextColorKey = 'display_ryan_chat_text_color_v1';
   static const _ryanImportedFontsKey = 'display_ryan_imported_chat_fonts_v1';
   final _ryanChatFontSelections = <RyanChatFontScript, String>{};
+  final _ryanRoleFonts = <(RyanChatTextRole, RyanChatFontScript), String>{};
+  final _ryanRoleTextColors = <RyanChatTextRole, int>{};
+  final _ryanAppFontSelections = <RyanChatFontScript, String>{};
   final _ryanImportedChatFonts = <String, RyanChatFont>{};
   int? _ryanChatTextColor;
 
+  ChatWallpaperAppearance? _ryanInterfaceWallpaper;
+  ChatWallpaperAppearance? _ryanGlobalChatWallpaper;
+  ChatWallpaperAppearance? get ryanInterfaceWallpaper =>
+      _ryanInterfaceWallpaper;
+  ChatWallpaperAppearance? get ryanGlobalChatWallpaper =>
+      _ryanGlobalChatWallpaper;
+
+  Future<void> setRyanInterfaceWallpaper(
+    ChatWallpaperAppearance? wallpaper,
+  ) async {
+    if (_ryanInterfaceWallpaper == wallpaper) return;
+    _ryanInterfaceWallpaper = wallpaper;
+    await _saveRyanWallpaper(
+      BusinessKeyRegistry.ryanInterfaceWallpaperKey,
+      wallpaper,
+    );
+  }
+
+  Future<void> setRyanGlobalChatWallpaper(
+    ChatWallpaperAppearance wallpaper,
+  ) async {
+    if (_ryanGlobalChatWallpaper == wallpaper) return;
+    _ryanGlobalChatWallpaper = wallpaper;
+    await _saveRyanWallpaper(
+      BusinessKeyRegistry.ryanGlobalChatWallpaperKey,
+      wallpaper,
+    );
+  }
+
+  ChatWallpaperAppearance? _readRyanWallpaper(String key) {
+    final stored = _preferences.getString(key);
+    if (stored == null) return null;
+    try {
+      final value = jsonDecode(stored);
+      if (value is! Map<String, dynamic>) return null;
+      return (
+        image: value['image'] is String ? value['image'] as String : null,
+        settings: ChatWallpaperSettings.fromJson(value['settings']),
+        animatedTheme: false,
+      );
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> _saveRyanWallpaper(
+    String key,
+    ChatWallpaperAppearance? wallpaper,
+  ) async {
+    final write = wallpaper == null
+        ? _preferences.remove(key)
+        : _preferences.setString(
+            key,
+            jsonEncode({
+              'image': wallpaper.image,
+              'settings': wallpaper.settings.toJson(),
+            }),
+          );
+    notifyListeners();
+    await write;
+  }
+
+  Future<void> resetRyanPersonalization() async {
+    _ryanChatFontSelections.clear();
+    _ryanRoleFonts.clear();
+    _ryanRoleTextColors.clear();
+    await Future.wait([
+      setRyanGlobalChatWallpaper(defaultChatWallpaper),
+      setRyanInterfaceWallpaper(null),
+      setRyanChatTextColor(null),
+      setChatBubbleStyleOverrides(const ChatBubbleStyleOverrides()),
+      setChatMessageBackgroundStyle(ChatMessageBackgroundStyle.defaultStyle),
+      setShowAssistantBodyBubble(true),
+      setShowUserAvatar(!AppBrand.isVio),
+      for (final script in RyanChatFontScript.values) ...[
+        setRyanAppFont(script, ''),
+        _preferences.remove(_ryanChatFontKey(script)),
+        for (final role in RyanChatTextRole.values)
+          _preferences.remove(_ryanChatFontKey(script, role)),
+      ],
+      for (final role in RyanChatTextRole.values)
+        _preferences.remove(_ryanRoleTextColorKey(role)),
+    ]);
+    notifyListeners();
+  }
+
   int? get ryanChatTextColor => _ryanChatTextColor;
 
-  Future<void> setRyanChatTextColor(int? argb) async {
+  int? ryanChatTextColorFor(RyanChatTextRole role) {
+    final color = _ryanRoleTextColors[role];
+    return color == -1 ? null : color ?? _ryanChatTextColor;
+  }
+
+  static String _ryanRoleTextColorKey(RyanChatTextRole role) =>
+      'display_ryan_chat_text_color_${role.name}_v1';
+
+  Future<void> setRyanChatTextColor(int? argb, {RyanChatTextRole? role}) async {
+    if (role != null) {
+      final color = argb ?? -1;
+      if (_ryanRoleTextColors[role] == color) return;
+      _ryanRoleTextColors[role] = color;
+      final write = _preferences.setInt(_ryanRoleTextColorKey(role), color);
+      notifyListeners();
+      await write;
+      return;
+    }
     if (_ryanChatTextColor == argb) return;
     _ryanChatTextColor = argb;
     final write = argb == null
@@ -2072,8 +2186,43 @@ class SettingsProvider extends ChangeNotifier {
     await write;
   }
 
-  String? ryanChatFontId(RyanChatFontScript script) =>
-      _ryanChatFontSelections[script];
+  String? ryanChatFontId(RyanChatFontScript script, {RyanChatTextRole? role}) =>
+      _ryanRoleFonts[(role, script)] ?? _ryanChatFontSelections[script];
+
+  static String _ryanChatFontKey(
+    RyanChatFontScript script, [
+    RyanChatTextRole? role,
+  ]) =>
+      '$_ryanChatFontPrefix${role == null ? '' : '${role.name}_'}${script.name}_v1';
+
+  String ryanAppFontId(RyanChatFontScript script) =>
+      _ryanAppFontSelections[script] ??
+      ryanChatFonts(
+        script,
+      ).where((font) => font.family == appFontFamily).firstOrNull?.id ??
+      '';
+
+  RyanChatTypeface get ryanAppTypeface => (
+    chinese: _ryanAppFontFamily(RyanChatFontScript.chinese),
+    english: _ryanAppFontFamily(RyanChatFontScript.english),
+  );
+
+  String? _ryanAppFontFamily(RyanChatFontScript script) {
+    final id = ryanAppFontId(script);
+    return ryanChatFonts(
+      script,
+    ).where((font) => font.id == id).firstOrNull?.family;
+  }
+
+  Future<void> setRyanAppFont(RyanChatFontScript script, String id) async {
+    _ryanAppFontSelections[script] = id;
+    final saved = _preferences.setString(
+      '$_ryanAppFontPrefix${script.name}_v1',
+      id,
+    );
+    notifyListeners();
+    await saved;
+  }
 
   Iterable<RyanChatFont> ryanChatFonts(RyanChatFontScript script) =>
       switch (script) {
@@ -2084,9 +2233,12 @@ class SettingsProvider extends ChangeNotifier {
         RyanChatFontScript.english => RyanChatFont.english,
       };
 
-  RyanChatTypeface resolveRyanChatTypeface(RyanChatTypeface overrides) {
+  RyanChatTypeface resolveRyanChatTypeface(
+    RyanChatTypeface overrides, {
+    RyanChatTextRole? role,
+  }) {
     String? family(RyanChatFontScript script, String? override) {
-      final id = override ?? ryanChatFontId(script);
+      final id = override ?? ryanChatFontId(script, role: role);
       return ryanChatFonts(
         script,
       ).where((font) => font.id == id).firstOrNull?.family;
@@ -2098,10 +2250,17 @@ class SettingsProvider extends ChangeNotifier {
     );
   }
 
-  Future<void> setRyanChatFont(RyanChatFontScript script, String id) async {
-    final key = '$_ryanChatFontPrefix${script.name}_v1';
+  Future<void> setRyanChatFont(
+    RyanChatFontScript script,
+    String id, {
+    RyanChatTextRole? role,
+  }) async {
+    final key = _ryanChatFontKey(script, role);
     final Future<bool> saved;
-    if (id.isEmpty) {
+    if (role != null) {
+      _ryanRoleFonts[(role, script)] = id;
+      saved = _preferences.setString(key, id);
+    } else if (id.isEmpty) {
       _ryanChatFontSelections.remove(script);
       saved = _preferences.remove(key);
     } else {
@@ -2140,10 +2299,20 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> _loadRyanChatFonts() async {
     if (!AppBrand.isVio || !PlatformUtils.isMobileTarget) return;
     for (final script in RyanChatFontScript.values) {
-      final id = _preferences.getString(
-        '$_ryanChatFontPrefix${script.name}_v1',
-      );
+      final id = _preferences.getString(_ryanChatFontKey(script));
       if (id != null) _ryanChatFontSelections[script] = id;
+      final appId = _preferences.getString(
+        '$_ryanAppFontPrefix${script.name}_v1',
+      );
+      if (appId != null) _ryanAppFontSelections[script] = appId;
+      for (final role in RyanChatTextRole.values) {
+        final roleId = _preferences.getString(_ryanChatFontKey(script, role));
+        if (roleId != null) _ryanRoleFonts[(role, script)] = roleId;
+      }
+    }
+    for (final role in RyanChatTextRole.values) {
+      final color = _preferences.getInt(_ryanRoleTextColorKey(role));
+      if (color != null) _ryanRoleTextColors[role] = color;
     }
     final stored = _preferences.getString(_ryanImportedFontsKey);
     if (stored == null) return;
@@ -7328,7 +7497,12 @@ Requirements:
     copy._assistantBubbleFitContent = _assistantBubbleFitContent;
     copy._ryanBubbleChat = _ryanBubbleChat;
     copy._ryanChatFontSelections.addAll(_ryanChatFontSelections);
+    copy._ryanRoleFonts.addAll(_ryanRoleFonts);
+    copy._ryanRoleTextColors.addAll(_ryanRoleTextColors);
+    copy._ryanAppFontSelections.addAll(_ryanAppFontSelections);
     copy._ryanChatTextColor = _ryanChatTextColor;
+    copy._ryanInterfaceWallpaper = _ryanInterfaceWallpaper;
+    copy._ryanGlobalChatWallpaper = _ryanGlobalChatWallpaper;
     copy._ryanImportedChatFonts.addAll(_ryanImportedChatFonts);
     copy._ryanAppAssistantName = _ryanAppAssistantName;
     copy._assistantBubbleSplitParagraphs = _assistantBubbleSplitParagraphs;

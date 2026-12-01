@@ -124,11 +124,16 @@ class InteractiveDrawer extends StatefulWidget {
     this.onScrimTap,
     this.onClosedSwipeRight,
     this.edgeSwipeOnly = false,
+    this.openingEdgePadding = 24,
   });
 
-  static double openingEdgeWidthOf(BuildContext context, DrawerSide side) {
+  static double openingEdgeWidthOf(
+    BuildContext context,
+    DrawerSide side, {
+    double padding = 24,
+  }) {
     final systemInsets = MediaQuery.systemGestureInsetsOf(context);
-    return 24 +
+    return padding +
         (side == DrawerSide.left ? systemInsets.left : systemInsets.right);
   }
 
@@ -187,6 +192,9 @@ class InteractiveDrawer extends StatefulWidget {
 
   /// Open the closed drawer only when a drag starts along the screen edge.
   final bool edgeSwipeOnly;
+
+  /// Swipe area added inward from the platform's system gesture inset.
+  final double openingEdgePadding;
 
   @override
   State<InteractiveDrawer> createState() => _InteractiveDrawerState();
@@ -339,6 +347,7 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
                         InteractiveDrawer.openingEdgeWidthOf(
                           context,
                           widget.side,
+                          padding: widget.openingEdgePadding,
                         );
                 if (!_ignoreChildDrag) _onDragStart(details);
               }
@@ -358,7 +367,7 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
                 final distance = _anim.value * _drawerWidth;
                 final velocity =
                     (_isLeft ? 1 : -1) * (details.primaryVelocity ?? 0);
-                if (distance >= 64 || (distance >= 32 && velocity >= 500)) {
+                if (distance >= 48 || (distance >= 24 && velocity >= 450)) {
                   _controllerProxy.open();
                 } else {
                   _controllerProxy.close();
