@@ -1,0 +1,40 @@
+import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:Kelivo/features/workspace/pages/workspaces_page.dart';
+import 'package:Kelivo/icons/lucide_adapter.dart';
+import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:Kelivo/shared/widgets/feature_help_button.dart';
+import 'package:flutter/material.dart';
+
+class WorkspacesMobileLayout extends StatelessWidget {
+  const WorkspacesMobileLayout({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return SettingsScaffold(
+      backgroundColor: cs.surface,
+      appBar: settingsAppBar(
+        leading: IosIconButton(
+          icon: Lucide.AppBack,
+          color: cs.onSurface,
+          size: 22,
+          minSize: 44,
+          tooltip: l10n.settingsPageBackButton,
+          semanticLabel: l10n.settingsPageBackButton,
+          onTap: () => Navigator.of(context).maybePop(),
+        ),
+        title: Text(l10n.workspacesTitle),
+        actions: [
+          ...workspaceMgmtCreateActions(context),
+          FeatureHelpButton(message: l10n.featureHelpWorkspace),
+        ],
+      ),
+      body: const Padding(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
+        child: WorkspacesPane(showHeader: false),
+      ),
+    );
+  }
+}

@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../../theme/app_font_weights.dart';
+
+class MobileModelTitle extends StatelessWidget {
+  const MobileModelTitle({
+    super.key,
+    required this.model,
+    this.onTap,
+    this.asCaption = false,
+  });
+
+  final String? model;
+  final VoidCallback? onTap;
+  final bool asCaption;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final modelLine = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        Flexible(
+          child: Text(
+            model ?? l10n.ryanNoActiveModel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: asCaption ? 12 : 16,
+              fontWeight: asCaption ? null : AppFontWeights.semibold,
+              color: asCaption ? colors.onSurfaceVariant : colors.onSurface,
+            ),
+          ),
+        ),
+        if (onTap != null)
+          Icon(
+            LucideIcons.chevronDown400,
+            size: 13,
+            color: colors.onSurfaceVariant,
+          ),
+      ],
+    );
+    return Semantics(
+      button: onTap != null,
+      child: Tooltip(
+        message: l10n.chatInputBarSelectModelTooltip,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: asCaption ? 2 : 4),
+              child: modelLine,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
