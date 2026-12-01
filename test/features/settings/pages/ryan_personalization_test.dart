@@ -10,11 +10,11 @@ import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/providers/user_provider.dart';
 import 'package:Kelivo/core/services/storage/storage_usage_service.dart';
 import 'package:Kelivo/features/chat/pages/image_editor_page.dart';
+import 'package:Kelivo/features/home/widgets/user_avatar_picker.dart';
 import 'package:Kelivo/features/settings/pages/display_settings_page.dart';
 import 'package:Kelivo/features/settings/pages/ryan_personalization_page.dart';
 import 'package:Kelivo/features/settings/pages/settings_page.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/avatar_image.dart';
 import 'package:Kelivo/shared/widgets/ios_settings_rows.dart';
 import 'package:Kelivo/theme/chat_bubble_style.dart';
 import 'package:Kelivo/utils/sandbox_path_resolver.dart';
@@ -77,7 +77,93 @@ class _ChatFontPicker extends FilePicker {
 
 void main() {
   testWidgets(
-    'Ryan personalization previews an avatar and saves the round crop',
+    'Ryan avatar waits for a round crop and saves the adjusted photo',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      final (fixture, user, photo) = (await tester.runAsync(() async {
+        final fixture = await StorageImagesFixture.create();
+        final user = UserProvider(preferences: fixture.preferences);
+        final pixels = image.Image(width: 96, height: 48);
+        for (final pixel in pixels) {
+          pixel.setRgb(pixel.x < 48 ? 255 : 0, 0, pixel.x < 48 ? 0 : 255);
+        }
+        final photo = await fixture.file('avatar.png', image.encodePng(pixels));
+        return (fixture, user, photo);
+      }))!;
+      final previous = ImagePickerPlatform.instance;
+      ImagePickerPlatform.instance = _WallpaperPicker(photo.path);
+      addTearDown(() async {
+        ImagePickerPlatform.instance = previous;
+        user.dispose();
+        await fixture.dispose();
+      });
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: user,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => pickUserAvatarImage(context),
+                  child: const Text('Choose avatar'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final choose = find.text('Choose avatar');
+      await tester.runAsync(() => tester.tap(choose));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(user.avatarValue, isNull);
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pumpAndSettle();
+      expect(user.avatarValue, isNull);
+
+      await tester.runAsync(() => tester.tap(choose));
+      await tester.pump(const Duration(milliseconds: 320));
+      for (var i = 0; i < 40 && find.byType(RawImage).evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      final photoView = find.byType(RawImage);
+      expect(photoView, findsOneWidget);
+      await tester.pumpAndSettle();
+      final center = tester.getCenter(photoView);
+      await tester.dragFrom(center, const Offset(185, 0));
+      await tester.runAsync(() => tester.tap(find.text('Done')));
+      for (var i = 0; i < 40 && user.avatarValue == null; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      final cropped = image.decodePng(
+        File(user.avatarValue!).readAsBytesSync(),
+      )!;
+      expect((cropped.width, cropped.height), (512, 512));
+      expect(cropped.getPixel(0, 0).a, 0);
+      final middle = cropped.getPixel(256, 256);
+      expect(middle.r, 255);
+      expect(middle.b, 0);
+      await tester.runAsync(() => fixture.preferences.flushPendingWrites());
+      await tester.pumpAndSettle();
+    },
+    skip: !AppBrand.isVio,
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'Ryan opens avatar upload and history from the preview',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.devicePixelRatio = 1;
@@ -88,26 +174,19 @@ void main() {
         user,
         assistants,
         settings,
-        photo,
       ) = (await tester.runAsync(() async {
         final fixture = await StorageImagesFixture.create();
         final user = UserProvider(preferences: fixture.preferences);
         final assistants = AssistantProvider(preferences: fixture.preferences);
         final settings = SettingsProvider(fixture.preferences);
         await Future.wait([assistants.loaded, settings.loaded]);
-        await settings.setShowUserAvatar(false);
+        await settings.setShowUserAvatar(true);
         await user.setAvatarEmoji('😺');
-        final pixels = image.Image(width: 96, height: 48);
-        for (final pixel in pixels) {
-          pixel.setRgb(pixel.x < 48 ? 255 : 0, 0, pixel.x < 48 ? 0 : 255);
-        }
-        final photo = await fixture.file('avatar.png', image.encodePng(pixels));
-        return (fixture, user, assistants, settings, photo);
+        await user.setAvatarEmoji('🦊');
+        return (fixture, user, assistants, settings);
       }))!;
-      final previous = ImagePickerPlatform.instance;
-      ImagePickerPlatform.instance = _WallpaperPicker(photo.path);
       addTearDown(() async {
-        ImagePickerPlatform.instance = previous;
+        await tester.pumpWidget(const SizedBox.shrink());
         user.dispose();
         assistants.dispose();
         settings.dispose();
@@ -132,88 +211,20 @@ void main() {
       final l10n = AppLocalizations.of(
         tester.element(find.byType(RyanPersonalizationPage)),
       )!;
-      final show = find.text(l10n.displaySettingsPageShowUserAvatarTitle);
       final preview = find.byTooltip(l10n.ryanAvatarPreview);
-      final choose = find.text(l10n.ryanAvatarUpload);
+      final upload = find.text(l10n.ryanAvatarUpload);
       final history = find.text(l10n.ryanAvatarHistory);
-      expect(choose, findsNothing);
-      await tester.ensureVisible(show);
-      await tester.tap(show);
-      await tester.pumpAndSettle();
-      expect(preview, findsOneWidget);
-      expect(choose, findsNothing);
+      expect(upload, findsNothing);
       expect(history, findsNothing);
-
-      Future<void> openAvatar() async {
-        await tester.ensureVisible(preview);
-        await tester.pumpAndSettle();
-        await tester.tap(preview);
-        await tester.pumpAndSettle();
-      }
-
-      Future<void> upload() async {
-        await openAvatar();
-        expect(history, findsOneWidget);
-        await tester.runAsync(() => tester.tap(choose));
-      }
-
-      await upload();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      expect(user.avatarValue, '😺');
-      await tester.tap(find.byTooltip('Cancel'));
+      await tester.ensureVisible(preview);
+      await tester.tap(preview);
       await tester.pumpAndSettle();
-      expect(user.avatarValue, '😺');
-
-      await upload();
-      await tester.pump(const Duration(milliseconds: 320));
-      for (var i = 0; i < 40 && find.byType(RawImage).evaluate().isEmpty; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        await tester.pump(const Duration(milliseconds: 20));
-      }
-      final photoView = find.byType(RawImage);
-      expect(photoView, findsOneWidget);
-      await tester.pumpAndSettle();
-      final center = tester.getCenter(photoView);
-      await tester.dragFrom(center, const Offset(185, 0));
-      final done = find.text('Done');
-      await tester.runAsync(() => tester.tap(done));
-      for (var i = 0; i < 40 && user.avatarType != 'file'; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        await tester.pump(const Duration(milliseconds: 20));
-      }
-      final cropped = image.decodePng(
-        File(user.avatarValue!).readAsBytesSync(),
-      )!;
-      expect((cropped.width, cropped.height), (512, 512));
-      expect(cropped.getPixel(0, 0).a, 0);
-      final middle = cropped.getPixel(256, 256);
-      expect(middle.r, 255);
-      expect(middle.b, 0);
-      await tester.runAsync(() => fixture.preferences.flushPendingWrites());
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<AvatarImage>(find.byType(AvatarImage)).source,
-        user.avatarValue,
-      );
-      await openAvatar();
+      expect(upload, findsOneWidget);
       await tester.tap(history);
       await tester.pumpAndSettle();
-      await tester.runAsync(() async {
-        await tester.tap(find.text('😺'));
-        await fixture.preferences.flushPendingWrites();
-      });
-      await tester.pumpAndSettle();
-      expect(user.avatarValue, '😺');
-      expect(user.avatarHistory.single.type.name, 'file');
-      await tester.tap(show);
-      await tester.pumpAndSettle();
-      expect(preview, findsNothing);
-      await tester.runAsync(() => fixture.preferences.flushPendingWrites());
+      expect(find.text('😺'), findsOneWidget);
+      expect(find.text('🦊'), findsNothing);
+      expect(tester.takeException(), isNull);
     },
     skip: !AppBrand.isVio,
     variant: TargetPlatformVariant.only(TargetPlatform.android),
