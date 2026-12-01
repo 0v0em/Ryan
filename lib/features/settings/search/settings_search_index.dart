@@ -141,7 +141,6 @@ extension SettingsSearchDestinationDetails on SettingsSearchDestination {
   bool get isAvailableInRyan => switch (this) {
     SettingsSearchDestination.display ||
     SettingsSearchDestination.personalization ||
-    SettingsSearchDestination.colorMode ||
     SettingsSearchDestination.theme ||
     SettingsSearchDestination.languages ||
     SettingsSearchDestination.assistant ||
@@ -267,6 +266,7 @@ class SettingsSearchIndex {
               'ryanMessageTimes',
               'ryanChatNavigation',
               'ryanChatUsage',
+              'ryanInterfaceFonts',
             }.contains(id)) {
           return;
         }
@@ -274,8 +274,7 @@ class SettingsSearchIndex {
       final path = <String>[
         l.settingsPageTitle,
         if (destination.isDisplaySection ||
-            ((desktop || ryanMobile) &&
-                destination == SettingsSearchDestination.colorMode))
+            (desktop && destination == SettingsSearchDestination.colorMode))
           l.settingsPageDisplay,
         if (!desktop && destination == SettingsSearchDestination.themeAdvanced)
           l.displaySettingsPageThemeSettingsTitle,
@@ -338,21 +337,31 @@ class SettingsSearchIndex {
         (l) => l.displaySettingsPageShowTokenStatsTitle,
         keywords: 'token usage 消耗 用量',
       );
+      add(
+        'ryanInterfaceFonts',
+        SettingsSearchDestination.display,
+        (l) => l.ryanInterfaceFonts,
+        keywords: 'system font typeface 系统字体 系統字型',
+      );
     }
-    add(
-      'colorMode',
-      SettingsSearchDestination.colorMode,
-      (l) => l.settingsPageColorMode,
-      page: true,
-      keywords: 'day night dark light system 白日 夜间 夜間 黑暗 深色 暗黑 浅色',
-      targetLabel: desktop || ryanMobile ? l.settingsPageColorMode : null,
-    );
+    if (!ryanMobile) {
+      add(
+        'colorMode',
+        SettingsSearchDestination.colorMode,
+        (l) => l.settingsPageColorMode,
+        page: true,
+        keywords: 'day night dark light system 白日 夜间 夜間 黑暗 深色 暗黑 浅色',
+        targetLabel: desktop ? l.settingsPageColorMode : null,
+      );
+    }
     add(
       'theme',
       SettingsSearchDestination.theme,
       (l) => l.displaySettingsPageThemeSettingsTitle,
       page: true,
-      keywords: 'theme color palette accent 主题 主題 颜色 顏色 配色 自定义 自訂',
+      keywords:
+          'theme color palette accent 主题 主題 颜色 顏色 配色 自定义 自訂'
+          '${ryanMobile ? ' interface wallpaper background theme settings presets color mode day night dark light 界面背景 介面背景 主题设置 主題設定 预设风格 預設風格 颜色模式 顏色模式 白日 夜间 夜間' : ''}',
       targetLabel: desktop ? l.displaySettingsPageThemeColorTitle : null,
     );
     add(
@@ -657,7 +666,8 @@ class SettingsSearchIndex {
     add(
       'displaySettingsPageChatFontSizeTitle',
       SettingsSearchDestination.display,
-      (l) => l.displaySettingsPageChatFontSizeTitle,
+      (l) =>
+          ryanMobile ? l.ryanFontSize : l.displaySettingsPageChatFontSizeTitle,
       keywords: 'font size text scale 字号 字號 文字大小 字体大小',
     );
     add(
@@ -1117,7 +1127,7 @@ class SettingsSearchIndex {
     suggestions = List.unmodifiable([
       for (final id in [
         'providers',
-        ryanMobile ? 'colorMode' : 'theme',
+        'theme',
         ryanMobile ? 'ryanLanguages' : 'displaySettingsPageLanguageTitle',
         'displaySettingsPageChatFontSizeTitle',
         'backup',

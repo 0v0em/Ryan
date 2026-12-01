@@ -9,8 +9,6 @@ import 'package:markstream/markstream.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
 import 'package:Kelivo/shared/widgets/app_selection_area.dart';
 import 'package:Kelivo/shared/widgets/app_text_selection_toolbar.dart';
 
@@ -107,54 +105,6 @@ void main() {
         .selectAll(SelectionChangedCause.keyboard);
     await tester.pumpAndSettle();
   }
-
-  testWidgets(
-    'Ryan Android long press lists Select all first and copies the whole text',
-    (tester) async {
-      const body = 'One paragraph with several words. Another sentence.';
-      tester.view.physicalSize = const Size(360, 640);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final message = ChatMessage(
-        role: 'assistant',
-        conversationId: 'chat',
-        content: body,
-      );
-      String? copied;
-      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'Clipboard.setData') {
-          copied = (call.arguments as Map)['text'] as String;
-        }
-        return null;
-      });
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: AppSelectionArea(
-              message: message,
-              sourceText: body,
-              child: const MarkstreamView(source: body),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.longPressAt(markdownGlyphCenter(tester, 'One'));
-      await tester.pumpAndSettle();
-      expect(androidMenu.labels.take(2), ['Select all', 'Copy']);
-      await androidMenu.press('Select all');
-      await tester.pumpAndSettle();
-      expect(androidMenu.isShown, isTrue);
-      await androidMenu.press('Copy');
-      await tester.pumpAndSettle();
-      expect(copied, body);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-    skip: !AppBrand.isVio,
-  );
 
   testWidgets(
     'projected selection enforces the aggregate UTF8 limit for toolbar, keyboard, Markdown and rich copy',

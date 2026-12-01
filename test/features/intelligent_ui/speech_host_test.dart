@@ -35,7 +35,6 @@ class _Speech extends TtsProvider {
     bool flush = true,
     bool waitForCompletion = true,
     bool plainText = false,
-    String? readingMessageId,
   }) async {
     calls.add((text, plainText, waitForCompletion));
   }

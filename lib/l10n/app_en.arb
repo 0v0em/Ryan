@@ -1714,10 +1714,8 @@
   "chatInputBarVoiceInputTooltip": "Voice input",
   "chatInputBarVoiceCancelTooltip": "Discard recording",
   "chatInputBarVoiceStopTooltip": "Stop and transcribe to input",
-  "chatInputBarVoiceSendTooltip": "Transcribe and send",
   "chatInputBarVoiceTranscribing": "Recognizing…",
   "chatInputBarVoiceAttachAudioTooltip": "Stop and attach as audio",
-  "chatInputBarVoiceSendAudioTooltip": "Send recording",
   "chatInputBarVoiceSavingAudio": "Saving audio…",
   "audioClipPlayTooltip": "Play audio",
   "audioClipPauseTooltip": "Pause",
@@ -11963,19 +11961,13 @@
     "description": "Tooltip on the X button shown during voice recording; tapping discards the recording."
   },
   "@chatInputBarVoiceStopTooltip": {
-    "description": "Tooltip on the stop button during voice recording when transcription is enabled; stops and converts speech to text."
-  },
-  "@chatInputBarVoiceSendTooltip": {
-    "description": "Tooltip on the confirm button during voice recording when transcription is enabled; transcribes and sends the result."
+    "description": "Tooltip on the checkmark while recording speech. Stops recording and places the recognized text into the editable chat draft."
   },
   "@chatInputBarVoiceTranscribing": {
     "description": "Status label shown while voice audio is being recognized into text."
   },
   "@chatInputBarVoiceAttachAudioTooltip": {
-    "description": "Tooltip on the stop/attach button during voice recording when transcription is off; stops and attaches the clip as audio."
-  },
-  "@chatInputBarVoiceSendAudioTooltip": {
-    "description": "Tooltip on the send button during voice recording when transcription is off; sends the raw audio recording directly."
+    "description": "Tooltip for finishing a recording as a raw audio attachment in the chat draft. Available on the checkmark with no transcription or on the separate audio icon with transcription."
   },
   "@chatInputBarVoiceSavingAudio": {
     "description": "Status label shown while the recorded voice audio is being saved."
@@ -26085,6 +26077,10 @@
   "@ryanVoiceUse": {
     "description": "Ryan voice and language settings interface text. Save and use"
   },
+  "ryanVoiceUseBundled": "Use",
+  "@ryanVoiceUseBundled": {
+    "description": "Button under the Android built-in voice list that makes the selected voice read chat replies."
+  },
   "ryanVoicePreviewFailed": "Could not play the preview. Check the MiMo key and service address.",
   "@ryanVoicePreviewFailed": {
     "description": "Ryan voice and language settings interface text. Could not play the preview. Check the MiMo key and service address."
@@ -26272,6 +26268,18 @@
   "creationDefaultImageEditHelp": "Used to edit images or create from a reference image. Choose Auto to use a compatible model.",
   "@creationDefaultImageEditHelp": {
     "description": "Explains when the image editing model is used and how automatic selection works."
+  },
+  "automaticChatMediaTitle": "Automatic images and videos",
+  "@automaticChatMediaTitle": {
+    "description": "Label of the global switch and conversation setting that let the chat model call image or video generation tools."
+  },
+  "automaticChatMediaHint": "Let the chat model write prompts, call the default image or video model, and show the result here.",
+  "@automaticChatMediaHint": {
+    "description": "Help text under the global media automation switch. Generated media appears in the conversation that requested it."
+  },
+  "automaticChatMediaInherit": "Follow global settings",
+  "@automaticChatMediaInherit": {
+    "description": "Conversation-only option that uses the current global setting for automatic image and video generation."
   },
   "automaticToolsTitle": "Automatic tools",
   "@automaticToolsTitle": {
@@ -26626,33 +26634,17 @@
   "@ryanConversationShowModel": {
     "description": "Checkbox to show the actual reply model under the AI nickname in this conversation."
   },
-  "ryanSystemSettings": "System settings",
-  "@ryanSystemSettings": {
-    "description": "Name of the interface personalization page, which groups app interface fonts, wallpaper and preset styles."
+  "ryanThemePalette": "Color palette",
+  "@ryanThemePalette": {
+    "description": "Selects the custom background color and gradient controls on the Ryan Interface Background page."
+  },
+  "ryanPersonalTheme": "Personal themes",
+  "@ryanPersonalTheme": {
+    "description": "Section heading in Ryan Interface Settings grouping the system font and interface background pages."
   },
   "ryanSystemWallpaper": "Interface background",
   "@ryanSystemWallpaper": {
-    "description": "Entry and editor title for wallpaper on general app screens, excluding chat, workbench and works."
-  },
-  "ryanSystemStylePresets": "Preset styles",
-  "@ryanSystemStylePresets": {
-    "description": "Heading above selectable wallpaper presets in system settings."
-  },
-  "ryanSystemStyleMist": "Blue mist",
-  "@ryanSystemStyleMist": {
-    "description": "Name of the muted blue interface wallpaper preset."
-  },
-  "ryanSystemStyleSand": "Warm sand",
-  "@ryanSystemStyleSand": {
-    "description": "Name of the warm beige interface wallpaper preset."
-  },
-  "ryanSystemStyleForest": "Forest green",
-  "@ryanSystemStyleForest": {
-    "description": "Name of the muted green interface wallpaper preset."
-  },
-  "ryanSystemStyleDusk": "Violet dusk",
-  "@ryanSystemStyleDusk": {
-    "description": "Name of the muted violet interface wallpaper preset."
+    "description": "Entry and page title for setting the Ryan interface background from day and night styles, a photo, or custom colors. Excludes chat, workbench, and works."
   },
   "ryanPersonalizationReset": "Restore default appearance",
   "@ryanPersonalizationReset": {
@@ -26661,5 +26653,25 @@
   "ryanPersonalizationResetDescription": "Restore the defaults for chat backgrounds, bubbles, fonts, text colors, avatar visibility, and interface appearance. Individual chat settings will be preserved.",
   "@ryanPersonalizationResetDescription": {
     "description": "Confirmation body listing the global appearance settings that will be reset and explaining that per-conversation settings are preserved."
+  },
+  "ryanInterfaceSectionColor": "Section card color",
+  "@ryanInterfaceSectionColor": {
+    "description": "Label for the color picker that sets the background fill of grouped cards across the Ryan interface."
+  },
+  "ryanDisplayReset": "Reset interface settings",
+  "@ryanDisplayReset": {
+    "description": "Tooltip for the button that restores all settings on the Ryan Interface Settings page in one tap."
+  },
+  "ryanDisplayResetDone": "Interface settings restored",
+  "@ryanDisplayResetDone": {
+    "description": "Confirmation after the user resets the Ryan Interface Settings page to defaults."
+  },
+  "ryanDisplayResetFailed": "Could not reset interface settings",
+  "@ryanDisplayResetFailed": {
+    "description": "Error shown if saving defaults for the Ryan Interface Settings page fails."
+  },
+  "ryanFontSize": "Font size",
+  "@ryanFontSize": {
+    "description": "Short label in Ryan Interface Settings for the control that scales fonts in chat messages."
   }
 }

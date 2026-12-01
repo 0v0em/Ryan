@@ -33,12 +33,7 @@ void main() {
         'worldBook',
       ]),
     );
-    final scheduledTasks = index.search('定时任务').first;
-    expect(
-      scheduledTasks.destination,
-      SettingsSearchDestination.scheduledTasks,
-    );
-    expect(scheduledTasks.path, [en.settingsPageTitle, en.compressAdvanced]);
+    expect(ids, isNot(contains('scheduledTasks')));
     expect(ids, isNot(contains('toolSchemas')));
     expect(ids, isNot(contains('displaySettingsPageAppFontTitle')));
     expect(index.search('时间戳').first.id, 'ryanMessageTimes');

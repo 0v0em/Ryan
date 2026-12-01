@@ -293,6 +293,10 @@ class _ChatToolsSheetState extends State<ChatToolsSheet> {
             Lucide.Image,
             l10n.creationLocalToolTitle,
             !temporary &&
+                ToolHandlerService.automaticMediaEnabled(
+                  settings,
+                  conversation,
+                ) &&
                 ToolHandlerService.automaticImageConfigured(
                   settings,
                   provider,

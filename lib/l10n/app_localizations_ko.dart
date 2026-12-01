@@ -3336,19 +3336,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatInputBarVoiceCancelTooltip => '녹음 취소';
 
   @override
-  String get chatInputBarVoiceStopTooltip => '중지하고 텍스트로 변환';
-
-  @override
-  String get chatInputBarVoiceSendTooltip => '텍스트로 변환 후 전송';
+  String get chatInputBarVoiceStopTooltip => '텍스트로 변환해 입력란에 추가';
 
   @override
   String get chatInputBarVoiceTranscribing => '인식 중…';
 
   @override
-  String get chatInputBarVoiceAttachAudioTooltip => '중지하고 오디오로 첨부';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => '녹음 전송';
+  String get chatInputBarVoiceAttachAudioTooltip => '녹음을 첨부 파일로 추가';
 
   @override
   String get chatInputBarVoiceSavingAudio => '오디오 저장 중…';
@@ -19510,6 +19504,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ryanVoiceUse => '저장하고 사용';
 
   @override
+  String get ryanVoiceUseBundled => '사용';
+
+  @override
   String get ryanVoicePreviewFailed => '미리 듣기 실패. MiMo 키와 서비스 주소를 확인하세요.';
 
   @override
@@ -19669,6 +19666,16 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get creationDefaultImageEditHelp =>
       '이미지를 편집하거나 참조 이미지로 생성할 때 사용해요. 자동으로 설정하면 호환 모델을 선택해요.';
+
+  @override
+  String get automaticChatMediaTitle => '이미지와 동영상 자동 생성';
+
+  @override
+  String get automaticChatMediaHint =>
+      '채팅 모델이 프롬프트를 작성하고 기본 이미지 또는 동영상 모델을 호출하여 이 채팅에 결과를 표시합니다.';
+
+  @override
+  String get automaticChatMediaInherit => '전역 설정 따르기';
 
   @override
   String get automaticToolsTitle => '자동 도구 선택';
@@ -19938,25 +19945,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ryanConversationShowModel => '모델 표시';
 
   @override
-  String get ryanSystemSettings => '시스템 설정';
+  String get ryanThemePalette => '색상 팔레트';
+
+  @override
+  String get ryanPersonalTheme => '개인 테마';
 
   @override
   String get ryanSystemWallpaper => '화면 배경';
-
-  @override
-  String get ryanSystemStylePresets => '스타일 프리셋';
-
-  @override
-  String get ryanSystemStyleMist => '푸른 안개';
-
-  @override
-  String get ryanSystemStyleSand => '따뜻한 모래';
-
-  @override
-  String get ryanSystemStyleForest => '숲의 초록';
-
-  @override
-  String get ryanSystemStyleDusk => '보랏빛 저녁';
 
   @override
   String get ryanPersonalizationReset => '기본 모양 복원';
@@ -19964,4 +19959,19 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ryanPersonalizationResetDescription =>
       '채팅 배경, 말풍선, 글꼴, 글자색, 아바타 표시, 화면 모양을 기본값으로 복원합니다. 개별 채팅 설정은 유지됩니다.';
+
+  @override
+  String get ryanInterfaceSectionColor => '섹션 카드 색상';
+
+  @override
+  String get ryanDisplayReset => '화면 설정 초기화';
+
+  @override
+  String get ryanDisplayResetDone => '화면 설정을 기본값으로 복원했어요';
+
+  @override
+  String get ryanDisplayResetFailed => '화면 설정을 초기화하지 못했어요';
+
+  @override
+  String get ryanFontSize => '글자 크기';
 }

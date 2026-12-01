@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart'
 import 'package:http/http.dart' as http;
 import '../../../icons/lucide_adapter.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../../../core/services/api/chat_api_service.dart';
 import '../../../core/services/logging/flutter_logger.dart';
@@ -41,6 +42,7 @@ import 'package:animations/animations.dart';
 import 'dart:ui' as ui;
 import '../../../shared/widgets/ios_checkbox.dart';
 import '../../../shared/widgets/ios_tactile.dart';
+import '../../../shared/widgets/page_swipe_navigation.dart';
 import '../../../core/services/haptics.dart';
 import '../../../desktop/desktop_context_menu.dart';
 import '../../../desktop/desktop_sidebar_customization.dart';
@@ -199,6 +201,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
 
   bool _selectionMode = false;
   bool _copyingSelection = false;
+  bool _sharingSelection = false;
   final Set<String> _selectedConversationIds = <String>{};
   String? _selectionAssistantId;
   InteractiveDrawerController? _hostDrawer;
@@ -763,9 +766,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
 
   Widget _conversationGroupHeader(
     BuildContext context,
-    String label,
     List<_SidebarRow> rows,
-    _SidebarHeaderKind kind,
   ) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
@@ -797,8 +798,8 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
       ),
     ];
     final actionButton = PopupMenuButton<_ConversationGroupAction>(
-      key: ValueKey('conversation-group-actions-${kind.name}'),
-      tooltip: '$label · ${l10n.chatMessageWidgetMoreTooltip}',
+      key: const ValueKey('conversation-group-actions-pinned'),
+      tooltip: l10n.chatMessageWidgetMoreTooltip,
       position: PopupMenuPosition.under,
       padding: EdgeInsets.zero,
       icon: Icon(
@@ -814,14 +815,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
             if (!_selectionMode) _enterSelectionMode();
             setState(() {
               _selectedConversationIds.addAll(
-                rows
-                    .whereType<_SidebarTileRow>()
-                    .where(
-                      (tile) =>
-                          tile.chat.isPinned ==
-                          (kind == _SidebarHeaderKind.pinned),
-                    )
-                    .map((tile) => tile.chat.id),
+                rows.whereType<_SidebarTileRow>().map((tile) => tile.chat.id),
               );
             });
           case _ConversationGroupAction.copy:
@@ -845,35 +839,18 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
           ),
       ],
     );
-    final isPinned = kind == _SidebarHeaderKind.pinned;
     return Padding(
-      key: ValueKey('conversation-group-header-${kind.name}'),
+      key: const ValueKey('conversation-group-header-pinned'),
       padding: const EdgeInsetsDirectional.only(start: 14, end: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: isPinned
-                    ? const SizedBox.shrink()
-                    : Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-              ),
-              actionButton,
-            ],
+          Align(alignment: AlignmentDirectional.centerEnd, child: actionButton),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: cs.outlineVariant.withValues(alpha: .55),
           ),
-          if (isPinned)
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: cs.outlineVariant.withValues(alpha: .55),
-            ),
         ],
       ),
     );
@@ -932,6 +909,60 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
       nextConversationId: nextId,
     );
     _exitSelectionMode();
+  }
+
+  Future<void> _shareSelected() async {
+    final ids = List<String>.of(_selectedConversationIds);
+    if (ids.isEmpty || _sharingSelection) return;
+    final chat = context.read<ChatService>();
+    final l10n = AppLocalizations.of(context)!;
+    final box = context.findRenderObject() as RenderBox?;
+    final anchor = box != null && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    _sharingSelection = true;
+    try {
+      final sections = <String>[];
+      for (final id in ids) {
+        final conversation = chat.getConversation(id);
+        if (conversation == null) continue;
+        final projections = await chat.loadSelectedMessageProjections(id);
+        final messages = await chat.loadMessagesByIds(
+          projections.map((message) => message.id).toList(),
+        );
+        if (!mounted) return;
+        final byId = {for (final message in messages) message.id: message};
+        sections.add(
+          [
+            conversation.title,
+            for (final projection in projections)
+              if (byId[projection.id] case final message?
+                  when (message.role == 'user' ||
+                          message.role == 'assistant') &&
+                      message.content.trim().isNotEmpty)
+                '${message.role == 'user' ? l10n.userProviderDefaultUserName : l10n.messageExportSheetAssistant}\n'
+                    '${message.content.trim()}',
+          ].join('\n\n'),
+        );
+      }
+      if (sections.isEmpty) return;
+      await SharePlus.instance.share(
+        ShareParams(
+          text: sections.join('\n\n────────\n\n'),
+          sharePositionOrigin: anchor,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          message: l10n.ryanAssistantActionFailed,
+          type: NotificationType.error,
+        );
+      }
+    } finally {
+      _sharingSelection = false;
+    }
   }
 
   Future<void> _moveSelected() async {
@@ -1729,14 +1760,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
             allSelectedPinned: allSelectedPinned,
             onPin: ryanMobileSelection ? null : _pinSelected,
             onMove: ryanMobileSelection ? null : _moveSelected,
-            onCopy: ryanMobileSelection ? _copySelected : null,
-            onRename:
-                ryanMobileSelection && _selectedConversationIds.length == 1
-                ? () => showConversationRenameDialog(
-                    context,
-                    _selectedConversationIds.single,
-                  )
-                : null,
+            onShare: ryanMobileSelection ? _shareSelected : null,
             onDelete: _deleteSelected,
           );
     final footer = AnimatedSwitcher(
@@ -1887,7 +1911,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     }
 
     if (widget.frostedPhoneDrawer) {
-      final wallpaper = settings.ryanInterfaceWallpaper;
+      final wallpaper = settings.ryanInterfaceBackdrop;
       return SizedBox(
         key: const ValueKey('ryan-phone-sidebar'),
         child: wallpaper == null
@@ -3377,19 +3401,11 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
             showDates)
           row,
     ];
-    if (ryanMobile) {
-      final chatStart = visibleRows.indexWhere(
-        (row) => switch (row) {
-          _SidebarHeaderRow(:final kind) ||
-          _SidebarTileRow(:final kind) => kind == _SidebarHeaderKind.date,
-        },
+    if (ryanMobile && pinnedCount == 0) {
+      visibleRows.insert(
+        0,
+        const _SidebarHeaderRow(kind: _SidebarHeaderKind.pinned),
       );
-      if (chatStart >= 0) {
-        visibleRows.insert(
-          chatStart,
-          const _SidebarHeaderRow(kind: _SidebarHeaderKind.chat),
-        );
-      }
     }
 
     final prefixCount = leading != null ? 1 : 0;
@@ -3404,20 +3420,14 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
       final rowIndex = index - prefixCount;
       final row = visibleRows[rowIndex];
       if (row is _SidebarHeaderRow) {
+        if (ryanMobile && row.kind == _SidebarHeaderKind.pinned) {
+          return _conversationGroupHeader(context, visibleRows);
+        }
         final l10n = AppLocalizations.of(context)!;
         final headerLabel = switch (row.kind) {
           _SidebarHeaderKind.pinned => l10n.sideDrawerPinnedLabel,
-          _SidebarHeaderKind.chat => l10n.ryanDrawerChats,
           _SidebarHeaderKind.date => _dateLabel(context, row.dateBucket!),
         };
-        if (ryanMobile && row.kind != _SidebarHeaderKind.date) {
-          return _conversationGroupHeader(
-            context,
-            headerLabel,
-            visibleRows,
-            row.kind,
-          );
-        }
         return Padding(
           key: ValueKey((row.kind, row.dateBucket)),
           padding: const EdgeInsets.fromLTRB(14, 6, 0, 6),
@@ -3460,6 +3470,9 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
         selectionMode: _selectionMode,
         selected: _selectedConversationIds.contains(tile.chat.id),
         onToggleSelect: () => _toggleConversationSelected(tile.chat.id),
+        onRename: ryanMobile && _selectionMode
+            ? () => showConversationRenameDialog(context, tile.chat.id)
+            : null,
         onTap: () {
           final keepOpen = context
               .read<SettingsProvider>()
@@ -3502,10 +3515,12 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
                 );
 
       if (ryanMobile && !_selectionMode) {
-        chatTile = _SwipeCopyConversation(
+        chatTile = _SwipeConversation(
+          key: ValueKey(tile.chat.id),
           onCopy: () async {
             await chatService.duplicateConversation(tile.chat.id);
           },
+          onDelete: () => _deleteConversation(tile.chat),
           child: chatTile,
         );
       }
@@ -3622,7 +3637,7 @@ class _ChatGroup {
   _ChatGroup({required this.date, required this.items});
 }
 
-enum _SidebarHeaderKind { pinned, chat, date }
+enum _SidebarHeaderKind { pinned, date }
 
 enum _ConversationGroupAction { select, selectAll, copy, delete }
 
@@ -3656,46 +3671,54 @@ class _SidebarTileRow extends _SidebarRow {
   final DateTime? dateBucket;
 }
 
-class _SwipeCopyConversation extends StatefulWidget {
-  const _SwipeCopyConversation({required this.child, required this.onCopy});
+class _SwipeConversation extends StatefulWidget {
+  const _SwipeConversation({
+    super.key,
+    required this.child,
+    required this.onCopy,
+    required this.onDelete,
+  });
 
   final Widget child;
   final Future<void> Function() onCopy;
+  final Future<void> Function() onDelete;
 
   @override
-  State<_SwipeCopyConversation> createState() => _SwipeCopyConversationState();
+  State<_SwipeConversation> createState() => _SwipeConversationState();
 }
 
-class _SwipeCopyConversationState extends State<_SwipeCopyConversation> {
+class _SwipeConversationState extends State<_SwipeConversation> {
   static const _slideDuration = Duration(milliseconds: 180);
   double _fraction = 0;
   bool _dragging = false;
-  bool _copying = false;
+  bool _committing = false;
 
   void _reset() => setState(() {
     _dragging = false;
-    _copying = false;
+    _committing = false;
     _fraction = 0;
   });
 
   Future<void> _finishDrag() async {
-    if (_fraction < .4) {
+    if (_fraction.abs() < .4) {
       _reset();
       return;
     }
 
-    final copy = widget.onCopy;
+    final copy = _fraction > 0;
+    final action = copy ? widget.onCopy : widget.onDelete;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : _slideDuration;
     setState(() {
       _dragging = false;
-      _copying = true;
-      _fraction = 1;
+      _committing = true;
+      _fraction = copy ? 1 : -1;
     });
     await Future<void>.delayed(duration);
+    if (!mounted) return;
     try {
-      await copy();
+      await action();
     } catch (_) {
       if (mounted) {
         showAppSnackBar(
@@ -3712,68 +3735,78 @@ class _SwipeCopyConversationState extends State<_SwipeCopyConversation> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final sign = Directionality.of(context) == ui.TextDirection.ltr ? 1 : -1;
     final reduced = MediaQuery.disableAnimationsOf(context);
     return LayoutBuilder(
-      builder: (context, bounds) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragStart: _copying
-            ? null
-            : (_) => setState(() => _dragging = true),
-        onHorizontalDragUpdate: _copying
-            ? null
-            : (details) {
-                final delta = (details.primaryDelta ?? 0) * sign;
-                setState(
-                  () => _fraction = (_fraction - delta / bounds.maxWidth).clamp(
-                    0,
-                    1,
-                  ),
-                );
-              },
-        onHorizontalDragEnd: _copying ? null : (_) => unawaited(_finishDrag()),
-        onHorizontalDragCancel: _copying ? null : _reset,
+      builder: (context, bounds) => PageSwipeGesture(
+        canStart: (x) =>
+            !_committing &&
+            x <
+                bounds.maxWidth -
+                    PageSwipePolicy.edgeWidth(
+                      context,
+                      MediaQuery.sizeOf(context).width,
+                      right: true,
+                    ),
+        onStart: (_) => setState(() => _dragging = true),
+        onUpdate: (details) {
+          final delta = details.primaryDelta ?? 0;
+          setState(
+            () =>
+                _fraction = (_fraction + delta / bounds.maxWidth).clamp(-1, 1),
+          );
+        },
+        onEnd: (_) => unawaited(_finishDrag()),
+        onCancel: _reset,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: _fraction),
           duration: _dragging || reduced ? Duration.zero : _slideDuration,
           curve: Curves.easeOutCubic,
-          child: IgnorePointer(ignoring: _copying, child: widget.child),
-          builder: (context, fraction, child) => ClipRect(
-            child: Stack(
-              children: [
-                if (fraction > 0)
-                  PositionedDirectional(
-                    key: const ValueKey('conversation-swipe-copy'),
-                    end: 0,
-                    top: 0,
-                    bottom: 4,
-                    width: bounds.maxWidth * fraction,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        borderRadius: BorderRadius.circular(16),
+          child: IgnorePointer(ignoring: _committing, child: widget.child),
+          builder: (context, fraction, child) {
+            final copy = fraction > 0;
+            return ClipRect(
+              child: Stack(
+                children: [
+                  if (fraction != 0)
+                    Positioned(
+                      key: ValueKey(
+                        copy
+                            ? 'conversation-swipe-copy'
+                            : 'conversation-swipe-delete',
                       ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Icon(
-                            Lucide.Copy,
-                            size: 18,
-                            color: colors.onPrimary,
+                      left: copy ? 0 : null,
+                      right: copy ? null : 0,
+                      top: 0,
+                      bottom: 4,
+                      width: bounds.maxWidth * fraction.abs(),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: copy ? colors.primary : colors.error,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Align(
+                          alignment: copy
+                              ? Alignment.centerLeft
+                              : Alignment.centerRight,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Icon(
+                              copy ? Lucide.Copy : Lucide.Trash2,
+                              size: 18,
+                              color: copy ? colors.onPrimary : colors.onError,
+                            ),
                           ),
                         ),
                       ),
                     ),
+                  Transform.translate(
+                    offset: Offset(bounds.maxWidth * fraction, 0),
+                    child: child,
                   ),
-                Transform.translate(
-                  offset: Offset(-bounds.maxWidth * fraction * sign, 0),
-                  child: child,
-                ),
-              ],
-            ),
-          ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -3794,6 +3827,7 @@ class _ChatTile extends StatefulWidget {
     this.selectionMode = false,
     this.selected = false,
     this.onToggleSelect,
+    this.onRename,
   });
 
   final ChatItem chat;
@@ -3808,6 +3842,7 @@ class _ChatTile extends StatefulWidget {
   final bool selectionMode;
   final bool selected;
   final VoidCallback? onToggleSelect;
+  final VoidCallback? onRename;
 
   @override
   State<_ChatTile> createState() => _ChatTileState();
@@ -3994,14 +4029,18 @@ class _ChatTileState extends State<_ChatTile> {
                           ),
                         ),
                         Expanded(
-                          child: Text(
-                            widget.chat.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: _isDesktop ? 14 : 15,
-                              color: widget.textColor,
-                              fontWeight: AppFontWeights.regular,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: widget.onRename,
+                            child: Text(
+                              widget.chat.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: _isDesktop ? 14 : 15,
+                                color: widget.textColor,
+                                fontWeight: AppFontWeights.regular,
+                              ),
                             ),
                           ),
                         ),

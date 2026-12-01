@@ -3,6 +3,21 @@ import 'package:flutter/material.dart';
 import '../../../core/models/chat_wallpaper_settings.dart';
 import '../../chat/widgets/chat_assistant_background.dart';
 
+// Flutter's Android route fade normally exposes a solid surface between
+// pages. Let the persistent interface background fill that gap instead.
+ThemeData keepRyanInterfaceBackdropDuringTransitions(ThemeData theme) {
+  return theme.copyWith(
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        ...theme.pageTransitionsTheme.builders,
+        TargetPlatform.android: const PredictiveBackPageTransitionsBuilder(
+          fallbackColor: Colors.transparent,
+        ),
+      },
+    ),
+  );
+}
+
 class RyanInterfaceBackdrop extends StatelessWidget {
   const RyanInterfaceBackdrop({
     super.key,
@@ -10,7 +25,7 @@ class RyanInterfaceBackdrop extends StatelessWidget {
     required this.child,
   });
 
-  final ChatWallpaperAppearance wallpaper;
+  final ChatWallpaperAppearance? wallpaper;
   final Widget child;
 
   @override
@@ -19,24 +34,27 @@ class RyanInterfaceBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        IgnorePointer(
-          child: RepaintBoundary(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ChatAssistantBackground(
-                  preview: wallpaper,
-                  includeSurfaceFill: true,
-                ),
-                ColoredBox(
-                  color: colors.surface.withValues(
-                    alpha: colors.brightness == Brightness.dark ? .76 : .45,
+        if (wallpaper case final appearance?)
+          IgnorePointer(
+            child: RepaintBoundary(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ChatAssistantBackground(
+                    preview: appearance,
+                    includeSurfaceFill: true,
                   ),
-                ),
-              ],
+                  if (appearance.image != null &&
+                      !appearance.settings.hidesPhoto)
+                    ColoredBox(
+                      color: colors.surface.withValues(
+                        alpha: colors.brightness == Brightness.dark ? .76 : .45,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
         child,
       ],
     );

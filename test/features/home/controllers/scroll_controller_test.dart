@@ -535,7 +535,7 @@ void main() {
       scrollController.dispose();
     });
 
-    testWidgets('edge buttons animate continuously in under 300 ms', (
+    testWidgets('indexed bottom command uses a continuous scroll animation', (
       tester,
     ) async {
       final messages = <_NavMessage>[
@@ -567,7 +567,6 @@ void main() {
         lessThan(scrollController.position.maxScrollExtent),
       );
 
-      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 16));
       expect(scrollController.offset, greaterThan(0));
@@ -576,109 +575,16 @@ void main() {
         lessThan(scrollController.position.maxScrollExtent),
       );
 
-      await tester.pump(const Duration(milliseconds: 170));
+      await tester.pumpAndSettle();
       expect(
         scrollController.offset,
         moreOrLessEquals(scrollController.position.maxScrollExtent, epsilon: 1),
       );
       expect(chatScrollController.explicitBottomAnimationInProgress, isFalse);
 
-      chatScrollController.scrollToTop();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(scrollController.offset, greaterThan(0));
-      expect(
-        scrollController.offset,
-        lessThan(scrollController.position.maxScrollExtent),
-      );
-      await tester.pump(const Duration(milliseconds: 185));
-      expect(scrollController.offset, closeTo(0, 1));
-
       chatScrollController.dispose();
       scrollController.dispose();
     });
-
-    testWidgets(
-      'user-message steps skip replies and align the last user at the top',
-      (tester) async {
-        final messages = [
-          for (var i = 0; i < 12; i++)
-            _NavMessage(
-              id: 'message-$i',
-              role: i == 2 || i == 6 || i == 10 ? 'user' : 'assistant',
-            ),
-        ];
-        final scrollController = ChatAutoFollowScrollController();
-        late StateSetter rebuild;
-        final controller = ChatScrollController(
-          scrollController: scrollController,
-          getAutoScrollEnabled: () => true,
-          getTopRevealInset: () => 80,
-          onStateChanged: () => rebuild(() {}),
-        );
-        await tester.pumpWidget(
-          StatefulBuilder(
-            builder: (context, setState) {
-              rebuild = setState;
-              return _IndexedScrollHarness(
-                scrollController: scrollController,
-                listController: controller.messageListController,
-                messages: messages,
-                topPadding: 80,
-                bottomPadding: controller.messageNavigationPadding,
-              );
-            },
-          ),
-        );
-        int indexOfId(String id) =>
-            messages.indexWhere((message) => message.id == id);
-        bool isUser(int index) => messages[index].role == 'user';
-        for (final index in [2, 6, 10]) {
-          final jump = controller.jumpToNextQuestion(
-            messages: messages,
-            indexOfId: indexOfId,
-            isTurnAnchor: isUser,
-            alignAtTop: true,
-          );
-          await tester.pumpAndSettle();
-          expect(await jump, isTrue);
-          expect(
-            tester.getTopLeft(find.byKey(ValueKey('message-$index'))).dy,
-            closeTo(80, 1),
-          );
-        }
-        expect(
-          await controller.jumpToNextQuestion(
-            messages: messages,
-            indexOfId: indexOfId,
-            isTurnAnchor: isUser,
-            alignAtTop: true,
-          ),
-          isFalse,
-        );
-        final back = controller.jumpToPreviousQuestion(
-          messages: messages,
-          indexOfId: indexOfId,
-          isTurnAnchor: isUser,
-          alignAtTop: true,
-        );
-        await tester.pumpAndSettle();
-        expect(await back, isTrue);
-        expect(
-          tester.getTopLeft(find.byKey(const ValueKey('message-6'))).dy,
-          closeTo(80, 1),
-        );
-        controller.forceScrollToBottom(animate: false);
-        await tester.pumpAndSettle();
-        expect(controller.messageNavigationPadding, 0);
-        expect(
-          scrollController.offset,
-          closeTo(scrollController.position.maxScrollExtent, 1),
-        );
-        controller.dispose();
-        scrollController.dispose();
-      },
-    );
 
     testWidgets('programmatic animation does not become user scroll intent', (
       tester,
@@ -703,34 +609,6 @@ void main() {
 
       chatScrollController.dispose();
       scrollController.dispose();
-    });
-
-    testWidgets('slow reading uses a constant pace and stops immediately', (
-      tester,
-    ) async {
-      final scroll = ChatAutoFollowScrollController();
-      final controller = ChatScrollController(
-        scrollController: scroll,
-        onStateChanged: () {},
-        getAutoScrollEnabled: () => true,
-      );
-      await tester.pumpWidget(
-        _ScrollHarness(scrollController: scroll, itemCount: 30),
-      );
-      final reading = controller.startSlowReading(loadMore: () async => false);
-      await tester.pump();
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(scroll.offset, closeTo(36, 1));
-      await tester.pump(const Duration(seconds: 1));
-      expect(scroll.offset, closeTo(72, 1));
-      controller.stopSlowReading();
-      await reading;
-      await tester.pump(const Duration(seconds: 1));
-      expect(scroll.offset, closeTo(72, 1));
-      expect(controller.slowReading, isFalse);
-      controller.dispose();
-      scroll.dispose();
     });
 
     testWidgets('does not follow new content when auto-scroll is disabled', (
@@ -1720,14 +1598,12 @@ class _IndexedScrollHarness extends StatelessWidget {
     required this.listController,
     required this.messages,
     this.topPadding = 0,
-    this.bottomPadding = 0,
   });
 
   final ScrollController scrollController;
   final ListController listController;
   final List<_NavMessage> messages;
   final double topPadding;
-  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -1737,7 +1613,7 @@ class _IndexedScrollHarness extends StatelessWidget {
         child: SuperListView.builder(
           controller: scrollController,
           listController: listController,
-          padding: EdgeInsets.only(top: topPadding, bottom: bottomPadding),
+          padding: EdgeInsets.only(top: topPadding),
           itemCount: messages.length,
           itemBuilder: (context, index) {
             final message = messages[index];

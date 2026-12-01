@@ -1,6 +1,7 @@
 import '../../../core/services/memory/memory_tools.dart';
 import '../../../core/services/search/search_tool_service.dart';
 import '../../../core/services/search/web_fetch_tool_service.dart';
+import '../../../core/services/tools/generate_video_tool.dart';
 import '../../../core/services/workspace/workspace_tools_service.dart';
 import 'local_tools_service.dart';
 import 'selected_files_tool.dart';
@@ -11,6 +12,7 @@ abstract final class BuiltInToolNames {
     SearchToolService.toolName,
     SelectedFilesTool.name,
     WebFetchToolService.toolName,
+    GenerateVideoTool.name,
     'read_chat_context',
     ...MemoryTools.allToolNames,
     ...MemoryTools.legacyToolNames,

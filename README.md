@@ -1,12 +1,10 @@
 <div align="center">
 
-<img src="assets/vio_app_icon.png" alt="Ryan" width="112" />
+<img src="assets/app_icon.png" alt="Kelivo" width="112" />
 
-# Ryan
+# Kelivo
 
 **An open-source LLM client for mobile and desktop.**
-
-[Download Ryan for Android](https://ryan-android-10019-download.glassytapioca.chatgpt.site)
 
 Use every major model in one app, give it a workspace to get real work done, and keep your data on your own device.
 

@@ -48,6 +48,7 @@ class CreationTimeline extends StatefulWidget {
     super.key,
     required this.topicId,
     required this.desktop,
+    this.display = CreationTopicView.coverAndTitle,
     this.highlightBatchId,
     this.onClearWorkbench,
   });
@@ -55,6 +56,7 @@ class CreationTimeline extends StatefulWidget {
   final String? topicId;
   final String? highlightBatchId;
   final bool desktop;
+  final CreationTopicView display;
   final VoidCallback? onClearWorkbench;
 
   @override
@@ -296,10 +298,14 @@ class _CreationTimelineState extends State<CreationTimeline>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (showDate) _DateDivider(date: batch.createdAt),
+                        if (showDate &&
+                            widget.display != CreationTopicView.covers)
+                          _DateDivider(date: batch.createdAt),
                         _BatchGroup(
                           batch: batch,
                           desktop: desktop,
+                          coversOnly:
+                              widget.display == CreationTopicView.covers,
                           topicHeader: sourceIndex == 0 ? inlineTopic : null,
                           onRenameTopic: sourceIndex == 0 && inlineTopic != null
                               ? () => renameCreationTopic(
@@ -314,6 +320,8 @@ class _CreationTimelineState extends State<CreationTimeline>
                             batch: batch,
                             items: media.itemsFor(batch.id),
                             desktop: desktop,
+                            singleColumn:
+                                widget.display == CreationTopicView.list,
                           ),
                         ),
                       ],
@@ -678,11 +686,13 @@ class _BatchGroup extends StatefulWidget {
     required this.desktop,
     required this.results,
     required this.onPromptCollapsed,
+    required this.coversOnly,
     this.topicHeader,
     this.onRenameTopic,
   });
   final GenerationBatchRow batch;
   final bool desktop;
+  final bool coversOnly;
   final Widget results;
   final VoidCallback onPromptCollapsed;
   final GenerationTopicRow? topicHeader;
@@ -710,9 +720,10 @@ class _BatchGroupState extends State<_BatchGroup> {
     final ryanMobile = AppBrand.isVio && !widget.desktop;
     final topic = widget.topicHeader;
     final prompt = batch.prompt.isEmpty ? batch.modelId : batch.prompt;
-    final title = topic?.titleSource == GenerationTitleSource.manual
-        ? topic!.title
-        : prompt;
+    final title =
+        topic == null || topic.titleSource == GenerationTitleSource.prompt
+        ? prompt
+        : topic.title;
     final visible = !widget.desktop || _hover || _focus;
     return MouseRegion(
       onEnter: widget.desktop ? (_) => setState(() => _hover = true) : null,
@@ -726,81 +737,96 @@ class _BatchGroupState extends State<_BatchGroup> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GestureDetector(
-                        onTap: widget.onRenameTopic ?? _togglePrompt,
-                        onLongPress: topic != null && title == prompt
-                            ? _togglePrompt
-                            : null,
-                        child: Text(
-                          title,
-                          maxLines: _expanded && title == prompt ? null : 2,
-                          overflow: _expanded && title == prompt
-                              ? null
-                              : TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14.5, height: 1.55),
-                        ),
-                      ),
-                      if (title != prompt)
+                if (widget.coversOnly) ...[
+                  const Spacer(),
+                  if (widget.onRenameTopic != null)
+                    IosIconButton(
+                      icon: Lucide.Pencil,
+                      minSize: 44,
+                      tooltip: l10n.creationRenameTopic,
+                      onTap: widget.onRenameTopic,
+                    ),
+                ] else
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         GestureDetector(
-                          onTap: _togglePrompt,
+                          onTap: widget.onRenameTopic ?? _togglePrompt,
+                          onLongPress: topic != null && title == prompt
+                              ? _togglePrompt
+                              : null,
                           child: Text(
-                            prompt,
-                            maxLines: _expanded ? null : 2,
-                            overflow: _expanded ? null : TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.45,
-                              color: cs.onSurfaceVariant,
+                            title,
+                            maxLines: _expanded && title == prompt ? null : 2,
+                            overflow: _expanded && title == prompt
+                                ? null
+                                : TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              height: 1.55,
                             ),
                           ),
                         ),
-                      const SizedBox(height: 5),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 5,
-                        runSpacing: 5,
-                        children: [
-                          Text(
-                            MaterialLocalizations.of(context).formatTimeOfDay(
-                              TimeOfDay.fromDateTime(batch.createdAt),
-                            ),
-                            style: TextStyle(
-                              color: cs.onSurfaceVariant,
-                              fontSize: 12,
-                            ),
-                          ),
-                          _Tag(
-                            batch.modelId,
-                            leading: CurrentModelIcon(
-                              providerKey: batch.providerId,
-                              modelId: batch.modelId,
-                              withBackground: false,
-                              iconScale: 1,
-                              size: 15,
+                        if (title != prompt)
+                          GestureDetector(
+                            onTap: _togglePrompt,
+                            child: Text(
+                              prompt,
+                              maxLines: _expanded ? null : 2,
+                              overflow: _expanded
+                                  ? null
+                                  : TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.45,
+                                color: cs.onSurfaceVariant,
+                              ),
                             ),
                           ),
-                          if (p.ratio != 'auto') _Tag(p.ratio),
-                          if (batch.mode == MediaMode.image)
-                            _Tag(l10n.creationImagesCount(p.count)),
-                          if (p.duration case final duration?)
-                            _Tag(creationDurationLabel(l10n, duration)),
-                          if (p.resolution case final resolution?)
-                            _Tag(resolution),
-                          if (batch.parentItemId case final parent?)
-                            _EditedFromTag(
-                              item: media.item(parent),
-                              desktop: widget.desktop,
-                              draftTopicId: batch.topicId,
+                        const SizedBox(height: 5),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 5,
+                          runSpacing: 5,
+                          children: [
+                            Text(
+                              MaterialLocalizations.of(context).formatTimeOfDay(
+                                TimeOfDay.fromDateTime(batch.createdAt),
+                              ),
+                              style: TextStyle(
+                                color: cs.onSurfaceVariant,
+                                fontSize: 12,
+                              ),
                             ),
-                        ],
-                      ),
-                    ],
+                            _Tag(
+                              batch.modelId,
+                              leading: CurrentModelIcon(
+                                providerKey: batch.providerId,
+                                modelId: batch.modelId,
+                                withBackground: false,
+                                iconScale: 1,
+                                size: 15,
+                              ),
+                            ),
+                            if (p.ratio != 'auto') _Tag(p.ratio),
+                            if (batch.mode == MediaMode.image)
+                              _Tag(l10n.creationImagesCount(p.count)),
+                            if (p.duration case final duration?)
+                              _Tag(creationDurationLabel(l10n, duration)),
+                            if (p.resolution case final resolution?)
+                              _Tag(resolution),
+                            if (batch.parentItemId case final parent?)
+                              _EditedFromTag(
+                                item: media.item(parent),
+                                desktop: widget.desktop,
+                                draftTopicId: batch.topicId,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
                 const SizedBox(width: 12),
                 if (ryanMobile)
                   IosIconButton(
@@ -857,7 +883,7 @@ class _BatchGroupState extends State<_BatchGroup> {
               ],
             ),
             const SizedBox(height: 10),
-            CreationReferenceStrip(batch: batch),
+            if (!widget.coversOnly) CreationReferenceStrip(batch: batch),
             widget.results,
             if (!batch.status.isActive &&
                 batch.status != GenerationStatus.succeeded)
@@ -1329,10 +1355,12 @@ class _BatchResults extends StatefulWidget {
     required this.batch,
     required this.items,
     required this.desktop,
+    required this.singleColumn,
   });
   final GenerationBatchRow batch;
   final List<GenerationItemRow> items;
   final bool desktop;
+  final bool singleColumn;
 
   @override
   State<_BatchResults> createState() => _BatchResultsState();
@@ -1390,12 +1418,14 @@ class _BatchResultsState extends State<_BatchResults> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = !desktop || constraints.maxWidth < 400;
-        final columns = total < 3
+        final columns = widget.singleColumn
+            ? 1
+            : total < 3
             ? total
             : compact
             ? 2
             : math.min(total, 4);
-        final limit = total == 1
+        final limit = total == 1 || widget.singleColumn
             ? ratio < 1
                   ? math.min(400.0, 520 * ratio)
                   : ratio == 1

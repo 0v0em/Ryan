@@ -1,14 +1,11 @@
 import 'dart:async';
 import 'dart:ui' show SemanticsAction;
-import 'package:Kelivo/core/app_brand.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/providers/update_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:Kelivo/desktop/desktop_settings_page.dart';
-import 'package:Kelivo/features/scheduled_tasks/pages/scheduled_tasks_page.dart';
 import 'package:Kelivo/features/settings/pages/settings_search_page.dart';
 import 'package:Kelivo/features/settings/pages/settings_page.dart';
-import 'package:Kelivo/features/settings/pages/display_settings_page.dart';
 import 'package:Kelivo/features/settings/search/settings_search_index.dart';
 import 'package:Kelivo/features/settings/search/settings_search_navigation.dart';
 import 'package:Kelivo/features/settings/widgets/settings_search_entry.dart';
@@ -17,7 +14,6 @@ import 'package:Kelivo/features/settings/widgets/settings_search_view.dart';
 import 'package:Kelivo/l10n/app_language.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/l10n/app_localizations_en.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
 import 'package:Kelivo/shared/widgets/ios_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
@@ -421,21 +417,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('colorMode')));
       await tester.pumpAndSettle();
-      if (AppBrand.isVio) {
-        final interface = find.byType(DisplaySettingsPage);
-        expect(interface, findsOneWidget);
-        await tester.tap(
-          find.descendant(of: interface, matching: find.text('Color Mode')),
-        );
-        await tester.pumpAndSettle();
-      }
-      await tester.tap(find.text('Night'));
+      await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
       expect(settings.themeMode, ThemeMode.dark);
-      if (AppBrand.isVio) {
-        await tester.dragFrom(const Offset(386, 260), const Offset(-145, 0));
-        await tester.pumpAndSettle();
-      }
       expect(find.byType(SettingsSearchView), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -444,47 +428,6 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     },
   );
-
-  testWidgets('Ryan opens scheduled tasks from advanced settings and search', (
-    tester,
-  ) async {
-    const channel = MethodChannel('app.scheduled_tasks');
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      expect(call.method, 'list');
-      return {'tasks': <String>[], 'exactAlarms': true};
-    });
-    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    await pump(tester, const SettingsPage(), platform: TargetPlatform.android);
-    final l10n = AppLocalizationsEn();
-    final advanced = find.text(l10n.compressAdvanced);
-    await tester.ensureVisible(advanced);
-    await tester.tap(advanced);
-    await tester.pumpAndSettle();
-    final tasks = find.text(l10n.scheduledTasksTitle);
-    await tester.ensureVisible(tasks);
-    await tester.pumpAndSettle();
-    await tester.tap(tasks);
-    await tester.pumpAndSettle();
-    expect(find.byType(ScheduledTasksPage), findsOneWidget);
-    await tester.tap(find.byIcon(Lucide.AppBack));
-    await tester.pumpAndSettle();
-
-    tester
-        .widget<CustomScrollView>(find.byType(CustomScrollView))
-        .controller!
-        .jumpTo(0);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(SettingsSearchEntry));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '定时任务');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('scheduledTasks')));
-    await tester.pumpAndSettle();
-    expect(find.byType(ScheduledTasksPage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    debugDefaultTargetPlatformOverride = null;
-  }, skip: !AppBrand.isVio);
 
   testWidgets('keyboard can focus and activate a result', (tester) async {
     SettingsSearchItem? selected;

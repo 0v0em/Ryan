@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:Kelivo/core/app_brand.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/foundation.dart';
 import 'package:Kelivo/features/scheduled_tasks/pages/scheduled_task_editor_page.dart';
@@ -230,7 +229,6 @@ void main() {
     expect(saved?.weekdays, [1, 2, 3, 4, 5]);
     expect(saved?.hour, 7);
     expect(saved?.minute, 35);
-    expect(saved?.enabled, !AppBrand.isVio);
   });
 
   for (final dark in [false, true]) {
@@ -357,10 +355,7 @@ void main() {
           find.byKey(const ValueKey('scheduled-tasks-navigation')),
         );
         expect(header.height, kToolbarHeight);
-        expect(
-          tester.getTopLeft(find.text('Scheduled tasks')).dx,
-          AppBrand.isVio ? 56 : 72,
-        );
+        expect(tester.getTopLeft(find.text('Scheduled tasks')).dx, 72);
         expect(tester.takeException(), isNull);
       },
     );

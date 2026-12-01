@@ -90,6 +90,21 @@ MediaModelChoice? resolveDefaultImageEditModel(
   return model != null && supportsImageEditing(model) ? model : null;
 }
 
+MediaModelChoice? resolveDefaultVideoModel(SettingsProvider settings) =>
+    _configuredMediaModel(settings, CreationModelSlot.video, MediaMode.video);
+
+List<int> supportedChatVideoReferenceCounts(MediaCapabilities capabilities) => [
+  for (
+    var count = 0;
+    count <=
+        (capabilities.usesReferenceImages
+            ? capabilities.referenceLimits(const {}).max
+            : 2);
+    count++
+  )
+    if (chatMediaAcceptsReferences(capabilities, MediaMode.video, count)) count,
+];
+
 bool supportsImageEditing(MediaModelChoice model) =>
     chatMediaAcceptsReferences(model.capabilities, MediaMode.image, 1) &&
     !model.capabilities.platformOptions.any((field) => field.required);
@@ -98,7 +113,19 @@ MediaModelChoice? _configuredImageModel(
   SettingsProvider settings,
   CreationModelSlot slot,
   String? onlyProvider,
-) {
+) => _configuredMediaModel(
+  settings,
+  slot,
+  MediaMode.image,
+  onlyProvider: onlyProvider,
+);
+
+MediaModelChoice? _configuredMediaModel(
+  SettingsProvider settings,
+  CreationModelSlot slot,
+  MediaMode mode, {
+  String? onlyProvider,
+}) {
   final selection = settings.creationModel(slot);
   if (selection == null ||
       onlyProvider != null && selection.providerKey != onlyProvider) {
@@ -106,7 +133,7 @@ MediaModelChoice? _configuredImageModel(
   }
   final provider = settings.providerConfigs[selection.providerKey];
   if (provider == null) return null;
-  return resolveMediaModel(provider, selection.modelId, MediaMode.image);
+  return resolveMediaModel(provider, selection.modelId, mode);
 }
 
 ({ProviderConfig provider, ModelSpec spec})? resolvePromptEnhancementModel(

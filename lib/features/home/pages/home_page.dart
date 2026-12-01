@@ -20,6 +20,8 @@ import '../../chat/services/conversation_find_worker.dart';
 import '../../chat/widgets/conversation_find_bar.dart';
 import '../../../shared/widgets/app_selection_area.dart';
 import '../../../shared/widgets/action_sheet.dart';
+import '../../../shared/widgets/option_sheet.dart';
+import '../../../core/models/conversation_automatic_tools.dart';
 import '../../../shared/widgets/source_rect_scroll.dart';
 import '../../../shared/markdown/kelivo_markdown_extensions.dart';
 import 'package:Kelivo/features/intelligent_ui/host/ui_search_navigation.dart';
@@ -1499,9 +1501,12 @@ class _HomePageState extends State<HomePage>
         previewModel: AppBrand.isVio ? previewModel : null,
         onToggleDrawer: () => _drawerController.toggle(),
         onDismissKeyboard: _controller.dismissKeyboard,
-        onSelectConversation: (id) {
+        onSelectConversation: (id, {required revealWithDrawer}) {
           _openChatSurface();
-          _controller.switchConversationAnimated(id);
+          return _controller.switchConversationAnimated(
+            id,
+            revealWithDrawer: revealWithDrawer,
+          );
         },
         onNewConversation: () async {
           await _controller.createNewConversationAnimated();
@@ -1573,6 +1578,7 @@ class _HomePageState extends State<HomePage>
                   key: _mediaCreationKey,
                   onOpenDrawer: () => _drawerController.open(),
                   onExit: _openChatSurface,
+                  drawerHandlesEdgeSwipes: true,
                   artworkRequest: _artworkRequest,
                   onArtworkOpened: () => setState(() => _artworkRequest = null),
                 )
@@ -2817,8 +2823,10 @@ class _HomePageState extends State<HomePage>
   }
 
   Future<void> _openRyanConversationSettings() async {
-    final id = _controller.currentConversation?.id;
-    if (id == null) return;
+    final conversation = _controller.currentConversation;
+    if (conversation == null) return;
+    final id = conversation.id;
+    final chat = context.read<ChatService>();
     _controller.dismissKeyboard();
     final l10n = AppLocalizations.of(context)!;
     await showMobileActionSheet(
@@ -2844,6 +2852,16 @@ class _HomePageState extends State<HomePage>
           label: l10n.ryanConversationInstructions,
           onTap: () => _openRyanConversationInstructions(id),
         ),
+        if (!chat.isTemporaryConversation(id))
+          ActionSheetItem(
+            icon: Lucide.Image,
+            label: l10n.automaticChatMediaTitle,
+            subtitle: _automaticChatMediaLabel(
+              l10n,
+              ConversationAutomaticTools.mediaSetting(conversation.extras),
+            ),
+            onTap: () => _editAutomaticChatMedia(id),
+          ),
         ActionSheetItem(
           icon: Lucide.Eraser,
           label: l10n.contextManagement,
@@ -2851,6 +2869,51 @@ class _HomePageState extends State<HomePage>
         ),
       ],
     );
+  }
+
+  String _automaticChatMediaLabel(
+    AppLocalizations l10n,
+    AutomaticChatMediaSetting value,
+  ) => switch (value) {
+    AutomaticChatMediaSetting.inherit => l10n.automaticChatMediaInherit,
+    AutomaticChatMediaSetting.enabled => l10n.ryanAssistantOn,
+    AutomaticChatMediaSetting.disabled => l10n.ryanAssistantOff,
+  };
+
+  Future<void> _editAutomaticChatMedia(String id) async {
+    final chat = context.read<ChatService>();
+    final conversation = chat.getConversation(id);
+    if (conversation == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final selected = await showOptionSheet<AutomaticChatMediaSetting>(
+      context,
+      title: l10n.automaticChatMediaTitle,
+      selected: ConversationAutomaticTools.mediaSetting(conversation.extras),
+      items: [
+        for (final value in AutomaticChatMediaSetting.values)
+          OptionSheetItem(
+            value: value,
+            label: _automaticChatMediaLabel(l10n, value),
+          ),
+      ],
+    );
+    if (selected == null || !mounted) return;
+    try {
+      await chat.updateConversationExtras(
+        id,
+        (extras) =>
+            ConversationAutomaticTools.setMediaSetting(extras, selected),
+        expectedOwner: conversation,
+      );
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          message: l10n.toolPermissionSaveFailed,
+          type: NotificationType.error,
+        );
+      }
+    }
   }
 
   Future<void> _openRyanConversationInstructions(String id) async {

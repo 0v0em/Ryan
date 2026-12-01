@@ -117,8 +117,7 @@ class SidebarSelectionActionBar extends StatelessWidget {
     required this.allSelectedPinned,
     this.onPin,
     this.onMove,
-    this.onCopy,
-    this.onRename,
+    this.onShare,
     required this.onDelete,
   });
 
@@ -126,8 +125,7 @@ class SidebarSelectionActionBar extends StatelessWidget {
   final bool allSelectedPinned;
   final VoidCallback? onPin;
   final VoidCallback? onMove;
-  final VoidCallback? onCopy;
-  final VoidCallback? onRename;
+  final VoidCallback? onShare;
   final VoidCallback onDelete;
 
   @override
@@ -149,10 +147,8 @@ class SidebarSelectionActionBar extends StatelessWidget {
         ),
       if (onMove != null)
         (Lucide.Shuffle, l10n.sideDrawerSelectionMove, cs.primary, onMove),
-      if (onRename != null)
-        (Lucide.Pencil, l10n.sideDrawerMenuRename, cs.onSurface, onRename),
-      if (onCopy != null)
-        (Lucide.Copy, l10n.sideDrawerMenuCopy, cs.primary, onCopy),
+      if (onShare != null)
+        (Lucide.Share2, l10n.messageMoreSheetShare, cs.primary, onShare),
       (Lucide.Trash2, l10n.sideDrawerSelectionDelete, cs.error, onDelete),
     ];
 
@@ -186,19 +182,35 @@ class SidebarSelectionActionBar extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final compact = constraints.maxWidth < 380;
+                  final iconOnly = onShare != null;
+                  Widget button(
+                    IconData icon,
+                    String label,
+                    Color color,
+                    VoidCallback? onTap,
+                  ) => _SidebarSelectionActionButton(
+                    icon: icon,
+                    label: label,
+                    color: color,
+                    onTap: enabled ? onTap : null,
+                    dense: compact,
+                    iconOnly: iconOnly,
+                  );
                   return Row(
+                    mainAxisAlignment: iconOnly
+                        ? MainAxisAlignment.spaceBetween
+                        : MainAxisAlignment.start,
                     spacing: 10,
                     children: [
                       for (final (icon, label, color, onTap) in actions)
-                        Expanded(
-                          child: _SidebarSelectionActionButton(
-                            icon: icon,
-                            label: label,
-                            color: color,
-                            onTap: enabled ? onTap : null,
-                            dense: compact,
-                          ),
-                        ),
+                        if (iconOnly)
+                          SizedBox(
+                            width: 56,
+                            height: 48,
+                            child: button(icon, label, color, onTap),
+                          )
+                        else
+                          Expanded(child: button(icon, label, color, onTap)),
                     ],
                   );
                 },
@@ -218,6 +230,7 @@ class _SidebarSelectionActionButton extends StatelessWidget {
     required this.color,
     required this.onTap,
     required this.dense,
+    required this.iconOnly,
   });
 
   final IconData icon;
@@ -225,6 +238,7 @@ class _SidebarSelectionActionButton extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
   final bool dense;
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -234,26 +248,28 @@ class _SidebarSelectionActionButton extends StatelessWidget {
       cs.onSurface.withValues(alpha: 0.04),
       color.withValues(alpha: isDark ? 0.18 : 0.14),
     );
-    final content = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: dense ? 16 : 18, color: color),
-          SizedBox(width: dense ? 4 : 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: dense ? 13 : 14,
-              fontWeight: AppFontWeights.medium,
-              color: color,
+    final content = iconOnly
+        ? Icon(icon, size: 21, color: color)
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: dense ? 16 : 18, color: color),
+                SizedBox(width: dense ? 4 : 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: dense ? 13 : 14,
+                    fontWeight: AppFontWeights.medium,
+                    color: color,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
-    );
+          );
 
-    return IosCardPress(
+    final button = IosCardPress(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       baseColor: bg,
@@ -264,5 +280,6 @@ class _SidebarSelectionActionButton extends StatelessWidget {
           : const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: onTap == null ? Opacity(opacity: 0.4, child: content) : content,
     );
+    return iconOnly ? Tooltip(message: label, child: button) : button;
   }
 }

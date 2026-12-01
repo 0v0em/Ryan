@@ -2020,9 +2020,15 @@ class _ChatInputBarState extends State<ChatInputBar>
   }
 
   void _handleAsrChanged() {
-    if (!mounted || !_ownsVoiceSession) return;
+    if (!mounted) return;
     final asr = widget.asrProvider;
     if (asr == null) return;
+    if (!_ownsVoiceSession) {
+      // A previous draft's recording may still be releasing the microphone.
+      // Refresh the controls when the provider becomes available again.
+      if (!asr.isActive) setState(() {});
+      return;
+    }
 
     _applyVoiceTranscript(asr.transcript);
     final error = asr.error;
@@ -2131,7 +2137,7 @@ class _ChatInputBarState extends State<ChatInputBar>
     }
   }
 
-  Future<void> _finishVoiceInput({required bool sendAfter}) async {
+  Future<void> _finishVoiceInput() async {
     final asr = widget.asrProvider;
     if (!_ownsVoiceSession || _finishingVoice || asr == null) return;
     _stopVoiceLevelSampling();
@@ -2153,8 +2159,6 @@ class _ChatInputBarState extends State<ChatInputBar>
       _ensureCaretVisible();
       if (!detectedSpeech) {
         _reportNoSpeech();
-      } else if (sendAfter && _controller.text.trim().isNotEmpty) {
-        await _handleSend();
       }
     } catch (error) {
       if (superseded()) return;
@@ -2175,7 +2179,7 @@ class _ChatInputBarState extends State<ChatInputBar>
 
   /// Ends the recording as a WAV attachment instead of text, restoring any
   /// live transcript the recognizer already wrote into the draft.
-  Future<void> _finishVoiceAsAudio({required bool sendAfter}) async {
+  Future<void> _finishVoiceAsAudio() async {
     final asr = widget.asrProvider;
     if (!_ownsVoiceSession || _finishingVoice || asr == null) return;
     _stopVoiceLevelSampling();
@@ -2213,8 +2217,6 @@ class _ChatInputBarState extends State<ChatInputBar>
       setState(() {});
       if (attachment == null) {
         _reportNoSpeech();
-      } else if (sendAfter) {
-        await _handleSend();
       }
     } catch (error) {
       if (superseded()) return;
@@ -2301,7 +2303,7 @@ class _ChatInputBarState extends State<ChatInputBar>
     });
   }
 
-  /// Bottom row shown while recording: cancel (X) — waveform — stop — send.
+  /// The checkmark finishes recording and adds the result to the draft.
   Widget _buildVoiceRecordingRow(BuildContext context, ThemeData theme) {
     final l10n = AppLocalizations.of(context)!;
     final canFinish =
@@ -2355,56 +2357,26 @@ class _ChatInputBarState extends State<ChatInputBar>
             ),
           ),
         ),
-        // Stop: finish recording into the draft — transcribed text, or the
-        // audio itself when no recognizer runs
-        _CompactIconButton(
-          tooltip: _voiceTranscribes
-              ? l10n.chatInputBarVoiceStopTooltip
-              : l10n.chatInputBarVoiceAttachAudioTooltip,
-          icon: Lucide.Square,
-          onTap: canFinish
-              ? () => unawaited(
-                  _voiceTranscribes
-                      ? _finishVoiceInput(sendAfter: false)
-                      : _finishVoiceAsAudio(sendAfter: false),
-                )
-              : null,
-          childBuilder: (c) => Center(
-            child: Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: c,
-                borderRadius: BorderRadius.circular(3.5),
-              ),
-            ),
-          ),
-        ),
         // Save as audio: skip recognition and attach the recording itself
         if (_voiceTranscribes && _voiceCanSaveAudio) ...[
           const SizedBox(width: 8),
           _CompactIconButton(
             tooltip: l10n.chatInputBarVoiceAttachAudioTooltip,
             icon: Lucide.AudioLines,
-            onTap: canFinish
-                ? () => unawaited(_finishVoiceAsAudio(sendAfter: false))
-                : null,
+            onTap: canFinish ? () => unawaited(_finishVoiceAsAudio()) : null,
           ),
         ],
         const SizedBox(width: 8),
-        // Send: transcribe (or attach the audio) and send right away
         _CompactSendButton(
-          enabled: canFinish && !_hasUnreadyAttachments,
+          enabled: canFinish,
           onSend: () => unawaited(
-            _voiceTranscribes
-                ? _finishVoiceInput(sendAfter: true)
-                : _finishVoiceAsAudio(sendAfter: true),
+            _voiceTranscribes ? _finishVoiceInput() : _finishVoiceAsAudio(),
           ),
           color: theme.colorScheme.primary,
           icon: Lucide.Check,
           tooltip: _voiceTranscribes
-              ? l10n.chatInputBarVoiceSendTooltip
-              : l10n.chatInputBarVoiceSendAudioTooltip,
+              ? l10n.chatInputBarVoiceStopTooltip
+              : l10n.chatInputBarVoiceAttachAudioTooltip,
         ),
       ],
     );

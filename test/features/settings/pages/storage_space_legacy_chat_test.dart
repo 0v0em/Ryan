@@ -107,14 +107,10 @@ void main() {
         ),
       );
       await _pumpUntilFound(tester, find.text('Chats and backups'));
-      await tester.ensureVisible(find.text('Chats and backups').last);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Chats and backups').last);
       await tester.pumpAndSettle();
       await _pumpUntilFound(tester, find.text('Chat Records (Old)'));
 
-      await tester.ensureVisible(find.text('Chat Records (Old)').last);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Chat Records (Old)').last);
       await _pumpUntilFound(tester, find.text('Clear Old Chat Records'));
 
@@ -147,14 +143,10 @@ void main() {
         ),
       );
       await _pumpUntilFound(tester, find.text('Chats and backups'));
-      await tester.ensureVisible(find.text('Chats and backups').last);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Chats and backups').last);
       await tester.pumpAndSettle();
       await _pumpUntilFound(tester, find.text('Chat Records (Old)'));
 
-      await tester.ensureVisible(find.text('Chat Records (Old)').last);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Chat Records (Old)').last);
       await _pumpUntilFound(tester, find.text('Clear Old Chat Records'));
       await _pumpUntilFound(tester, find.text('Export'));

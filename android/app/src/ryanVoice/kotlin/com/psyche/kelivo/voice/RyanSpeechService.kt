@@ -107,7 +107,7 @@ class RyanSpeechService : TextToSpeechService() {
             val audio = tts.generateWithConfigAndCallback(
                 request.charSequenceText.toString(),
                 GenerationConfig(
-                    speed = (request.speechRate / 100f * profile.speed).coerceIn(0.5f, 2f),
+                    speed = (request.speechRate / 100f * profile.speed).coerceIn(0.35f, 2f),
                     referenceAudio = referenceFor(profile),
                     referenceSampleRate = 22050,
                     referenceText = REFERENCE_TEXT,
@@ -199,7 +199,7 @@ class RyanSpeechService : TextToSpeechService() {
         const val ASSETS = "voices"
         const val REFERENCE_TEXT = "Hello, I can read a message aloud for you. Let us begin."
         val PROFILES = listOf("male", "female").flatMap { group ->
-            listOf(1.12f, 1.02f, 1.07f, .94f, .83f).mapIndexed { index, speed ->
+            listOf(.86f, .8f, .83f, .74f, .65f).mapIndexed { index, speed ->
                 Profile("$group${index + 1}", speed)
             }
         }

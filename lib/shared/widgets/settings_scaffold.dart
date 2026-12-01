@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_brand.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../features/settings/widgets/ryan_interface_backdrop.dart';
+import '../../theme/app_semantic_colors.dart';
 import '../../utils/platform_utils.dart';
 import 'ios_tactile.dart';
 import 'page_swipe_navigation.dart';
@@ -64,17 +66,40 @@ class SettingsScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showsWallpaper =
-        usesSettingsSwipeBack &&
-        context.select<SettingsProvider?, bool>(
-          (settings) => settings?.ryanInterfaceWallpaper != null,
-        );
-    final scaffold = Scaffold(
+    final appearance = usesSettingsSwipeBack
+        ? context.select(
+            (SettingsProvider? settings) => (
+              wallpaper: settings?.ryanInterfaceBackdrop,
+              sections: settings?.ryanInterfaceSectionColor,
+            ),
+          )
+        : null;
+    final wallpaper = appearance?.wallpaper;
+    Widget scaffold = Scaffold(
       appBar: appBar,
       body: body,
-      backgroundColor: showsWallpaper ? Colors.transparent : backgroundColor,
+      backgroundColor: wallpaper == null ? backgroundColor : Colors.transparent,
       bottomNavigationBar: bottomNavigationBar,
     );
+    if (appearance?.sections case final color?) {
+      scaffold = AppSurfaceColorsScope(
+        colors: context.appColors.copyWith(surfaceCard: Color(color)),
+        child: scaffold,
+      );
+    }
+    if (wallpaper != null) {
+      final theme = Theme.of(context);
+      scaffold = Theme(
+        data: theme.copyWith(
+          appBarTheme: theme.appBarTheme.copyWith(
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+          ),
+        ),
+        child: RyanInterfaceBackdrop(wallpaper: wallpaper, child: scaffold),
+      );
+    }
     return SettingsSwipeBack(child: scaffold);
   }
 }

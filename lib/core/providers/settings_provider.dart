@@ -747,6 +747,8 @@ class SettingsProvider extends ChangeNotifier {
   bool get automaticWebSearch => _automaticWebSearch;
   bool _automaticSelectedFiles = true;
   bool get automaticSelectedFiles => _automaticSelectedFiles;
+  bool _automaticChatMedia = true;
+  bool get automaticChatMedia => _automaticChatMedia;
   bool _searchAutoTestOnLaunch = false;
   bool get searchAutoTestOnLaunch => _searchAutoTestOnLaunch;
   // follow | local | off | a search service id (see WebFetchMode)
@@ -1391,6 +1393,9 @@ class SettingsProvider extends ChangeNotifier {
     _ryanInterfaceWallpaper = _readRyanWallpaper(
       BusinessKeyRegistry.ryanInterfaceWallpaperKey,
     );
+    _ryanInterfaceSectionColor = prefs.getInt(
+      BusinessKeyRegistry.ryanInterfaceSectionColorKey,
+    );
     _ryanGlobalChatWallpaper = _readRyanWallpaper(
       BusinessKeyRegistry.ryanGlobalChatWallpaperKey,
     );
@@ -1629,6 +1634,8 @@ class SettingsProvider extends ChangeNotifier {
         prefs.getBool(BusinessKeyRegistry.automaticWebSearchKey) ?? false;
     _automaticSelectedFiles =
         prefs.getBool(BusinessKeyRegistry.automaticSelectedFilesKey) ?? true;
+    _automaticChatMedia =
+        prefs.getBool(BusinessKeyRegistry.automaticChatMediaKey) ?? true;
     _searchAutoTestOnLaunch =
         prefs.getBool(_searchAutoTestOnLaunchKey) ?? false;
     _webFetchMode = prefs.getString(_webFetchModeKey) ?? WebFetchMode.follow;
@@ -2072,9 +2079,17 @@ class SettingsProvider extends ChangeNotifier {
   int? _ryanChatTextColor;
 
   ChatWallpaperAppearance? _ryanInterfaceWallpaper;
+  int? _ryanInterfaceSectionColor;
   ChatWallpaperAppearance? _ryanGlobalChatWallpaper;
   ChatWallpaperAppearance? get ryanInterfaceWallpaper =>
       _ryanInterfaceWallpaper;
+  ChatWallpaperAppearance? get ryanInterfaceBackdrop {
+    final wallpaper = _ryanInterfaceWallpaper;
+    if (wallpaper?.settings.style == ChatWallpaperStyle.automatic) return null;
+    return wallpaper;
+  }
+
+  int? get ryanInterfaceSectionColor => _ryanInterfaceSectionColor;
   ChatWallpaperAppearance? get ryanGlobalChatWallpaper =>
       _ryanGlobalChatWallpaper;
 
@@ -2087,6 +2102,37 @@ class SettingsProvider extends ChangeNotifier {
       BusinessKeyRegistry.ryanInterfaceWallpaperKey,
       wallpaper,
     );
+  }
+
+  Future<void> setRyanInterfaceSectionColor(int? color) async {
+    if (_ryanInterfaceSectionColor == color) return;
+    _ryanInterfaceSectionColor = color;
+    const key = BusinessKeyRegistry.ryanInterfaceSectionColorKey;
+    final write = color == null
+        ? _preferences.remove(key)
+        : _preferences.setInt(key, color);
+    notifyListeners();
+    await write;
+  }
+
+  Future<void> resetRyanDisplaySettings() async {
+    await Future.wait([
+      setRyanInterfaceWallpaper(null),
+      setRyanInterfaceSectionColor(null),
+      setThemeMode(ThemeMode.system),
+      setUsePureBackground(false),
+      setUseLayeredSurfaces(false),
+      setUseLayeredSheetTiles(false),
+      for (final script in RyanChatFontScript.values)
+        setRyanAppFont(script, ''),
+      setMessageTimestamps(false),
+      setChatFontScale(1.0),
+      setAutoScrollEnabled(true),
+      setShowTokenStats(false),
+      setMobileMessageNavButtonsMode(MobileMessageNavButtonsMode.scroll),
+    ]);
+    await setThemePalette(ThemePalettes.defaultId);
+    await setUseDynamicColor(true);
   }
 
   Future<void> setRyanGlobalChatWallpaper(
@@ -2140,6 +2186,7 @@ class SettingsProvider extends ChangeNotifier {
     await Future.wait([
       setRyanGlobalChatWallpaper(defaultChatWallpaper),
       setRyanInterfaceWallpaper(null),
+      setRyanInterfaceSectionColor(null),
       setRyanChatTextColor(null),
       setChatBubbleStyleOverrides(const ChatBubbleStyleOverrides()),
       setChatMessageBackgroundStyle(ChatMessageBackgroundStyle.defaultStyle),
@@ -7245,6 +7292,15 @@ Requirements:
     notifyListeners();
   }
 
+  Future<void> setAutomaticChatMedia(bool enabled) async {
+    await _preferences.setBool(
+      BusinessKeyRegistry.automaticChatMediaKey,
+      enabled,
+    );
+    _automaticChatMedia = enabled;
+    notifyListeners();
+  }
+
   Future<void> setSearchAutoTestOnLaunch(bool enabled) async {
     _searchAutoTestOnLaunch = enabled;
     notifyListeners();
@@ -7502,6 +7558,7 @@ Requirements:
     copy._ryanAppFontSelections.addAll(_ryanAppFontSelections);
     copy._ryanChatTextColor = _ryanChatTextColor;
     copy._ryanInterfaceWallpaper = _ryanInterfaceWallpaper;
+    copy._ryanInterfaceSectionColor = _ryanInterfaceSectionColor;
     copy._ryanGlobalChatWallpaper = _ryanGlobalChatWallpaper;
     copy._ryanImportedChatFonts.addAll(_ryanImportedChatFonts);
     copy._ryanAppAssistantName = _ryanAppAssistantName;

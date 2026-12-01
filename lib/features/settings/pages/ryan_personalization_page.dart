@@ -30,7 +30,6 @@ import '../widgets/settings_search_target.dart';
 import 'message_style_settings_page.dart';
 import 'ryan_chat_background_page.dart';
 import 'ryan_chat_fonts_page.dart';
-import 'ryan_system_settings_page.dart';
 
 Widget _chatFontsRow(BuildContext context, {String? conversationId}) =>
     IosNavRow(
@@ -171,17 +170,6 @@ class RyanPersonalizationPage extends StatelessWidget {
                 ),
                 const IosRowDivider(),
                 _chatFontsRow(context),
-                const IosRowDivider(),
-                IosNavRow(
-                  icon: Lucide.Settings,
-                  label: l10n.ryanSystemSettings,
-                  labelWeight: AppFontWeights.semibold,
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => const RyanSystemSettingsPage(),
-                    ),
-                  ),
-                ),
                 const IosRowDivider(),
                 SettingsSearchTarget.wrap(
                   context,

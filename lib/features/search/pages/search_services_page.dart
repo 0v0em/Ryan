@@ -299,6 +299,17 @@ class _SearchServicesPageState extends State<SearchServicesPage> {
                 save(settings.setAutomaticSelectedFiles, value),
           ),
         ),
+        _iosDivider(context),
+        ListTile(
+          leading: const Icon(Lucide.Image),
+          title: Text(l10n.automaticChatMediaTitle),
+          subtitle: Text(l10n.automaticChatMediaHint),
+          trailing: IosSwitch(
+            key: const ValueKey('global-automatic-chat-media'),
+            value: settings.automaticChatMedia,
+            onChanged: (value) => save(settings.setAutomaticChatMedia, value),
+          ),
+        ),
       ],
     );
   }

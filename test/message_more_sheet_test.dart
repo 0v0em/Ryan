@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:Kelivo/shared/widgets/ios_tactile.dart';
 import 'support/business_test_harness.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/app_brand.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,11 +18,6 @@ ChatMessage _message() {
     conversationId: 'conversation-1',
   );
 }
-
-bool get _usesRyanMobileMenu =>
-    AppBrand.isVio &&
-    (defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS);
 
 Future<void> _openMoreSheet(
   WidgetTester tester, {
@@ -113,7 +107,7 @@ void main() {
       expect(find.text(l10n.contextFixedStartDescription), findsNothing);
       expect(find.text(l10n.branchInheritNote), findsNothing);
       final rows = find.byType(IosCardPress);
-      expect(rows, findsNWidgets(_usesRyanMobileMenu ? 4 : 8));
+      expect(rows, findsNWidgets(8));
       final bounds = [
         for (final element in rows.evaluate())
           tester.getRect(find.byWidget(element.widget)),
@@ -173,7 +167,9 @@ void main() {
           isContextStart: pinned,
           onSelected: (action) => selected = action,
         );
-        final label = pinned ? 'Cancel context start' : 'Set context start';
+        final label = pinned
+            ? 'Cancel fixed context start'
+            : 'Start context here';
         await tester.tap(find.text(label));
         await tester.pumpAndSettle();
         expect(
@@ -203,13 +199,6 @@ void main() {
         onSelected: (action) => selected = action,
       );
       expect(find.text('Share'), findsNothing);
-      if (_usesRyanMobileMenu) {
-        final l10n = AppLocalizations.of(tester.element(find.text('open')))!;
-        expect(find.text(l10n.messageMoreSheetSelectMessages), findsNothing);
-        expect(find.text(l10n.messageMoreSheetSelectCopy), findsNothing);
-        expect(find.text(l10n.chatMessageWidgetTranslateTooltip), findsNothing);
-        return;
-      }
       expect(find.text('Select Messages'), findsOneWidget);
       await tester.tap(find.text('Select Messages'));
       await tester.pumpAndSettle();
@@ -232,6 +221,7 @@ void main() {
       onSelected: (action) => selected = action,
     );
 
+    expect(find.text('Select Messages'), findsOneWidget);
     expect(find.text('Create Branch'), findsOneWidget);
     expect(find.text('Delete This Version'), findsOneWidget);
     expect(find.text('Delete All Versions'), findsOneWidget);
@@ -244,10 +234,7 @@ void main() {
   testWidgets('单版本消息菜单不显示删除全部版本', (tester) async {
     await _openMoreSheet(tester, hasMultipleVersions: false);
 
-    expect(
-      find.text('Select Messages'),
-      _usesRyanMobileMenu ? findsNothing : findsOneWidget,
-    );
+    expect(find.text('Select Messages'), findsOneWidget);
     expect(find.text('Delete This Version'), findsOneWidget);
     expect(find.text('Delete Other Versions'), findsNothing);
     expect(find.text('Delete All Versions'), findsNothing);

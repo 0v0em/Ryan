@@ -3420,16 +3420,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatInputBarVoiceStopTooltip => 'Stop and transcribe to input';
 
   @override
-  String get chatInputBarVoiceSendTooltip => 'Transcribe and send';
-
-  @override
   String get chatInputBarVoiceTranscribing => 'Recognizing…';
 
   @override
   String get chatInputBarVoiceAttachAudioTooltip => 'Stop and attach as audio';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => 'Send recording';
 
   @override
   String get chatInputBarVoiceSavingAudio => 'Saving audio…';
@@ -20134,6 +20128,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ryanVoiceUse => 'Save and use';
 
   @override
+  String get ryanVoiceUseBundled => 'Use';
+
+  @override
   String get ryanVoicePreviewFailed =>
       'Could not play the preview. Check the MiMo key and service address.';
 
@@ -20298,6 +20295,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get creationDefaultImageEditHelp =>
       'Used to edit images or create from a reference image. Choose Auto to use a compatible model.';
+
+  @override
+  String get automaticChatMediaTitle => 'Automatic images and videos';
+
+  @override
+  String get automaticChatMediaHint =>
+      'Let the chat model write prompts, call the default image or video model, and show the result here.';
+
+  @override
+  String get automaticChatMediaInherit => 'Follow global settings';
 
   @override
   String get automaticToolsTitle => 'Automatic tools';
@@ -20576,25 +20583,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ryanConversationShowModel => 'Show model';
 
   @override
-  String get ryanSystemSettings => 'System settings';
+  String get ryanThemePalette => 'Color palette';
+
+  @override
+  String get ryanPersonalTheme => 'Personal themes';
 
   @override
   String get ryanSystemWallpaper => 'Interface background';
-
-  @override
-  String get ryanSystemStylePresets => 'Preset styles';
-
-  @override
-  String get ryanSystemStyleMist => 'Blue mist';
-
-  @override
-  String get ryanSystemStyleSand => 'Warm sand';
-
-  @override
-  String get ryanSystemStyleForest => 'Forest green';
-
-  @override
-  String get ryanSystemStyleDusk => 'Violet dusk';
 
   @override
   String get ryanPersonalizationReset => 'Restore default appearance';
@@ -20602,4 +20597,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ryanPersonalizationResetDescription =>
       'Restore the defaults for chat backgrounds, bubbles, fonts, text colors, avatar visibility, and interface appearance. Individual chat settings will be preserved.';
+
+  @override
+  String get ryanInterfaceSectionColor => 'Section card color';
+
+  @override
+  String get ryanDisplayReset => 'Reset interface settings';
+
+  @override
+  String get ryanDisplayResetDone => 'Interface settings restored';
+
+  @override
+  String get ryanDisplayResetFailed => 'Could not reset interface settings';
+
+  @override
+  String get ryanFontSize => 'Font size';
 }

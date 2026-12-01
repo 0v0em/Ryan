@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../core/app_brand.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/page_swipe_navigation.dart';
 import '../search/settings_search_index.dart';
 import '../search/settings_search_navigation.dart';
 import '../widgets/settings_search_view.dart';
@@ -40,6 +41,7 @@ class _SettingsSearchRoute extends PopupRoute<void> {
   late final CurvedAnimation _motion;
   bool _dragging = false;
   bool _gestureInProgress = false;
+  double _swipeTravel = 0;
   FocusNode? _dragFocus;
 
   @override
@@ -56,12 +58,12 @@ class _SettingsSearchRoute extends PopupRoute<void> {
   void _startDrag(DragStartDetails details) {
     if (!isCurrent || controller!.isAnimating || _gestureInProgress) return;
     _dragging = true;
+    _swipeTravel = 0;
   }
 
   void _updateDrag(DragUpdateDetails details, double width) {
     if (!_dragging || !isCurrent) return;
-    final rightward = details.primaryDelta ?? 0;
-    final delta = AppBrand.isVio ? -rightward : rightward;
+    final delta = details.primaryDelta ?? 0;
     if (!_gestureInProgress) {
       if (delta <= 0) return;
       _gestureInProgress = true;
@@ -69,6 +71,7 @@ class _SettingsSearchRoute extends PopupRoute<void> {
       controller!.addStatusListener(_handleGestureStatus);
       navigator!.didStartUserGesture();
     }
+    _swipeTravel += delta;
     controller!.value -= delta / width;
   }
 
@@ -78,7 +81,11 @@ class _SettingsSearchRoute extends PopupRoute<void> {
     if (!_gestureInProgress) return;
     final dismiss = isCurrent
         ? !cancelled &&
-              (velocity.abs() >= 700 ? velocity > 0 : controller!.value < 0.5)
+              (AppBrand.isVio
+                  ? PageSwipePolicy.commits(_swipeTravel, velocity)
+                  : (velocity.abs() >= 700
+                        ? velocity > 0
+                        : controller!.value < 0.5))
         : !isActive;
     final duration = Duration(milliseconds: reduceMotion ? 0 : 220);
     if (dismiss) {
@@ -151,26 +158,23 @@ class _SettingsSearchRoute extends PopupRoute<void> {
     // An accepted DragGestureRecognizer reports pointer cancellation as an
     // end, so catch it before the recognizer can commit a dismissal.
     onPointerCancel: (_) => _endDrag(cancelled: true),
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    child: PageSwipeGesture(
+      canStart: AppBrand.isVio
+          ? (x) =>
+                x <=
+                PageSwipePolicy.edgeWidth(
+                  context,
+                  MediaQuery.sizeOf(context).width,
+                )
+          : null,
       dragStartBehavior: AppBrand.isVio
           ? DragStartBehavior.down
           : DragStartBehavior.start,
-      onHorizontalDragStart: (details) {
-        final rightEdge =
-            MediaQuery.sizeOf(context).width -
-            MediaQuery.systemGestureInsetsOf(context).right -
-            24;
-        if (!AppBrand.isVio || details.globalPosition.dx >= rightEdge) {
-          _startDrag(details);
-        }
-      },
-      onHorizontalDragUpdate: (details) =>
+      onStart: _startDrag,
+      onUpdate: (details) =>
           _updateDrag(details, MediaQuery.sizeOf(context).width),
-      onHorizontalDragEnd: (details) => _endDrag(
-        velocity: (AppBrand.isVio ? -1 : 1) * (details.primaryVelocity ?? 0),
-      ),
-      onHorizontalDragCancel: () => _endDrag(cancelled: true),
+      onEnd: (details) => _endDrag(velocity: details.primaryVelocity ?? 0),
+      onCancel: () => _endDrag(cancelled: true),
       child: ValueListenableBuilder<bool>(
         valueListenable: navigator!.userGestureInProgressNotifier,
         builder: (context, dragging, _) => SettingsSearchPage(

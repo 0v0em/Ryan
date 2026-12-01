@@ -5,6 +5,21 @@ import 'package:flutter/material.dart';
 
 Type _typeOf<T>() => T;
 
+abstract final class PageSwipePolicy {
+  static double edgeWidth(
+    BuildContext context,
+    double width, {
+    bool right = false,
+  }) {
+    final insets = MediaQuery.systemGestureInsetsOf(context);
+    return (right ? insets.right : insets.left) +
+        (width * .18).clamp(0.0, 64.0);
+  }
+
+  static bool commits(double travel, double speed) =>
+      travel >= 52 || (travel >= 24 && speed >= 450);
+}
+
 /// Keeps forward entries for ordinary screens. Result-returning pickers and
 /// dialogs belong to their original callers and are never reopened.
 class PageSwipeHistory extends NavigatorObserver {
@@ -100,50 +115,102 @@ class PageSwipeRegion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final insets = MediaQuery.systemGestureInsetsOf(context);
-    return LayoutBuilder(
-      builder: (context, bounds) {
-        const addedEdge = 32.0;
-        final backEdge = insets.left + addedEdge;
-        final forwardEdge = bounds.maxWidth - insets.right - addedEdge;
-        var distance = 0.0;
-        var back = false;
-        return RawGestureDetector(
-          behavior: HitTestBehavior.translucent,
-          gestures: {
-            _PageEdgeDrag: GestureRecognizerFactoryWithHandlers<_PageEdgeDrag>(
-              _PageEdgeDrag.new,
-              (recognizer) => recognizer
-                ..allowStart = (x) {
-                  return x <= backEdge ||
-                      (x >= forwardEdge && canForward?.call() == true);
-                }
-                ..dragStartBehavior = DragStartBehavior.down
-                ..onStart = (details) {
-                  back = details.localPosition.dx <= backEdge;
-                  distance = 0;
-                }
-                ..onUpdate = (details) {
-                  distance += details.primaryDelta ?? 0;
-                }
-                ..onEnd = (details) {
-                  final direction = back ? 1 : -1;
-                  final travel = direction * distance;
-                  final speed = direction * (details.primaryVelocity ?? 0);
-                  if (travel < 58 && (travel < 28 || speed < 480)) return;
-                  if (back) {
-                    onBack();
-                  } else {
-                    onForward?.call();
-                  }
-                },
-            ),
-          },
-          child: child,
-        );
+    final width = MediaQuery.sizeOf(context).width;
+    final backEdge = PageSwipePolicy.edgeWidth(context, width);
+    final forwardEdge =
+        width - PageSwipePolicy.edgeWidth(context, width, right: true);
+    var distance = 0.0;
+    var back = false;
+    return PageSwipeGesture(
+      canStart: (x) =>
+          x <= backEdge || (x >= forwardEdge && canForward?.call() == true),
+      onStart: (details) {
+        back = details.localPosition.dx <= backEdge;
+        distance = 0;
       },
+      onUpdate: (details) => distance += details.primaryDelta ?? 0,
+      onEnd: (details) {
+        final direction = back ? 1 : -1;
+        if (!PageSwipePolicy.commits(
+          direction * distance,
+          direction * (details.primaryVelocity ?? 0),
+        )) {
+          return;
+        }
+        if (back) {
+          onBack();
+        } else {
+          onForward?.call();
+        }
+      },
+      child: child,
     );
   }
+}
+
+/// Lets a page claim its navigation edge before entering the gesture arena.
+class PageSwipeGesture extends StatefulWidget {
+  const PageSwipeGesture({
+    super.key,
+    required this.onStart,
+    required this.onUpdate,
+    required this.onEnd,
+    required this.child,
+    this.onCancel,
+    this.canStart,
+    this.dragStartBehavior = DragStartBehavior.down,
+  });
+
+  final GestureDragStartCallback onStart;
+  final GestureDragUpdateCallback onUpdate;
+  final GestureDragEndCallback onEnd;
+  final GestureDragCancelCallback? onCancel;
+  final bool Function(double x)? canStart;
+  final DragStartBehavior dragStartBehavior;
+  final Widget child;
+
+  @override
+  State<PageSwipeGesture> createState() => _PageSwipeGestureState();
+}
+
+class _PageSwipeGestureState extends State<PageSwipeGesture> {
+  PageSwipeGesture? _active;
+
+  void _cancel() {
+    final active = _active;
+    _active = null;
+    active?.onCancel?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerCancel: (_) => _cancel(),
+    child: RawGestureDetector(
+      behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
+      gestures: {
+        _PageEdgeDrag: GestureRecognizerFactoryWithHandlers<_PageEdgeDrag>(
+          _PageEdgeDrag.new,
+          (recognizer) {
+            recognizer.allowStart = widget.canStart;
+            recognizer.dragStartBehavior = widget.dragStartBehavior;
+            recognizer.onStart = (details) {
+              _active = widget;
+              widget.onStart(details);
+            };
+            recognizer.onUpdate = (details) => _active?.onUpdate(details);
+            recognizer.onEnd = (details) {
+              final active = _active;
+              _active = null;
+              active?.onEnd(details);
+            };
+            recognizer.onCancel = _cancel;
+          },
+        ),
+      },
+      child: widget.child,
+    ),
+  );
 }
 
 class _PageEdgeDrag extends HorizontalDragGestureRecognizer {
@@ -151,6 +218,6 @@ class _PageEdgeDrag extends HorizontalDragGestureRecognizer {
 
   @override
   bool isPointerAllowed(PointerEvent event) =>
-      allowStart?.call(event.localPosition.dx) == true &&
+      (allowStart?.call(event.localPosition.dx) ?? true) &&
       super.isPointerAllowed(event);
 }

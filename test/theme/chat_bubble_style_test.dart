@@ -41,43 +41,6 @@ void main() {
     expect(parsed.backgroundArgbDark, 0xFFABCDEF);
   });
 
-  test(
-    'glass opacity and texture survive persistence and work with gradients',
-    () {
-      const style = ChatBubbleStyleOverrides(
-        texture: ChatBubbleTexture.glass,
-        surfaceOpacity: .3,
-        customBackground: ChatBubbleBackground(
-          ChatBubbleBackgroundKind.gradient,
-        ),
-      );
-      final stored = ChatBubbleStyleOverrides.fromJson(style.toJson());
-      expect(stored, style);
-      final translucent = resolveBubbleStyle(
-        cs,
-        Brightness.light,
-        ChatMessageBackgroundStyle.solid,
-        stored,
-      );
-      expect(translucent.background.a, closeTo(.3, .001));
-      expect(
-        translucent.gradient!.colors.map((color) => color.a),
-        everyElement(closeTo(.3, .001)),
-      );
-      final clear = stored.copyWith(surfaceOpacity: () => 0);
-      final resolved = resolveBubbleStyle(
-        cs,
-        Brightness.light,
-        ChatMessageBackgroundStyle.frosted,
-        clear,
-      );
-      expect(resolved.background.a, 0);
-      expect(resolved.border.a, 0);
-      expect(resolved.blurSigma, 0);
-      expect(resolved.text.a, 1);
-    },
-  );
-
   test('frosted defaults match previous hardcoded surface', () {
     const overrides = ChatBubbleStyleOverrides();
     final resolved = resolveBubbleStyle(

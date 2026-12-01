@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('82%'), findsOneWidget);
-    expect(find.textContaining('Day 82% / Night 74%'), findsNothing);
+    expect(find.textContaining('Light 82% / Dark 74%'), findsNothing);
 
     final opacityRow = find.text('Input Box Background Opacity');
     await tester.scrollUntilVisible(opacityRow, 240);
@@ -85,8 +85,8 @@ void main() {
     await tester.tap(opacityRow);
     await tester.pumpAndSettle();
 
-    expect(find.text('Day'), findsOneWidget);
-    expect(find.text('Night'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
     expect(find.byType(SfSlider), findsNWidgets(2));
   });
 

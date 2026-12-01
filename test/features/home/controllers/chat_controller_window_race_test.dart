@@ -259,38 +259,5 @@ void main() {
       });
       expect(controller.messages, hasLength(3));
     });
-
-    test(
-      'an earlier page read cannot replace a newer navigation window',
-      () async {
-        final open = controller.setCurrentConversationAndLoad(
-          service.getConversation('conv-a')!,
-        );
-        service.completePage(
-          service.pageRequests.single,
-          [_message('conv-a', 3), _message('conv-a', 4)],
-          startIndex: 3,
-          totalSlotCount: 5,
-        );
-        await open;
-        final older = controller.loadMoreBefore(limit: 1);
-        final latest = controller.loadEndWindow();
-        service.completePage(
-          service.pageRequests.last,
-          [_message('conv-a', 3), _message('conv-a', 4)],
-          startIndex: 3,
-          totalSlotCount: 5,
-        );
-        expect(await latest, isTrue);
-        service.completePage(
-          service.pageRequests[1],
-          [_message('conv-a', 2)],
-          startIndex: 2,
-          totalSlotCount: 5,
-        );
-        expect(await older, isFalse);
-        expect(controller.loadedStartIndex, 3);
-      },
-    );
   });
 }

@@ -93,7 +93,10 @@ class SectionCard extends StatelessWidget {
         boxShadow: shadow,
       ),
       clipBehavior: Clip.antiAlias,
-      child: Padding(padding: resolvedPadding, child: body),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Padding(padding: resolvedPadding, child: body),
+      ),
     );
   }
 }

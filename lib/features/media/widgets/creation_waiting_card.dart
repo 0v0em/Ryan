@@ -862,6 +862,20 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
                                 : (details) => _moveDrag(details.localPosition);
                           },
                         ),
+                    if (AppBrand.isVio)
+                      HorizontalDragGestureRecognizer:
+                          GestureRecognizerFactoryWithHandlers<
+                            HorizontalDragGestureRecognizer
+                          >(HorizontalDragGestureRecognizer.new, (recognizer) {
+                            recognizer.dragStartBehavior =
+                                DragStartBehavior.down;
+                            recognizer.gestureSettings =
+                                const DeviceGestureSettings(touchSlop: 6);
+                            recognizer.onStart = (details) =>
+                                _beginDrag(details.localPosition);
+                            recognizer.onUpdate = (details) =>
+                                _moveDrag(details.localPosition);
+                          }),
                     if (_phase == _GamePhase.playing)
                       PanGestureRecognizer:
                           GestureRecognizerFactoryWithHandlers<

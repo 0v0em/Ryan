@@ -78,7 +78,8 @@ class HomeMobileScaffold extends StatelessWidget {
   final ModelDisplayInfo? Function(ChatCreationDraft)? previewModel;
   final VoidCallback onToggleDrawer;
   final VoidCallback onDismissKeyboard;
-  final void Function(String id) onSelectConversation;
+  final Future<bool> Function(String id, {required bool revealWithDrawer})
+  onSelectConversation;
   final VoidCallback onNewConversation;
   final VoidCallback onOpenConversationNavigation;
   final Future<void> Function() onCreateNewConversation;
@@ -113,7 +114,6 @@ class HomeMobileScaffold extends StatelessWidget {
       side: DrawerSide.left,
       onClosedSwipeRight: onClosedSwipeRight,
       edgeSwipeOnly: AppBrand.isVio,
-      openingEdgePadding: AppBrand.isVio && !creationSelected ? 48 : 24,
       drawerWidth: frostedPhoneDrawer
           ? width
           : width * (AppBrand.isVio ? .86 : .75),
@@ -137,9 +137,25 @@ class HomeMobileScaffold extends StatelessWidget {
           drawerController.close();
           return onOpenSearchResult(conversationId, messageId, surfaceKey);
         },
-        onSelectConversation: (id, {closeDrawer = true}) {
-          onSelectConversation(id);
-          if (closeDrawer) drawerController.close();
+        onSelectConversation: (id, {closeDrawer = true}) async {
+          final revealWithDrawer =
+              frostedPhoneDrawer && closeDrawer && !drawerController.isClosed;
+          final reducedMotion = MediaQuery.disableAnimationsOf(context);
+          final switching = onSelectConversation(
+            id,
+            revealWithDrawer: revealWithDrawer,
+          );
+          if (closeDrawer && !revealWithDrawer) await drawerController.close();
+          if (await switching &&
+              revealWithDrawer &&
+              context.mounted &&
+              !drawerController.isClosed) {
+            if (reducedMotion) {
+              drawerController.jumpTo(0);
+            } else {
+              await drawerController.close();
+            }
+          }
         },
         onNewConversation: ({closeDrawer = true}) async {
           await onCreateNewConversation();

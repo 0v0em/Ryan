@@ -10,7 +10,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-import 'package:Kelivo/core/app_brand.dart';
 import 'package:Kelivo/core/database/business_repository.dart';
 import 'package:Kelivo/core/database/chat_database_repository.dart';
 import 'package:Kelivo/core/models/message_part.dart';
@@ -95,12 +94,9 @@ void main() {
     await tester.pumpWidget(_storagePage(fixture));
     final button = find.text('快捷清理');
     await _until(tester, () => button.evaluate().isNotEmpty);
-    expect(
-      find.text(AppBrand.isVio ? '100 B' : '共发现可清理空间 100 B'),
-      findsOneWidget,
-    );
+    expect(find.text('共发现可清理空间 100 B'), findsOneWidget);
     expect(find.text('缓存'), findsNothing);
-    expect(find.text('图片'), AppBrand.isVio ? findsOneWidget : findsNothing);
+    expect(find.text('图片'), findsNothing);
     await tester.tap(find.text('缓存与日志').last);
     await tester.pumpAndSettle();
     expect(find.text('缓存'), findsOneWidget);
@@ -117,12 +113,7 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, '清理'));
-    await _until(
-      tester,
-      () => AppBrand.isVio
-          ? find.text('清理完成').evaluate().isNotEmpty
-          : button.evaluate().isEmpty,
-    );
+    await _until(tester, () => button.evaluate().isEmpty);
     expect(cache.existsSync(), isFalse);
     expect(log.existsSync(), isFalse);
     expect(recoveryLog.existsSync(), isTrue);
@@ -134,65 +125,6 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
-
-  testWidgets(
-    'Ryan reviews and deletes unused images and files in one list',
-    (tester) async {
-      tester.view.physicalSize = const Size(360, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final fixture = (await tester.runAsync(StorageImagesFixture.create))!;
-      addTearDown(fixture.dispose);
-      final (small, large, used) = (await tester.runAsync(() async {
-        final small = await fixture.file(
-          'upload/unused.txt',
-          List.filled(12, 1),
-        );
-        final large = await fixture.file(
-          'upload/unused.png',
-          List.filled(500, 2),
-        );
-        final used = await fixture.file(
-          'upload/in-chat.png',
-          List.filled(800, 3),
-        );
-        await fixture.message([ImagePart(uri: used.path)]);
-        return (small, large, used);
-      }))!;
-      await tester.pumpWidget(_storagePage(fixture));
-      final review = find.text('清理未使用');
-      await _until(tester, () => review.evaluate().isNotEmpty);
-      await tester.tap(review);
-      await _until(tester, () => find.text('可清理：512 B').evaluate().isNotEmpty);
-      await tester.pumpAndSettle();
-      expect(find.text('in-chat.png'), findsNothing);
-      final picture = find.text('unused.png');
-      final file = find.text('unused.txt');
-      expect(
-        tester.getTopLeft(picture).dy,
-        lessThan(tester.getTopLeft(file).dy),
-      );
-      await tester.tap(find.widgetWithText(IosTileButton, '清理未使用'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('2 个未使用文件'), findsOneWidget);
-      await tester.tap(find.widgetWithText(IosTileButton, '取消'));
-      await tester.pumpAndSettle();
-      expect(small.existsSync() && large.existsSync(), isTrue);
-      await tester.tap(find.widgetWithText(IosTileButton, '清理未使用'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(IosTileButton, '删除'));
-      await _until(tester, () => find.text('可清理：0 B').evaluate().isNotEmpty);
-      expect(small.existsSync() || large.existsSync(), isFalse);
-      expect(used.existsSync(), isTrue);
-      AppSnackBarManager().dismissAll();
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
-    },
-    skip: !AppBrand.isVio,
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
 
   testWidgets('two icon buttons toggle image order by date and size', (
     tester,

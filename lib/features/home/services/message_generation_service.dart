@@ -1,6 +1,7 @@
 import 'chat_image_routing.dart';
 import '../../../core/services/tools/view_image_tool.dart';
 import '../../../core/services/tools/generate_image_tool.dart';
+import '../../../core/services/tools/generate_video_tool.dart';
 import '../../../core/models/native_compaction.dart';
 import '../../../core/models/compression_config.dart';
 import '../../../core/models/carried_original.dart';
@@ -417,7 +418,10 @@ class MessageGenerationService {
         lastUser != null &&
         parseChatCreation(lastUser.content).mode == ChatCreationMode.text) {
       toolDefs.removeWhere(
-        (tool) => (tool['function'] as Map?)?['name'] == GenerateImageTool.name,
+        (tool) => switch ((tool['function'] as Map?)?['name']) {
+          GenerateImageTool.name || GenerateVideoTool.name => true,
+          _ => false,
+        },
       );
     }
     return UnprocessedRequestContext(

@@ -94,8 +94,7 @@ class TtsServicesPage extends StatelessWidget {
                               type: MaterialType.transparency,
                               child: Column(
                                 children: [
-                                  if (tts.bundledVoiceEngineId
-                                      case final engineId?)
+                                  if (tts.bundledVoiceEngineId != null)
                                     ListTile(
                                       leading: const Icon(Lucide.AudioLines),
                                       title: Text(l10n.ryanVoiceBuiltIn),
@@ -113,12 +112,8 @@ class TtsServicesPage extends StatelessWidget {
                                         Lucide.ChevronRight,
                                         size: 17,
                                       ),
-                                      onTap: () => _showBundledVoices(
-                                        context,
-                                        tts,
-                                        sp,
-                                        engineId,
-                                      ),
+                                      onTap: () =>
+                                          _showBundledVoices(context, tts, sp),
                                     ),
                                   ListTile(
                                     leading: const Icon(
@@ -2284,11 +2279,15 @@ Future<void> _showBundledVoices(
   BuildContext context,
   TtsProvider tts,
   SettingsProvider settings,
-  String engineId,
 ) async {
   final l10n = AppLocalizations.of(context)!;
   final styles = _voiceStyles(l10n);
-  var female = tts.systemVoice?.name.startsWith('female') == true;
+  final activeProfile = tts.usingBundledVoice
+      ? tts.systemVoice?.name.split('-').firstOrNull
+      : null;
+  var female = activeProfile?.startsWith('female') ?? false;
+  var selectedIndex =
+      (int.tryParse(activeProfile?.characters.lastOrNull ?? '') ?? 1) - 1;
   var applying = false;
   await showModalBottomSheet<void>(
     context: context,
@@ -2300,7 +2299,7 @@ Future<void> _showBundledVoices(
         listenable: tts,
         builder: (context, _) => SafeArea(
           top: false,
-          child: SingleChildScrollView(
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -2325,67 +2324,86 @@ Future<void> _showBundledVoices(
                     ],
                     selected: {female},
                     showSelectedIcon: false,
-                    onSelectionChanged: (value) =>
-                        setState(() => female = value.single),
+                    onSelectionChanged: applying
+                        ? null
+                        : (value) => setState(() => female = value.single),
                   ),
                 ),
                 const SizedBox(height: 8),
-                for (final (index, style) in styles.indexed)
-                  Builder(
-                    builder: (context) {
-                      final id = '${female ? 'female' : 'male'}${index + 1}';
-                      final name = '$id-zh';
-                      final selected =
-                          settings.usingSystemTts &&
-                          tts.usingBundledVoice &&
-                          (tts.systemVoice?.name == name ||
-                              (tts.systemVoice == null && id == 'male1'));
-                      return ListTile(
-                        selected: selected,
-                        title: Text(style),
-                        leading: selected
-                            ? const Icon(Lucide.Check)
-                            : const Icon(Lucide.AudioLines),
-                        trailing: IconButton(
-                          tooltip: '${l10n.ryanVoicePreview} $style',
-                          icon: const Icon(Lucide.Play, size: 18),
-                          onPressed: applying
-                              ? null
-                              : () async {
-                                  try {
-                                    await tts.previewBundledVoice(id);
-                                  } catch (_) {
-                                    if (context.mounted) {
-                                      showAppSnackBar(
-                                        context,
-                                        message: l10n.ryanAssistantActionFailed,
-                                        type: NotificationType.error,
-                                      );
-                                    }
-                                  }
-                                },
-                        ),
-                        onTap: applying
-                            ? null
-                            : () async {
-                                setState(() => applying = true);
-                                try {
-                                  if (tts.isSpeaking) await tts.stop();
-                                  await tts.setEngineId(engineId);
-                                  await tts.setSystemVoice((
-                                    name: name,
-                                    locale: 'zh-CN',
-                                  ));
-                                  await settings.setSelectedTtsServiceId(null);
-                                } finally {
-                                  if (sheet.mounted) {
-                                    setState(() => applying = false);
-                                  }
-                                }
-                              },
-                      );
-                    },
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        for (final (index, style) in styles.indexed)
+                          Builder(
+                            builder: (context) {
+                              final id =
+                                  '${female ? 'female' : 'male'}${index + 1}';
+                              final selected = selectedIndex == index;
+                              return ListTile(
+                                selected: selected,
+                                title: Text(style),
+                                leading: selected
+                                    ? const Icon(Lucide.Check)
+                                    : const Icon(Lucide.AudioLines),
+                                trailing: IconButton(
+                                  tooltip: '${l10n.ryanVoicePreview} $style',
+                                  icon: const Icon(Lucide.Play, size: 18),
+                                  onPressed: applying
+                                      ? null
+                                      : () async {
+                                          try {
+                                            await tts.previewBundledVoice(id);
+                                          } catch (_) {
+                                            if (context.mounted) {
+                                              showAppSnackBar(
+                                                context,
+                                                message: l10n
+                                                    .ryanAssistantActionFailed,
+                                                type: NotificationType.error,
+                                              );
+                                            }
+                                          }
+                                        },
+                                ),
+                                onTap: applying
+                                    ? null
+                                    : () =>
+                                          setState(() => selectedIndex = index),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
                   ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  icon: const Icon(Lucide.Check),
+                  label: Text(l10n.ryanVoiceUseBundled),
+                  onPressed: applying
+                      ? null
+                      : () async {
+                          setState(() => applying = true);
+                          try {
+                            final profile =
+                                '${female ? 'female' : 'male'}${selectedIndex + 1}';
+                            if (!await tts.useBundledVoice(profile)) {
+                              throw StateError('Built-in voice unavailable');
+                            }
+                            await settings.setSelectedTtsServiceId(null);
+                            if (sheet.mounted) Navigator.of(sheet).pop();
+                          } catch (_) {
+                            if (!sheet.mounted) return;
+                            setState(() => applying = false);
+                            showAppSnackBar(
+                              sheet,
+                              message: l10n.ryanAssistantActionFailed,
+                              type: NotificationType.error,
+                            );
+                          }
+                        },
+                ),
               ],
             ),
           ),

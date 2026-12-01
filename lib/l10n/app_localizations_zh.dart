@@ -3272,19 +3272,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatInputBarVoiceCancelTooltip => '取消录音';
 
   @override
-  String get chatInputBarVoiceStopTooltip => '停止并转为文字';
-
-  @override
-  String get chatInputBarVoiceSendTooltip => '转文字并发送';
+  String get chatInputBarVoiceStopTooltip => '转成文字并填入输入框';
 
   @override
   String get chatInputBarVoiceTranscribing => '正在识别…';
 
   @override
-  String get chatInputBarVoiceAttachAudioTooltip => '停止并存为音频';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => '直接发送录音';
+  String get chatInputBarVoiceAttachAudioTooltip => '将录音添加为附件';
 
   @override
   String get chatInputBarVoiceSavingAudio => '正在保存录音…';
@@ -18945,6 +18939,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ryanVoiceUse => '保存并使用';
 
   @override
+  String get ryanVoiceUseBundled => '使用';
+
+  @override
   String get ryanVoicePreviewFailed => '试听失败。检查 MiMo 密钥和服务地址后再试。';
 
   @override
@@ -19091,6 +19088,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creationDefaultImageEditHelp => '用于修改图片或基于参考图创作。自动模式会选择兼容的模型。';
+
+  @override
+  String get automaticChatMediaTitle => '自动生图与视频';
+
+  @override
+  String get automaticChatMediaHint => '聊天模型根据对话写提示词，调用默认生图或视频模型，并在当前聊天中展示结果。';
+
+  @override
+  String get automaticChatMediaInherit => '跟随全局';
 
   @override
   String get automaticToolsTitle => '自动选工具';
@@ -19356,25 +19362,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ryanConversationShowModel => '显示模型';
 
   @override
-  String get ryanSystemSettings => '系统设定';
+  String get ryanThemePalette => '调色板';
+
+  @override
+  String get ryanPersonalTheme => '个性主题';
 
   @override
   String get ryanSystemWallpaper => '界面背景';
-
-  @override
-  String get ryanSystemStylePresets => '预设风格';
-
-  @override
-  String get ryanSystemStyleMist => '雾蓝';
-
-  @override
-  String get ryanSystemStyleSand => '暖砂';
-
-  @override
-  String get ryanSystemStyleForest => '苔绿';
-
-  @override
-  String get ryanSystemStyleDusk => '暮紫';
 
   @override
   String get ryanPersonalizationReset => '恢复默认外观';
@@ -19382,6 +19376,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get ryanPersonalizationResetDescription =>
       '恢复聊天背景、气泡、字体、文字颜色、头像显示和系统界面的默认设置。每个对话的单独设置会保留。';
+
+  @override
+  String get ryanInterfaceSectionColor => '分组卡片颜色';
+
+  @override
+  String get ryanDisplayReset => '恢复界面设置默认值';
+
+  @override
+  String get ryanDisplayResetDone => '界面设置已恢复默认';
+
+  @override
+  String get ryanDisplayResetFailed => '无法恢复界面设置，请重试';
+
+  @override
+  String get ryanFontSize => '字体大小';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22652,19 +22661,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatInputBarVoiceCancelTooltip => '取消录音';
 
   @override
-  String get chatInputBarVoiceStopTooltip => '停止并转为文字';
-
-  @override
-  String get chatInputBarVoiceSendTooltip => '转文字并发送';
+  String get chatInputBarVoiceStopTooltip => '转成文字并填入输入框';
 
   @override
   String get chatInputBarVoiceTranscribing => '正在识别…';
 
   @override
-  String get chatInputBarVoiceAttachAudioTooltip => '停止并存为音频';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => '直接发送录音';
+  String get chatInputBarVoiceAttachAudioTooltip => '将录音添加为附件';
 
   @override
   String get chatInputBarVoiceSavingAudio => '正在保存录音…';
@@ -38325,6 +38328,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ryanVoiceUse => '保存并使用';
 
   @override
+  String get ryanVoiceUseBundled => '使用';
+
+  @override
   String get ryanVoicePreviewFailed => '试听失败。检查 MiMo 密钥和服务地址后再试。';
 
   @override
@@ -38471,6 +38477,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get creationDefaultImageEditHelp => '用于修改图片或基于参考图创作。自动模式会选择兼容的模型。';
+
+  @override
+  String get automaticChatMediaTitle => '自动生图与视频';
+
+  @override
+  String get automaticChatMediaHint => '聊天模型根据对话写提示词，调用默认生图或视频模型，并在当前聊天中展示结果。';
+
+  @override
+  String get automaticChatMediaInherit => '跟随全局';
 
   @override
   String get automaticToolsTitle => '自动选工具';
@@ -38736,25 +38751,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ryanConversationShowModel => '显示模型';
 
   @override
-  String get ryanSystemSettings => '系统设定';
+  String get ryanThemePalette => '调色板';
+
+  @override
+  String get ryanPersonalTheme => '个性主题';
 
   @override
   String get ryanSystemWallpaper => '界面背景';
-
-  @override
-  String get ryanSystemStylePresets => '预设风格';
-
-  @override
-  String get ryanSystemStyleMist => '雾蓝';
-
-  @override
-  String get ryanSystemStyleSand => '暖砂';
-
-  @override
-  String get ryanSystemStyleForest => '苔绿';
-
-  @override
-  String get ryanSystemStyleDusk => '暮紫';
 
   @override
   String get ryanPersonalizationReset => '恢复默认外观';
@@ -38762,6 +38765,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get ryanPersonalizationResetDescription =>
       '恢复聊天背景、气泡、字体、文字颜色、头像显示和系统界面的默认设置。每个对话的单独设置会保留。';
+
+  @override
+  String get ryanInterfaceSectionColor => '分组卡片颜色';
+
+  @override
+  String get ryanDisplayReset => '恢复界面设置默认值';
+
+  @override
+  String get ryanDisplayResetDone => '界面设置已恢复默认';
+
+  @override
+  String get ryanDisplayResetFailed => '无法恢复界面设置，请重试';
+
+  @override
+  String get ryanFontSize => '字体大小';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -42042,19 +42060,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get chatInputBarVoiceCancelTooltip => '取消錄音';
 
   @override
-  String get chatInputBarVoiceStopTooltip => '停止並轉為文字';
-
-  @override
-  String get chatInputBarVoiceSendTooltip => '轉文字並發送';
+  String get chatInputBarVoiceStopTooltip => '轉成文字並填入輸入框';
 
   @override
   String get chatInputBarVoiceTranscribing => '正在辨識…';
 
   @override
-  String get chatInputBarVoiceAttachAudioTooltip => '停止並存為音訊';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => '直接發送錄音';
+  String get chatInputBarVoiceAttachAudioTooltip => '將錄音新增為附件';
 
   @override
   String get chatInputBarVoiceSavingAudio => '正在儲存錄音…';
@@ -57773,6 +57785,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ryanVoiceUse => '儲存並使用';
 
   @override
+  String get ryanVoiceUseBundled => '使用';
+
+  @override
   String get ryanVoicePreviewFailed => '試聽失敗。請檢查 MiMo 金鑰和服務位址。';
 
   @override
@@ -57919,6 +57934,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creationDefaultImageEditHelp => '用於修改圖片或依照參考圖創作。自動模式會選擇相容的模型。';
+
+  @override
+  String get automaticChatMediaTitle => '自動生圖與影片';
+
+  @override
+  String get automaticChatMediaHint => '聊天模型根據對話撰寫提示詞，呼叫預設生圖或影片模型，並在目前聊天中顯示結果。';
+
+  @override
+  String get automaticChatMediaInherit => '跟隨全域設定';
 
   @override
   String get automaticToolsTitle => '自動選工具';
@@ -58185,25 +58209,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ryanConversationShowModel => '顯示模型';
 
   @override
-  String get ryanSystemSettings => '系統設定';
+  String get ryanThemePalette => '調色盤';
+
+  @override
+  String get ryanPersonalTheme => '個性主題';
 
   @override
   String get ryanSystemWallpaper => '介面背景';
-
-  @override
-  String get ryanSystemStylePresets => '預設風格';
-
-  @override
-  String get ryanSystemStyleMist => '霧藍';
-
-  @override
-  String get ryanSystemStyleSand => '暖砂';
-
-  @override
-  String get ryanSystemStyleForest => '苔綠';
-
-  @override
-  String get ryanSystemStyleDusk => '暮紫';
 
   @override
   String get ryanPersonalizationReset => '恢復預設外觀';
@@ -58211,4 +58223,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get ryanPersonalizationResetDescription =>
       '恢復聊天背景、氣泡、字體、文字顏色、頭像顯示和系統介面的預設設定。每個對話的個別設定會保留。';
+
+  @override
+  String get ryanInterfaceSectionColor => '分組卡片顏色';
+
+  @override
+  String get ryanDisplayReset => '恢復介面設定預設值';
+
+  @override
+  String get ryanDisplayResetDone => '介面設定已恢復預設';
+
+  @override
+  String get ryanDisplayResetFailed => '無法恢復介面設定，請重試';
+
+  @override
+  String get ryanFontSize => '字型大小';
 }

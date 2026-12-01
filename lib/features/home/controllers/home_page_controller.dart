@@ -2081,7 +2081,10 @@ class HomePageController extends ChangeNotifier {
   // Public Methods - Conversation Management
   // ============================================================================
 
-  Future<void> switchConversationAnimated(String id) async {
+  Future<bool> switchConversationAnimated(
+    String id, {
+    bool revealWithDrawer = false,
+  }) async {
     final serial = ++_switchSerial;
     _cancelMessageJump();
     _warmupSerial++;
@@ -2090,10 +2093,14 @@ class HomePageController extends ChangeNotifier {
       // switch; reveal the current list again in case a fade-out is pending
       // or in flight. forward() is a no-op when the list is fully visible.
       if (!isDesktopPlatform) {
-        unawaited(_forwardConvoFade());
+        if (revealWithDrawer) {
+          _convoFadeController.value = 1.0;
+        } else {
+          unawaited(_forwardConvoFade());
+        }
       }
       _appendPendingBrowserTaskDraft(id);
-      return;
+      return true;
     }
     _spotlightFade.reset();
     // Invalidate in-flight select-all / toggle / invert for the prior chat.
@@ -2101,21 +2108,21 @@ class HomePageController extends ChangeNotifier {
     if (_composerDrafts == null) _exitUserMessageEdit(clearDraft: true);
 
     if (!isDesktopPlatform) {
-      // Load the target during the fade-out, then install it while hidden.
-      final fadeFuture = _reverseConvoFade();
+      // Install the target behind the drawer or the message-list fade.
+      final fadeFuture = revealWithDrawer ? null : _reverseConvoFade();
       try {
         final prepared = await _viewModel.prepareConversationSwitch(id);
-        if (serial != _switchSerial) return;
+        if (serial != _switchSerial) return false;
         await fadeFuture;
         final committed = await _viewModel.commitConversationSwitch(
           prepared,
           isCurrent: () => serial == _switchSerial,
         );
-        if (serial != _switchSerial) return;
+        if (serial != _switchSerial) return false;
         if (!committed) {
           // Target vanished; reveal the current list again.
           await _forwardConvoFade();
-          return;
+          return false;
         }
       } catch (_) {
         if (serial == _switchSerial) await _forwardConvoFade();
@@ -2126,17 +2133,23 @@ class HomePageController extends ChangeNotifier {
 
       try {
         await WidgetsBinding.instance.endOfFrame;
-        if (serial != _switchSerial || currentConversation?.id != id) return;
-        // Resolve the real last item while the new conversation is still
-        // transparent. Its first maxScrollExtent can contain lazy estimates.
+        if (serial != _switchSerial || currentConversation?.id != id) {
+          return false;
+        }
+        // Resolve the real last item before revealing the new conversation.
+        // Its first maxScrollExtent can contain lazy estimates.
         final activeScrollController = _scrollCtrl;
         await activeScrollController.settleAtBottomBeforeReveal();
         if (serial != _switchSerial ||
             currentConversation?.id != id ||
             !identical(_scrollCtrl, activeScrollController)) {
-          return;
+          return false;
         }
-        await _convoFadeController.forward().orCancel;
+        if (revealWithDrawer) {
+          _convoFadeController.value = 1.0;
+        } else {
+          await _convoFadeController.forward().orCancel;
+        }
       } catch (_) {}
     } else {
       // Desktop uses the same prepare/commit atomicity as mobile, without
@@ -2145,23 +2158,27 @@ class HomePageController extends ChangeNotifier {
         _convoFadeController.stop();
         _convoFadeController.value = 1.0;
       } catch (_) {}
-      if (serial != _switchSerial) return;
+      if (serial != _switchSerial) return false;
       final prepared = await _viewModel.prepareConversationSwitch(id);
       final committed = await _viewModel.commitConversationSwitch(
         prepared,
         isCurrent: () => serial == _switchSerial,
       );
-      if (!committed || serial != _switchSerial) return;
+      if (!committed || serial != _switchSerial) return false;
       _clearSelectionState();
       notifyListeners();
     }
 
+    if (serial != _switchSerial || currentConversation?.id != id) {
+      return false;
+    }
     if (isDesktopPlatform) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _inputFocus.requestFocus();
       });
     }
     if (_composerDrafts == null) _appendPendingBrowserTaskDraft(id);
+    return true;
   }
 
   Future<void> _reverseConvoFade() async {

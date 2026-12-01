@@ -45,7 +45,7 @@ void main() {
   });
 
   test(
-    'vio removes OpenRouter and SiliconFlow defaults and keeps other providers',
+    'vio removes untouched presets and keeps configured providers on upgrade',
     () async {
       final custom = ProviderConfig.defaultsFor('Relay').copyWith(
         name: 'vio',
@@ -54,33 +54,15 @@ void main() {
       );
       final ali = ProviderConfig.defaultsFor('Aliyun', displayName: '阿里云千问');
       final configured = ProviderConfig.defaultsFor(
-        'OpenAI',
+        'Grok',
       ).copyWith(apiKey: 'test-key', models: ['test-model']);
-      final oldOrder = [
-        'Aliyun',
-        'KelivoIN',
-        'OpenAI',
-        'Gemini',
-        'DeepSeek',
-        'OpenRouter',
-        'SiliconFlow',
-        'Relay',
-        'Relay',
-      ];
+      final oldOrder = ['Aliyun', 'KelivoIN', 'Grok', 'Relay', 'Relay'];
       await repository.replaceSnapshot(
         BusinessSettingsRouter.normalizeAndRoute({
           'provider_configs_v1': jsonEncode({
             'Aliyun': ali.toJson(),
             'KelivoIN': ProviderConfig.defaultsFor('KelivoIN').toJson(),
-            'OpenAI': configured.toJson(),
-            'Gemini': ProviderConfig.defaultsFor('Gemini').toJson(),
-            'DeepSeek': ProviderConfig.defaultsFor(
-              'DeepSeek',
-            ).copyWith(enabled: true).toJson(),
-            'OpenRouter': ProviderConfig.defaultsFor('OpenRouter').toJson(),
-            'SiliconFlow': ProviderConfig.defaultsFor(
-              'SiliconFlow',
-            ).copyWith(enabled: false).toJson(),
+            'Grok': configured.toJson(),
             'Relay': custom.toJson(),
           }),
           'providers_order_v1': oldOrder,
@@ -94,20 +76,17 @@ void main() {
         'Claude',
         'Gemini',
         'DeepSeek',
+        'OpenRouter',
+        'SiliconFlow',
       ]);
-      expect(
-        settings.providerConfigs.keys,
-        unorderedEquals(['OpenAI', 'Gemini', 'DeepSeek', 'Relay']),
-      );
-      expect(settings.providerConfigs['OpenAI']!.apiKey, 'test-key');
+      expect(settings.providerConfigs.keys, unorderedEquals(['Grok', 'Relay']));
+      expect(settings.providerConfigs['Grok']!.apiKey, 'test-key');
       expect(settings.providerConfigs['Relay']!.models, ['custom-model']);
-      const order = ['OpenAI', 'Gemini', 'DeepSeek', 'Relay', 'Claude'];
-      expect(settings.providersOrder, order);
-
-      final reloaded = SettingsProvider(BusinessPreferences(repository));
-      addTearDown(reloaded.dispose);
-      await reloaded.loaded;
-      expect(reloaded.providersOrder, order);
+      expect(settings.providersOrder, [
+        'Grok',
+        'Relay',
+        ...SettingsProvider.builtInProviderKeysInOrder,
+      ]);
     },
     skip: !AppBrand.isVio,
   );

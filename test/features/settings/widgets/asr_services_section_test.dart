@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/app_brand.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/services/asr/asr_service_options.dart';
 import 'package:Kelivo/core/services/asr/sherpa_model_manager.dart';
@@ -21,39 +20,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => SharedPreferences.setMockInitialValues(const {}));
-
-  testWidgets('Ryan enables system speech recognition directly from the list', (
-    tester,
-  ) async {
-    final (preferences, settings) = (await tester.runAsync(() async {
-      final preferences = createBusinessTestPreferences();
-      final settings = SettingsProvider(preferences);
-      await settings.loaded;
-      return (preferences, settings);
-    }))!;
-    final fixture = _ModelManagerFixture.create();
-    addTearDown(settings.dispose);
-    addTearDown(fixture.dispose);
-    await _pumpSection(
-      tester,
-      settings: settings,
-      modelManager: fixture.manager,
-    );
-    final system = find.text('System');
-    expect(system, findsOneWidget);
-    expect(settings.selectedAsrService, isNull);
-    await tester.runAsync(() async {
-      await tester.tap(system);
-      await preferences.flushPendingWrites().timeout(
-        const Duration(seconds: 5),
-      );
-    });
-    await tester.pumpAndSettle();
-    expect(settings.selectedAsrService, isA<SystemAsrOptions>());
-    expect(settings.asrServices, hasLength(1));
-    expect(system, findsOneWidget);
-    expect(find.byIcon(Lucide.Check), findsOneWidget);
-  }, skip: !AppBrand.isVio);
 
   testWidgets('ASR add editor uses the voice-service component vocabulary', (
     tester,

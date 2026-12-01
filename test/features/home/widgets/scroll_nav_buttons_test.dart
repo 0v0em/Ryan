@@ -6,45 +6,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('single arrows sit between the two timeline edge actions', (
+  testWidgets('existing bottom navigation invokes the explicit latest action', (
     tester,
   ) async {
-    final taps = <String>[];
+    var bottomTaps = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: ScrollNavButtonsPanel(
             visible: true,
-            onScrollToTop: () => taps.add('start'),
-            onPreviousMessage: () => taps.add('previous'),
-            onNextMessage: () => taps.add('next'),
-            onScrollToBottom: () => taps.add('latest'),
+            onScrollToTop: () {},
+            onPreviousMessage: () {},
+            onNextMessage: () {},
+            onScrollToBottom: () => bottomTaps++,
           ),
         ),
       ),
     );
 
-    final start = find.byIcon(Lucide.ChevronsUp);
-    final previous = find.byIcon(Lucide.ChevronUp);
-    final next = find.byIcon(Lucide.ChevronDown);
-    final latest = find.byIcon(Lucide.ChevronsDown);
-    expect(
-      tester.getCenter(previous).dy,
-      greaterThan(tester.getCenter(start).dy),
-    );
-    expect(
-      tester.getCenter(next).dy,
-      greaterThan(tester.getCenter(previous).dy),
-    );
-    expect(tester.getCenter(latest).dy, greaterThan(tester.getCenter(next).dy));
-    expect(
-      tester.getSize(previous).width,
-      lessThan(tester.getSize(start).width),
-    );
-    for (final button in [start, previous, next, latest]) {
-      await tester.tap(button);
-    }
-    expect(taps, ['start', 'previous', 'next', 'latest']);
+    expect(find.byIcon(Lucide.ChevronsDown), findsOneWidget);
+    await tester.tap(find.byIcon(Lucide.ChevronsDown));
+    expect(bottomTaps, 1);
   });
 
   testWidgets('desktop hover hot zone reveals hidden navigation buttons', (

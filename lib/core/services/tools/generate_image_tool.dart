@@ -1,5 +1,6 @@
 import '../../../utils/kelivo_file_uri.dart';
 import '../../models/message_part.dart';
+import 'generate_video_tool.dart';
 
 abstract final class GenerateImageTool {
   static const name = 'generate_image';
@@ -11,7 +12,7 @@ abstract final class GenerateImageTool {
   static bool acceptsReferences(Map<String, dynamic> tool) =>
       switch (tool['function']) {
         {
-          'name': GenerateImageTool.name,
+          'name': GenerateImageTool.name || GenerateVideoTool.name,
           'parameters': {'properties': {'image_ids': _}},
         } =>
           true,
@@ -83,6 +84,7 @@ $purpose
 
 Use this when:
 - The user asks you to draw, generate, design, or render an image
+- The user asks for an illustration or an illustrated story. Compose the image prompt from the relevant scene in the conversation.
 ${allowReferences ? '- The user wants to change an image already in this conversation (an attachment or an image you created earlier)\n' : ''}
 ${allowReferences && minReferences == 0 ? 'For a new image, omit image_ids unless the user asks to use a specific image as a reference. Do not carry an earlier image into a new generation automatically.\n' : ''}
 Don't use for:

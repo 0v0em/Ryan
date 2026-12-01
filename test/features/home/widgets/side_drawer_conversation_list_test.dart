@@ -27,7 +27,6 @@ import 'package:Kelivo/shared/widgets/interactive_drawer.dart';
 import 'package:Kelivo/shared/widgets/ios_tactile.dart';
 import 'package:Kelivo/shared/widgets/visible_route_theme.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -858,7 +857,7 @@ void main() {
       await tester.tap(find.byTooltip(l10n.conversationFindOpenTooltip));
       expect(navigationOpened, 1);
 
-      await tester.tap(find.text('Open chat'));
+      await tester.tap(find.byTooltip(l10n.sideDrawerMenuRename));
       await tester.pumpAndSettle();
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).controller.text,
@@ -932,62 +931,6 @@ void main() {
   });
 
   testWidgets(
-    'Ryan welcome uses local time and retains the quote when the app resumes',
-    (tester) async {
-      var localTime = DateTime(2026, 12, 1, 8);
-      await withClock(Clock(() => localTime), () async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            locale: Locale('zh'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: MobileChatWelcome(
-                temporary: false,
-                topInset: 0,
-                bottomInset: 0,
-              ),
-            ),
-          ),
-        );
-        final welcome = find.byType(MobileChatWelcome);
-        final l10n = AppLocalizations.of(tester.element(welcome))!;
-        expect(find.text(l10n.ryanWelcomeMorning), findsOneWidget);
-        final quoteLines = {
-          l10n.ryanWelcomeQuoteUncertainty,
-          l10n.ryanWelcomeQuoteAssumptions,
-          l10n.ryanWelcomeQuoteWrite,
-          l10n.ryanWelcomeQuoteTime,
-          l10n.ryanWelcomeQuotePerspective,
-        };
-        final quote = find.descendant(
-          of: welcome,
-          matching: find.byWidgetPredicate(
-            (widget) => widget is Text && quoteLines.contains(widget.data),
-          ),
-        );
-        final originalQuote = tester.widget<Text>(quote).data;
-        for (final (hour, greeting) in [
-          (12, l10n.ryanWelcomeAfternoon),
-          (18, l10n.ryanWelcomeEvening),
-          (0, l10n.ryanWelcomeLateNight),
-        ]) {
-          tester.binding.handleAppLifecycleStateChanged(
-            AppLifecycleState.inactive,
-          );
-          localTime = DateTime(2026, 12, 1, hour);
-          tester.binding.handleAppLifecycleStateChanged(
-            AppLifecycleState.resumed,
-          );
-          await tester.pump();
-          expect(find.text(greeting), findsOneWidget);
-          expect(tester.widget<Text>(quote).data, originalQuote);
-        }
-      });
-    },
-  );
-
-  testWidgets(
     'Ryan aligns the two welcome states and uses one temporary toggle',
     (tester) async {
       final service = createService();
@@ -1014,9 +957,7 @@ void main() {
       );
       expect(tester.widget<IosIconButton>(search).enabled, isFalse);
       final welcome = find.byType(MobileChatWelcome);
-      final ordinaryTitle = find
-          .descendant(of: welcome, matching: find.byType(Text))
-          .first;
+      final ordinaryTitle = find.text(l10n.ryanWelcomeTitle);
       final ordinaryIcon = find.descendant(
         of: welcome,
         matching: find.byType(Image),
@@ -1054,76 +995,38 @@ void main() {
     skip: !AppBrand.isVio,
   );
 
-  testWidgets(
-    'Ryan chat opens the sidebar from its back arrow or widened edge',
-    (tester) async {
-      final service = createService();
-      await tester.runAsync(
-        () => service.createConversation(title: 'Open chat'),
-      );
-      final drawer = InteractiveDrawerController();
-      addTearDown(drawer.dispose);
-      var newChats = 0;
-      await pumpDrawer(
-        tester,
-        service,
-        mobileDrawer: drawer,
-        onCreateNewConversation: () async => newChats++,
-      );
+  testWidgets('Ryan shows the new chat button in an existing conversation', (
+    tester,
+  ) async {
+    final service = createService();
+    await tester.runAsync(() => service.createConversation(title: 'Open chat'));
+    final drawer = InteractiveDrawerController();
+    addTearDown(drawer.dispose);
+    var newChats = 0;
+    await pumpDrawer(
+      tester,
+      service,
+      mobileDrawer: drawer,
+      onCreateNewConversation: () async => newChats++,
+    );
 
-      final appBar = find.byType(AppBar);
-      final l10n = AppLocalizations.of(tester.element(appBar))!;
-      final bar = tester.widget<AppBar>(appBar);
-      expect(bar.automaticallyImplyLeading, isFalse);
-      expect(bar.leading, isA<AppBackButton>());
-      expect(bar.leadingWidth, 48);
-      expect(bar.titleSpacing, 8);
-      final back = find.descendant(
-        of: find.byTooltip(l10n.sideDrawerHistory),
-        matching: find.byIcon(Lucide.AppBack),
-      );
-      expect(back, findsOneWidget);
-      await tester.tap(back);
-      await tester.pumpAndSettle();
-      expect(drawer.isOpen, isTrue);
-      unawaited(drawer.close());
-      await tester.pumpAndSettle();
-      await tester.dragFrom(const Offset(100, 370), const Offset(208, 0));
-      await tester.pumpAndSettle();
-      expect(drawer.isClosed, isTrue);
-      await tester.dragFrom(const Offset(40, 370), const Offset(3, 140));
-      await tester.pumpAndSettle();
-      expect(drawer.isClosed, isTrue);
-      await tester.timedDragFrom(
-        const Offset(40, 370),
-        const Offset(54, 0),
-        const Duration(milliseconds: 300),
-      );
-      await tester.pumpAndSettle();
-      expect(drawer.isOpen, isTrue);
-      unawaited(drawer.close());
-      await tester.pumpAndSettle();
-      expect(find.byTooltip(l10n.temporaryChatToggleTooltip), findsNothing);
-      final newChatIcon = find.descendant(
-        of: find.byTooltip(l10n.titleForLocale),
-        matching: find.byIcon(LucideIcons.plus400),
-      );
-      expect(newChatIcon, findsOneWidget);
-      await tester.tap(newChatIcon);
-      expect(newChats, 1);
-    },
-    skip: !AppBrand.isVio,
-  );
+    final appBar = find.byType(AppBar);
+    final l10n = AppLocalizations.of(tester.element(appBar))!;
+    expect(find.byTooltip(l10n.temporaryChatToggleTooltip), findsNothing);
+    final newChatIcon = find.descendant(
+      of: find.byTooltip(l10n.titleForLocale),
+      matching: find.byIcon(LucideIcons.plus400),
+    );
+    expect(newChatIcon, findsOneWidget);
+    await tester.tap(newChatIcon);
+    expect(newChats, 1);
+  }, skip: !AppBrand.isVio);
 
   testWidgets('Ryan drawer actions sit just above the system navigation area', (
     tester,
   ) async {
     tester.view.padding = const FakeViewPadding(bottom: 24);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.resetPadding);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
     final drawer = InteractiveDrawerController(initialValue: 1);
     addTearDown(drawer.dispose);
     await pumpDrawer(
@@ -1135,8 +1038,6 @@ void main() {
 
     final sidebar = find.byType(SideDrawer);
     final l10n = AppLocalizations.of(tester.element(sidebar))!;
-    expect(find.text(l10n.desktopNavChatTooltip), findsNothing);
-    expect(find.text(l10n.ryanDrawerChats), findsNothing);
     final newChat = find.byTooltip(l10n.ryanDrawerNewChat);
     expect(find.text(l10n.ryanDrawerNewChat), findsNothing);
     expect(
@@ -1496,222 +1397,6 @@ void main() {
       expect(service.getConversation(alpha.id)!.isPinned, isFalse);
     });
   });
-
-  testWidgets(
-    'Ryan sidebar reorders by dragging, pins by double tapping, and slides to select',
-    (tester) async {
-      final service = createService();
-      final (settings, alpha, beta, gamma) = (await tester.runAsync(() async {
-        final preferences = createBusinessTestPreferences();
-        final settings = SettingsProvider(preferences);
-        await service.init();
-        await settings.loaded;
-        for (final title in ['Alpha', 'Beta', 'Gamma']) {
-          await service.createConversation(title: title);
-          await Future<void>.delayed(const Duration(milliseconds: 2));
-        }
-        final byTitle = {
-          for (final c in service.getAllConversations()) c.title: c.id,
-        };
-        return (
-          settings,
-          byTitle['Alpha']!,
-          byTitle['Beta']!,
-          byTitle['Gamma']!,
-        );
-      }))!;
-      addTearDown(settings.dispose);
-      final drawer = InteractiveDrawerController(initialValue: 1);
-      addTearDown(drawer.dispose);
-      await pumpDrawer(
-        tester,
-        service,
-        mobileDrawer: drawer,
-        settingsProvider: settings,
-      );
-      await tester.pumpAndSettle();
-
-      Finder title(String label) => find.descendant(
-        of: find.byType(SideDrawer),
-        matching: find.text(label),
-      );
-      final alphaTitle = title('Alpha');
-      final betaTitle = title('Beta');
-      final gammaTitle = title('Gamma');
-      double y(Finder finder) => tester.getCenter(finder).dy;
-      expect(y(alphaTitle), greaterThan(y(gammaTitle)));
-      final start = tester.getCenter(alphaTitle);
-      final target = Offset(start.dx, y(gammaTitle) - 12);
-      final drag = await tester.startGesture(start);
-      await tester.pump(const Duration(milliseconds: 650));
-      await drag.moveTo(target);
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.runAsync(drag.up);
-      await tester.pumpAndSettle();
-      expect(y(alphaTitle), lessThan(y(betaTitle)));
-      expect(settings.ryanSidebarConversationOrder, [gamma, alpha, beta]);
-
-      await tester.tap(betaTitle);
-      await tester.pump(const Duration(milliseconds: 64));
-      await tester.runAsync(() async {
-        await tester.tap(betaTitle);
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
-      await tester.pumpAndSettle();
-      expect(service.getConversation(beta)!.isPinned, isTrue);
-      expect(y(betaTitle), lessThan(y(alphaTitle)));
-
-      final drawerContext = tester.element(find.byType(SideDrawer));
-      final l10n = AppLocalizations.of(drawerContext)!;
-      expect(find.byKey(ValueKey('conversation-menu-$beta')), findsNothing);
-      final pinnedActions = find.byKey(
-        const ValueKey('conversation-group-actions-pinned'),
-      );
-      expect(find.text(l10n.sideDrawerPinnedLabel), findsNothing);
-      final pinnedLine = find.descendant(
-        of: find.byKey(const ValueKey('conversation-group-header-pinned')),
-        matching: find.byType(Divider),
-      );
-      expect(
-        tester.getBottomRight(pinnedActions).dy,
-        lessThanOrEqualTo(tester.getTopRight(pinnedLine).dy),
-      );
-      expect(
-        find.byKey(const ValueKey('conversation-group-actions-chat')),
-        findsOneWidget,
-      );
-      await tester.tap(pinnedActions);
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.sideDrawerMenuSelect), findsOneWidget);
-      expect(find.text(l10n.sideDrawerSelectionSelectAll), findsOneWidget);
-      expect(find.text(l10n.sideDrawerMenuCopy), findsOneWidget);
-      expect(find.text(l10n.sideDrawerMenuDelete), findsOneWidget);
-      expect(find.text(l10n.sideDrawerMenuRegenerateTitle), findsNothing);
-      expect(find.text(l10n.sideDrawerMenuUnpin), findsNothing);
-      await tester.tap(find.text(l10n.sideDrawerSelectionSelectAll));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.sideDrawerSelectionTitle(1)), findsOneWidget);
-      await tester.tap(find.text(l10n.sideDrawerMenuRename));
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<TextFormField>(find.byType(TextFormField)).initialValue,
-        'Beta',
-      );
-      await tester.tap(find.widgetWithText(TextButton, l10n.sideDrawerCancel));
-      await tester.pumpAndSettle();
-      final selectionStart =
-          tester.getTopLeft(betaTitle) +
-          Offset(-14, tester.getSize(betaTitle).height / 2);
-      await tester.dragFrom(
-        selectionStart,
-        Offset(0, y(alphaTitle) - selectionStart.dy),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.sideDrawerSelectionTitle(3)), findsOneWidget);
-      expect(find.text(l10n.sideDrawerMenuRename), findsNothing);
-
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is IosIconButton &&
-              widget.semanticLabel == l10n.sideDrawerCancel,
-        ),
-      );
-      await tester.runAsync(() async {
-        await service.setConversationsPinned([alpha, gamma], true);
-        service.setCurrentConversation(alpha);
-      });
-      await tester.pumpAndSettle();
-
-      IosCardPress card(Finder title) => tester.widget<IosCardPress>(
-        find.ancestor(of: title, matching: find.byType(IosCardPress)).first,
-      );
-      final pinned = [alphaTitle, betaTitle, gammaTitle]
-        ..sort((a, b) => y(a).compareTo(y(b)));
-      final shades = pinned
-          .map((title) => card(title).baseColor!.computeLuminance())
-          .toList();
-      expect(shades[0], lessThan(shades[1]));
-      expect(shades[1], lessThan(shades[2]));
-      expect(card(alphaTitle).border, isNotNull);
-      expect(card(betaTitle).border, isNull);
-    },
-    skip: !AppBrand.isVio,
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
-
-  testWidgets(
-    'Ryan sidebar copies the conversation only after a long left swipe',
-    (tester) async {
-      final service = createService();
-      final target = (await tester.runAsync(() async {
-        await service.createConversation(title: 'Keep this chat');
-        final target = await service.createConversation(title: 'Swipe target');
-        await service.addMessage(
-          conversationId: target.id,
-          role: 'user',
-          content: 'Original question',
-        );
-        await service.addMessage(
-          conversationId: target.id,
-          role: 'assistant',
-          content: 'Original answer',
-        );
-        return target;
-      }))!;
-      final drawer = InteractiveDrawerController(initialValue: 1);
-      addTearDown(drawer.dispose);
-      await pumpDrawer(tester, service, mobileDrawer: drawer);
-      await tester.pumpAndSettle();
-      final row = find.descendant(
-        of: find.byType(SideDrawer),
-        matching: find.text('Swipe target'),
-      );
-      final copyStrip = find.byKey(const ValueKey('conversation-swipe-copy'));
-      final start = tester.getTopRight(row) + const Offset(-40, 8);
-      final short = await tester.startGesture(start);
-      await short.moveBy(const Offset(-50, 0));
-      await tester.pump();
-      expect(copyStrip, findsOneWidget);
-      await short.up();
-      await tester.pumpAndSettle();
-      expect(copyStrip, findsNothing);
-      expect(service.getAllConversations(), hasLength(2));
-
-      final long = await tester.startGesture(start);
-      await long.moveBy(const Offset(-190, 0));
-      await tester.pump();
-      expect(copyStrip, findsOneWidget);
-      await tester.runAsync(() async {
-        await long.up();
-        final stop = DateTime.now().add(const Duration(seconds: 3));
-        while (service.getAllConversations().length == 2 &&
-            DateTime.now().isBefore(stop)) {
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-        }
-      });
-      await tester.pumpAndSettle();
-      expect(service.getAllConversations(), hasLength(3));
-      final copy = service.getAllConversations().singleWhere(
-        (conversation) =>
-            conversation.id != target.id &&
-            conversation.title != 'Keep this chat',
-      );
-      final messages = await tester.runAsync(
-        () => service.loadMessages(copy.id),
-      );
-      expect(messages!.map((message) => message.content), [
-        'Original question',
-        'Original answer',
-      ]);
-      expect(find.text(copy.title), findsOneWidget);
-      expect(row, findsOneWidget);
-      expect(find.text('Keep this chat'), findsOneWidget);
-      expect(find.byType(AlertDialog), findsNothing);
-    },
-    skip: !AppBrand.isVio,
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
 
   testWidgets(
     'virtualized conversation list builds only viewport-constrained tiles',

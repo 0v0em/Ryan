@@ -43,11 +43,11 @@ import 'shared/text_input/android_ime_selection.dart';
 import 'theme/theme_factory.dart';
 import 'theme/palettes.dart';
 import 'theme/custom_theme.dart';
+import 'features/settings/widgets/ryan_interface_backdrop.dart';
 import 'package:provider/provider.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'core/providers/user_provider.dart';
 import 'core/providers/settings_provider.dart';
-import 'features/settings/widgets/ryan_interface_backdrop.dart';
 import 'core/providers/mcp_provider.dart';
 import 'core/providers/tts_provider.dart';
 import 'core/providers/asr_provider.dart';
@@ -1336,10 +1336,11 @@ class MyApp extends StatelessWidget {
               );
               final splitAppFonts =
                   AppBrand.isVio && PlatformUtils.isMobileTarget;
-              final appTypeface = settings.ryanAppTypeface;
-              final interfaceWallpaper = splitAppFonts
-                  ? settings.ryanInterfaceWallpaper
+              final usesTransitionBackdrop = splitAppFonts && isAndroid;
+              final transitionWallpaper = usesTransitionBackdrop
+                  ? settings.ryanInterfaceBackdrop
                   : null;
+              final appTypeface = settings.ryanAppTypeface;
               final effectiveAppFont = settings.appFontFamily;
               final hasAppFont = splitAppFonts
                   ? appTypeface.chinese != null || appTypeface.english != null
@@ -1387,21 +1388,15 @@ class MyApp extends StatelessWidget {
                 );
               }
 
-              ThemeData applyInterfaceStyle(ThemeData base) {
+              ThemeData appTheme(ThemeData base) {
                 final themed = applyAppFont(base);
-                if (interfaceWallpaper == null) return themed;
-                return themed.copyWith(
-                  scaffoldBackgroundColor: Colors.transparent,
-                  appBarTheme: themed.appBarTheme.copyWith(
-                    backgroundColor: Colors.transparent,
-                    surfaceTintColor: Colors.transparent,
-                    scrolledUnderElevation: 0,
-                  ),
-                );
+                return transitionWallpaper == null
+                    ? themed
+                    : keepRyanInterfaceBackdropDuringTransitions(themed);
               }
 
-              final themedLight = applyInterfaceStyle(light);
-              final themedDark = applyInterfaceStyle(dark);
+              final themedLight = appTheme(light);
+              final themedDark = appTheme(dark);
               // Log top-level colors likely used by widgets (card/bg/shadow approximations)
               // debugPrint('[Theme/App] Light scaffoldBg=${light.colorScheme.surface.value.toRadixString(16)} card≈${light.colorScheme.surface.value.toRadixString(16)} shadow=${light.colorScheme.shadow.value.toRadixString(16)}');
               // debugPrint('[Theme/App] Dark scaffoldBg=${dark.colorScheme.surface.value.toRadixString(16)} card≈${dark.colorScheme.surface.value.toRadixString(16)} shadow=${dark.colorScheme.shadow.value.toRadixString(16)}');
@@ -1550,20 +1545,20 @@ class MyApp extends StatelessWidget {
                       ),
                     ),
                   );
-                  final appWithBackdrop = interfaceWallpaper == null
-                      ? appWithOverlays
-                      : RyanInterfaceBackdrop(
-                          wallpaper: interfaceWallpaper,
+                  final app = usesTransitionBackdrop
+                      ? RyanInterfaceBackdrop(
+                          wallpaper: transitionWallpaper,
                           child: appWithOverlays,
-                        );
+                        )
+                      : appWithOverlays;
                   // Enforce app font as a default across the tree for Texts without explicit family
                   return AnnotatedRegion<SystemUiOverlayStyle>(
                     value: overlay,
                     child: !hasAppFont
-                        ? appWithBackdrop
+                        ? app
                         : DefaultTextStyle.merge(
                             style: customAppStyle(const TextStyle()),
-                            child: appWithBackdrop,
+                            child: app,
                           ),
                   );
                 },

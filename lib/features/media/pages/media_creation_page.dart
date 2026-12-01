@@ -2,7 +2,6 @@ import '../widgets/creation_reference_actions.dart';
 import 'dart:async';
 
 import '../../../shared/widgets/desktop_file_drop_target.dart';
-import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -16,6 +15,7 @@ import '../../../icons/lucide_adapter.dart';
 import '../../../shared/widgets/sliding_segmented_tabs.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_tactile.dart';
+import '../../../shared/widgets/page_swipe_navigation.dart';
 import '../../../shared/widgets/thinking_sheen.dart';
 import '../../../theme/app_font_weights.dart';
 import '../providers/media_creation_controller.dart';
@@ -33,12 +33,14 @@ class MediaCreationPage extends StatefulWidget {
     super.key,
     required this.onOpenDrawer,
     this.onExit,
+    this.drawerHandlesEdgeSwipes = false,
     this.artworkRequest,
     this.onArtworkOpened,
   });
 
   final VoidCallback onOpenDrawer;
   final VoidCallback? onExit;
+  final bool drawerHandlesEdgeSwipes;
   final OpenCreationArtwork? artworkRequest;
   final VoidCallback? onArtworkOpened;
 
@@ -60,6 +62,8 @@ class MediaCreationPageState extends State<MediaCreationPage>
   bool _swipeStartedSelecting = false;
   double _swipeDistance = 0;
   double _slideStart = 0;
+
+  bool _startedAtLeftEdge = false;
 
   bool handleBack() {
     if (!AppBrand.isVio) return false;
@@ -142,7 +146,12 @@ class MediaCreationPageState extends State<MediaCreationPage>
   void _exitWorkbench() => (widget.onExit ?? widget.onOpenDrawer)();
 
   Widget _swipeBetweenPages(Widget content) {
-    if (!AppBrand.isVio || _searching) return content;
+    if (!AppBrand.isVio) return content;
+    if (_searching) {
+      return PageSwipeRegion(onBack: handleBack, child: content);
+    }
+    final width = MediaQuery.sizeOf(context).width;
+    final edge = PageSwipePolicy.edgeWidth(context, width);
     return Listener(
       onPointerDown: (event) {
         if (_swipePointers.isEmpty) {
@@ -157,15 +166,17 @@ class MediaCreationPageState extends State<MediaCreationPage>
       },
       onPointerUp: (event) => _swipePointers.remove(event.pointer),
       onPointerCancel: (event) => _swipePointers.remove(event.pointer),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragStart: (_) {
+      child: PageSwipeGesture(
+        canStart: (x) =>
+            !(!_gallery && widget.drawerHandlesEdgeSwipes && x <= edge) &&
+            (_galleryKey.currentState?.selecting != true || x <= edge),
+        onStart: (details) {
+          _startedAtLeftEdge = details.localPosition.dx <= edge;
           _swipeDistance = 0;
           _slideStart = _pageSlide.value;
           if (!_multiTouch && !_swipeStartedSelecting) _pageSlide.stop();
         },
-        onHorizontalDragUpdate: (details) {
+        onUpdate: (details) {
           _swipeDistance += details.primaryDelta ?? 0;
           if (_multiTouch ||
               _swipeStartedSelecting ||
@@ -175,19 +186,24 @@ class MediaCreationPageState extends State<MediaCreationPage>
           _pageSlide.value =
               _slideStart - _swipeDistance / MediaQuery.sizeOf(context).width;
         },
-        onHorizontalDragCancel: _settlePage,
-        onHorizontalDragEnd: (details) {
+        onCancel: _settlePage,
+        onEnd: (details) {
           final velocity = details.primaryVelocity ?? 0;
-          final distance = _swipeDistance.abs();
+          final direction = _swipeDistance.sign;
           if (_multiTouch ||
-              _swipeStartedSelecting ||
-              (distance < 60 && (distance < 20 || velocity.abs() < 500))) {
+              !PageSwipePolicy.commits(
+                _swipeDistance.abs(),
+                direction * velocity,
+              )) {
             _settlePage();
             return;
           }
-          if (_swipeDistance > 0 && !_gallery) {
+          if (_swipeStartedSelecting) {
+            if (direction > 0) _galleryKey.currentState?.dismissSelection();
             _settlePage();
-            _exitWorkbench();
+          } else if (_swipeDistance > 0 && !_gallery) {
+            _settlePage();
+            if (_startedAtLeftEdge) widget.onOpenDrawer();
           } else if ((_swipeDistance < 0) != _gallery) {
             _switchPage(_swipeDistance < 0);
           } else {
@@ -329,6 +345,7 @@ class MediaCreationPageState extends State<MediaCreationPage>
           ? CreationTimeline(
               topicId: topicId,
               desktop: false,
+              display: media.topicView,
               highlightBatchId: _workbenchHighlightBatchId,
               onClearWorkbench: () {
                 _workbenchHighlightBatchId = null;
@@ -355,15 +372,16 @@ class MediaCreationPageState extends State<MediaCreationPage>
               leading: AppBackButton(onTap: _exitWorkbench),
               title: _CreationModelTitle(media: media),
               trailing: IosIconButton(
-                icon: Lucide.Settings2,
+                icon: creationTopicViewIcon(media.topicView),
                 size: 20,
                 minSize: 44,
-                tooltip: l10n.settingsPageTitle,
-                onTap: () => showCreationDisplayMenu(
-                  context,
-                  desktop: false,
-                  textOnly: true,
+                tooltip: l10n.creationTopicDisplay,
+                onTap: () => media.setTopicView(
+                  CreationTopicView.values[(media.topicView.index + 1) %
+                      CreationTopicView.values.length],
                 ),
+                onLongPress: () =>
+                    showCreationDisplayMenu(context, desktop: false),
               ),
             )
           else ...[

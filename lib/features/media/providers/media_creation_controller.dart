@@ -231,7 +231,8 @@ class MediaCreationController extends ChangeNotifier {
   bool submitting(String? topicId) => _work.contains(topicId);
   bool namingTopic(String id) => _namingTopics.contains(id);
   bool get autoTitle =>
-      preferences.getBool(BusinessKeyRegistry.creationAutoTitleKey) ?? true;
+      preferences.getBool(BusinessKeyRegistry.creationAutoTitleKey) ??
+      !AppBrand.isVio;
 
   CreationTopicView get topicView {
     final key = preferences.getString(BusinessKeyRegistry.creationTopicViewKey);
@@ -259,6 +260,7 @@ class MediaCreationController extends ChangeNotifier {
       : CreationWaitGame.random;
 
   CreationWaitGame get waitGame {
+    if (AppBrand.isVio) return defaultWaitGame;
     final key = preferences.getString(BusinessKeyRegistry.creationWaitGameKey);
     return CreationWaitGame.values
             .where((value) => value.name == key)
@@ -267,6 +269,7 @@ class MediaCreationController extends ChangeNotifier {
   }
 
   Future<void> setWaitGame(CreationWaitGame game) async {
+    if (AppBrand.isVio) return;
     await preferences.setString(
       BusinessKeyRegistry.creationWaitGameKey,
       game.name,

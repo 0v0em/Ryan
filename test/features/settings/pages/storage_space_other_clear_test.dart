@@ -99,14 +99,10 @@ void main() {
         ),
       );
       await _pumpUntilFound(tester, find.text('App data'));
-      await tester.ensureVisible(find.text('App data').last);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('App data').last);
       await tester.pumpAndSettle();
       await _pumpUntilFound(tester, find.text('Other'));
 
-      await tester.ensureVisible(find.text('Other').last);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Other').last);
       await _pumpUntilFound(tester, find.text('Fonts'));
       await _pumpUntilFound(tester, find.text('Local Models'));

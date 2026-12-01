@@ -353,9 +353,9 @@ class TtsProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> _applyConfig() async {
+  Future<void> _applyConfig({bool bindEngine = true}) async {
     final engineId = _engineId;
-    if (engineId != null && engineId.isNotEmpty) {
+    if (bindEngine && engineId != null && engineId.isNotEmpty) {
       try {
         await _tts.setEngine(engineId);
       } catch (_) {}
@@ -408,6 +408,12 @@ class TtsProvider extends ChangeNotifier {
     _bindTtsHandlers();
     await _kickEngine();
     await _ensureBound(timeout: const Duration(seconds: 2));
+    if (defaultTargetPlatform == TargetPlatform.android && _engineId == null) {
+      try {
+        final engine = await _tts.getDefaultEngine;
+        if (engine is String && engine.isNotEmpty) await _tts.setEngine(engine);
+      } catch (_) {}
+    }
     await _selectEngine();
     await _applyConfig();
   }
@@ -573,6 +579,42 @@ class TtsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> useBundledVoice(String profile) async {
+    const timeout = Duration(seconds: 5);
+    final engine = _bundledVoiceEngineId;
+    if (engine == null || !_initialized) return false;
+    final voice = (name: '$profile-zh', locale: 'zh-CN');
+    await stop();
+    try {
+      final connected = await _tts.setEngine(engine).timeout(timeout);
+      if (connected != 1) throw StateError('Could not connect to $engine');
+      await _applyConfig(bindEngine: false).timeout(timeout);
+      final accepted = await _tts
+          .setVoice({'name': voice.name, 'locale': voice.locale})
+          .timeout(timeout);
+      if (accepted != 1) throw StateError('Voice ${voice.name} is unavailable');
+      await preferences.setMany({
+        _engineKey: engine,
+        _voiceKey: jsonEncode({'name': voice.name, 'locale': voice.locale}),
+      });
+    } catch (_) {
+      try {
+        final previous =
+            _engineId ?? await _tts.getDefaultEngine.timeout(timeout);
+        if (previous is String && previous.isNotEmpty) {
+          await _tts.setEngine(previous).timeout(timeout);
+        }
+        await _applyConfig(bindEngine: false).timeout(timeout);
+      } catch (_) {}
+      return false;
+    }
+    _engineId = engine;
+    _engineReady = true;
+    _systemVoice = voice;
+    notifyListeners();
+    return true;
+  }
+
   Future<void> setEngineId(String? id) async {
     if (_engineId == id) return;
     _engineId = id;
@@ -652,6 +694,7 @@ class TtsProvider extends ChangeNotifier {
     try {
       _previewPlaying = true;
       await _player.play(AssetSource('voice_previews/$profile.mp3'));
+      if (session == _sessionId) await _player.setPlaybackRate(1);
     } catch (_) {
       _previewPlaying = false;
       _releaseSpeechWork();

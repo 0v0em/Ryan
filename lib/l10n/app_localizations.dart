@@ -6228,17 +6228,11 @@ abstract class AppLocalizations {
   /// **'Discard recording'**
   String get chatInputBarVoiceCancelTooltip;
 
-  /// Tooltip on the stop button during voice recording when transcription is enabled; stops and converts speech to text.
+  /// Tooltip on the checkmark while recording speech. Stops recording and places the recognized text into the editable chat draft.
   ///
   /// In en, this message translates to:
   /// **'Stop and transcribe to input'**
   String get chatInputBarVoiceStopTooltip;
-
-  /// Tooltip on the confirm button during voice recording when transcription is enabled; transcribes and sends the result.
-  ///
-  /// In en, this message translates to:
-  /// **'Transcribe and send'**
-  String get chatInputBarVoiceSendTooltip;
 
   /// Status label shown while voice audio is being recognized into text.
   ///
@@ -6246,17 +6240,11 @@ abstract class AppLocalizations {
   /// **'Recognizing…'**
   String get chatInputBarVoiceTranscribing;
 
-  /// Tooltip on the stop/attach button during voice recording when transcription is off; stops and attaches the clip as audio.
+  /// Tooltip for finishing a recording as a raw audio attachment in the chat draft. Available on the checkmark with no transcription or on the separate audio icon with transcription.
   ///
   /// In en, this message translates to:
   /// **'Stop and attach as audio'**
   String get chatInputBarVoiceAttachAudioTooltip;
-
-  /// Tooltip on the send button during voice recording when transcription is off; sends the raw audio recording directly.
-  ///
-  /// In en, this message translates to:
-  /// **'Send recording'**
-  String get chatInputBarVoiceSendAudioTooltip;
 
   /// Status label shown while the recorded voice audio is being saved.
   ///
@@ -35060,6 +35048,12 @@ abstract class AppLocalizations {
   /// **'Save and use'**
   String get ryanVoiceUse;
 
+  /// Button under the Android built-in voice list that makes the selected voice read chat replies.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get ryanVoiceUseBundled;
+
   /// Ryan voice and language settings interface text. Could not play the preview. Check the MiMo key and service address.
   ///
   /// In en, this message translates to:
@@ -35341,6 +35335,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Used to edit images or create from a reference image. Choose Auto to use a compatible model.'**
   String get creationDefaultImageEditHelp;
+
+  /// Label of the global switch and conversation setting that let the chat model call image or video generation tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic images and videos'**
+  String get automaticChatMediaTitle;
+
+  /// Help text under the global media automation switch. Generated media appears in the conversation that requested it.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the chat model write prompts, call the default image or video model, and show the result here.'**
+  String get automaticChatMediaHint;
+
+  /// Conversation-only option that uses the current global setting for automatic image and video generation.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow global settings'**
+  String get automaticChatMediaInherit;
 
   /// Settings entry and page title for globally allowing Ryan to select tools as needed.
   ///
@@ -35864,47 +35876,23 @@ abstract class AppLocalizations {
   /// **'Show model'**
   String get ryanConversationShowModel;
 
-  /// Name of the interface personalization page, which groups app interface fonts, wallpaper and preset styles.
+  /// Selects the custom background color and gradient controls on the Ryan Interface Background page.
   ///
   /// In en, this message translates to:
-  /// **'System settings'**
-  String get ryanSystemSettings;
+  /// **'Color palette'**
+  String get ryanThemePalette;
 
-  /// Entry and editor title for wallpaper on general app screens, excluding chat, workbench and works.
+  /// Section heading in Ryan Interface Settings grouping the system font and interface background pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal themes'**
+  String get ryanPersonalTheme;
+
+  /// Entry and page title for setting the Ryan interface background from day and night styles, a photo, or custom colors. Excludes chat, workbench, and works.
   ///
   /// In en, this message translates to:
   /// **'Interface background'**
   String get ryanSystemWallpaper;
-
-  /// Heading above selectable wallpaper presets in system settings.
-  ///
-  /// In en, this message translates to:
-  /// **'Preset styles'**
-  String get ryanSystemStylePresets;
-
-  /// Name of the muted blue interface wallpaper preset.
-  ///
-  /// In en, this message translates to:
-  /// **'Blue mist'**
-  String get ryanSystemStyleMist;
-
-  /// Name of the warm beige interface wallpaper preset.
-  ///
-  /// In en, this message translates to:
-  /// **'Warm sand'**
-  String get ryanSystemStyleSand;
-
-  /// Name of the muted green interface wallpaper preset.
-  ///
-  /// In en, this message translates to:
-  /// **'Forest green'**
-  String get ryanSystemStyleForest;
-
-  /// Name of the muted violet interface wallpaper preset.
-  ///
-  /// In en, this message translates to:
-  /// **'Violet dusk'**
-  String get ryanSystemStyleDusk;
 
   /// Accessible button label and confirmation dialog title for restoring personalization defaults.
   ///
@@ -35917,6 +35905,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore the defaults for chat backgrounds, bubbles, fonts, text colors, avatar visibility, and interface appearance. Individual chat settings will be preserved.'**
   String get ryanPersonalizationResetDescription;
+
+  /// Label for the color picker that sets the background fill of grouped cards across the Ryan interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Section card color'**
+  String get ryanInterfaceSectionColor;
+
+  /// Tooltip for the button that restores all settings on the Ryan Interface Settings page in one tap.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset interface settings'**
+  String get ryanDisplayReset;
+
+  /// Confirmation after the user resets the Ryan Interface Settings page to defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface settings restored'**
+  String get ryanDisplayResetDone;
+
+  /// Error shown if saving defaults for the Ryan Interface Settings page fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset interface settings'**
+  String get ryanDisplayResetFailed;
+
+  /// Short label in Ryan Interface Settings for the control that scales fonts in chat messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get ryanFontSize;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import '../../../models/message_part.dart';
 import '../../../models/message_part_snapshot.dart';
 import '../../../models/token_usage.dart';
 import '../../tools/generate_image_tool.dart';
+import '../../tools/generate_video_tool.dart';
 import '../generation/text_generation_result.dart';
 import 'stream_chunk.dart';
 import 'stream_text_buffer.dart';
@@ -270,6 +271,18 @@ class StreamChunkHandler {
             )) {
               _addPart(image);
             }
+          }
+        }
+        if (_tools[id]?.name == GenerateVideoTool.name) {
+          final video = GenerateVideoTool.attachment(
+            metadata,
+            GenerateImageTool.batchKey,
+          );
+          if (video != null &&
+              !_parts.whereType<FilePart>().any(
+                (part) => part.uri == video.uri,
+              )) {
+            _addPart(video);
           }
         }
       case ServerToolStart(

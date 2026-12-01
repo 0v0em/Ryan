@@ -1,9 +1,12 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
+import '../../core/app_brand.dart';
 import '../../core/services/browser/browser_service.dart';
+import '../../shared/widgets/page_swipe_navigation.dart';
 import 'models/browser_models.dart';
 import 'widgets/browser_transition_snapshot.dart';
 
@@ -176,6 +179,7 @@ class BrowserTabsRoute extends PageRoute<void> {
   final bool reduceMotion;
   final VoidCallback? onReturnStarted;
   bool _dragging = false;
+  double _swipeTravel = 0;
   bool _returnNotified = false;
   AnimationStatusListener? _gestureEndListener;
 
@@ -218,12 +222,15 @@ class BrowserTabsRoute extends PageRoute<void> {
     if (!popGestureEnabled || _dragging) return;
     transition.prepareDefaultReturn();
     _dragging = true;
+    _swipeTravel = 0;
     navigator!.didStartUserGesture();
   }
 
   void _updateDrag(DragUpdateDetails details, double width, bool rtl) {
     if (!_dragging) return;
-    controller!.value -= details.delta.dx / width * (rtl ? -1 : 1);
+    final delta = details.delta.dx * (rtl ? -1 : 1);
+    _swipeTravel += delta;
+    controller!.value -= delta / width;
   }
 
   void _stopGesture() {
@@ -240,12 +247,20 @@ class BrowserTabsRoute extends PageRoute<void> {
     navigator?.didStopUserGesture();
   }
 
-  void _endDrag({double velocity = 0, bool cancelled = false}) {
+  void _endDrag({
+    double velocity = 0,
+    double width = 1,
+    bool cancelled = false,
+  }) {
     if (!_dragging) return;
     final returnToOverview = !isCurrent
         ? isActive
         : cancelled ||
-              (velocity.abs() > 1 ? velocity <= 0 : controller!.value >= .5);
+              (AppBrand.isVio
+                  ? !PageSwipePolicy.commits(_swipeTravel, velocity)
+                  : (velocity.abs() > width
+                        ? velocity <= 0
+                        : controller!.value >= .5));
     if (!returnToOverview) {
       if (isCurrent) navigator!.pop();
       if (controller!.isAnimating) {
@@ -278,7 +293,8 @@ class BrowserTabsRoute extends PageRoute<void> {
     Widget child,
   ) => LayoutBuilder(
     builder: (context, constraints) {
-      final rtl = Directionality.of(context) == TextDirection.rtl;
+      final rtl =
+          !AppBrand.isVio && Directionality.of(context) == TextDirection.rtl;
       final size = constraints.biggest;
       return AnimatedBuilder(
         animation: animation,
@@ -357,28 +373,31 @@ class BrowserTabsRoute extends PageRoute<void> {
                     ),
                   ),
                 ),
-              PositionedDirectional(
-                start: 0,
+              Positioned(
+                left: rtl ? null : 0,
+                right: rtl ? 0 : null,
                 top: 0,
                 bottom: 0,
-                width:
-                    24 +
-                    (rtl
-                        ? MediaQuery.paddingOf(context).right
-                        : MediaQuery.paddingOf(context).left),
-                child: GestureDetector(
+                width: AppBrand.isVio
+                    ? PageSwipePolicy.edgeWidth(context, size.width)
+                    : 24 +
+                          (rtl
+                              ? MediaQuery.paddingOf(context).right
+                              : MediaQuery.paddingOf(context).left),
+                child: PageSwipeGesture(
                   key: const ValueKey('browserTabsBackGesture'),
-                  behavior: HitTestBehavior.translucent,
-                  onHorizontalDragStart: _startDrag,
-                  onHorizontalDragUpdate: (details) =>
-                      _updateDrag(details, size.width, rtl),
-                  onHorizontalDragEnd: (details) => _endDrag(
+                  dragStartBehavior: AppBrand.isVio
+                      ? DragStartBehavior.down
+                      : DragStartBehavior.start,
+                  onStart: _startDrag,
+                  onUpdate: (details) => _updateDrag(details, size.width, rtl),
+                  onEnd: (details) => _endDrag(
                     velocity:
-                        details.velocity.pixelsPerSecond.dx /
-                        size.width *
-                        (rtl ? -1 : 1),
+                        details.velocity.pixelsPerSecond.dx / (rtl ? -1 : 1),
+                    width: size.width,
                   ),
-                  onHorizontalDragCancel: () => _endDrag(cancelled: true),
+                  onCancel: () => _endDrag(cancelled: true),
+                  child: const SizedBox.expand(),
                 ),
               ),
             ],

@@ -25,6 +25,7 @@ final class BusinessKeyRegistry {
   static const modelListMetadataCacheKey = 'model_list_metadata_v1';
   static const automaticWebSearchKey = 'automatic_web_search_v1';
   static const automaticSelectedFilesKey = 'automatic_selected_files_v1';
+  static const automaticChatMediaKey = 'automatic_chat_media_v1';
   static const mobileSidebarStyleKey = 'mobile_sidebar_style_v1';
   static const mobileSidebarBlockOrderKey = 'mobile_sidebar_block_order_v1';
   static const ryanSidebarConversationOrderKey =
@@ -44,6 +45,7 @@ final class BusinessKeyRegistry {
   static const creationWaitGameKey = 'creation_wait_game_v1';
   static const userAvatarHistoryKey = 'user_avatar_history_v1';
   static const ryanInterfaceWallpaperKey = 'ryan_interface_wallpaper_v1';
+  static const ryanInterfaceSectionColorKey = 'ryan_interface_section_color_v1';
   static const ryanGlobalChatWallpaperKey = 'ryan_global_chat_wallpaper_v1';
 
   static const conversationSearchRecentKey = 'conversation_search_recent_v1';
@@ -100,6 +102,7 @@ final class BusinessKeyRegistry {
     creationWaitGameKey,
     userAvatarHistoryKey,
     ryanInterfaceWallpaperKey,
+    ryanInterfaceSectionColorKey,
     ryanGlobalChatWallpaperKey,
     'desktop_scheduled_tasks_v1',
     'scheduled_task_results_v1',
@@ -127,6 +130,7 @@ final class BusinessKeyRegistry {
     'search_web_fetch_v1',
     automaticWebSearchKey,
     automaticSelectedFilesKey,
+    automaticChatMediaKey,
     'tts_selected_v1',
     'tts_selected_service_id_v1',
     'tts_auto_play_assistant_replies_v1',

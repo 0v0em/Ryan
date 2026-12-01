@@ -3465,20 +3465,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chatInputBarVoiceCancelTooltip => 'Отменить запись';
 
   @override
-  String get chatInputBarVoiceStopTooltip => 'Остановить и распознать в текст';
-
-  @override
-  String get chatInputBarVoiceSendTooltip => 'Распознать и отправить';
+  String get chatInputBarVoiceStopTooltip =>
+      'Распознать речь и вставить в поле ввода';
 
   @override
   String get chatInputBarVoiceTranscribing => 'Распознавание…';
 
   @override
   String get chatInputBarVoiceAttachAudioTooltip =>
-      'Остановить и прикрепить как аудио';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => 'Отправить запись';
+      'Добавить запись во вложения';
 
   @override
   String get chatInputBarVoiceSavingAudio => 'Сохранение аудио…';
@@ -20488,6 +20483,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ryanVoiceUse => 'Сохранить и использовать';
 
   @override
+  String get ryanVoiceUseBundled => 'Использовать';
+
+  @override
   String get ryanVoicePreviewFailed =>
       'Не удалось воспроизвести. Проверьте ключ и адрес MiMo.';
 
@@ -20652,6 +20650,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get creationDefaultImageEditHelp =>
       'Используется для редактирования изображений и создания по образцу. В автоматическом режиме подбирается совместимая модель.';
+
+  @override
+  String get automaticChatMediaTitle =>
+      'Автоматическая генерация изображений и видео';
+
+  @override
+  String get automaticChatMediaHint =>
+      'Модель чата составляет запрос, вызывает модель изображений или видео по умолчанию и показывает результат в текущем чате.';
+
+  @override
+  String get automaticChatMediaInherit => 'Следовать общим настройкам';
 
   @override
   String get automaticToolsTitle => 'Автовыбор инструментов';
@@ -20930,25 +20939,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ryanConversationShowModel => 'Показывать модель';
 
   @override
-  String get ryanSystemSettings => 'Системные настройки';
+  String get ryanThemePalette => 'Цветовая палитра';
+
+  @override
+  String get ryanPersonalTheme => 'Персональные темы';
 
   @override
   String get ryanSystemWallpaper => 'Фон интерфейса';
-
-  @override
-  String get ryanSystemStylePresets => 'Готовые стили';
-
-  @override
-  String get ryanSystemStyleMist => 'Голубая дымка';
-
-  @override
-  String get ryanSystemStyleSand => 'Тёплый песок';
-
-  @override
-  String get ryanSystemStyleForest => 'Лесная зелень';
-
-  @override
-  String get ryanSystemStyleDusk => 'Сиреневые сумерки';
 
   @override
   String get ryanPersonalizationReset => 'Восстановить оформление по умолчанию';
@@ -20956,4 +20953,20 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ryanPersonalizationResetDescription =>
       'Фон чата, пузыри, шрифты, цвет текста, видимость аватара и оформление интерфейса будут сброшены. Настройки отдельных чатов сохранятся.';
+
+  @override
+  String get ryanInterfaceSectionColor => 'Цвет карточек разделов';
+
+  @override
+  String get ryanDisplayReset => 'Сбросить настройки интерфейса';
+
+  @override
+  String get ryanDisplayResetDone => 'Настройки интерфейса сброшены';
+
+  @override
+  String get ryanDisplayResetFailed =>
+      'Не удалось сбросить настройки интерфейса';
+
+  @override
+  String get ryanFontSize => 'Размер шрифта';
 }

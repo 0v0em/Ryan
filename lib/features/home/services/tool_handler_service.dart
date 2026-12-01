@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 import '../../../core/models/assistant.dart';
 import '../../../core/models/conversation.dart';
 import '../../../core/models/conversation_automatic_tools.dart';
+import '../../../core/models/media_creation.dart';
 import '../../../core/models/model_spec.dart';
 import '../../../core/models/skills_binding.dart';
 import '../../../core/models/reasoning_request.dart';
@@ -42,6 +43,7 @@ import '../../../core/services/search/web_fetch_service.dart';
 import '../../../core/services/search/web_fetch_tool_service.dart';
 import '../../../core/services/tools/tool_schema_overrides.dart';
 import '../../../core/services/tools/generate_image_tool.dart';
+import '../../../core/services/tools/generate_video_tool.dart';
 import '../../../core/services/tools/view_image_tool.dart';
 import '../../../core/services/skills/skills_service.dart';
 import '../../../core/services/workspace/tool_run_registry.dart';
@@ -99,6 +101,17 @@ class ToolHandlerService {
   static bool get supportsAutomaticImageSelection =>
       AppBrand.isVio && PlatformUtils.isMobileTarget;
 
+  static bool automaticMediaEnabled(
+    SettingsProvider settings,
+    Conversation? conversation,
+  ) =>
+      supportsAutomaticImageSelection &&
+      conversation != null &&
+      ConversationAutomaticTools.mediaEnabled(
+        conversation.extras,
+        settings.automaticChatMedia,
+      );
+
   static bool imageGenerationPaused(Conversation? conversation) =>
       supportsAutomaticImageSelection &&
       ConversationAutomaticTools.isPaused(
@@ -124,6 +137,34 @@ class ToolHandlerService {
         spec.supportsTool &&
         (resolveDefaultImageModel(settings) != null ||
             resolveDefaultImageEditModel(settings) != null);
+  }
+
+  static bool automaticVideoConfigured(
+    SettingsProvider settings,
+    String? providerKey,
+    String? modelId,
+  ) {
+    if (!supportsAutomaticImageSelection ||
+        providerKey == null ||
+        modelId == null) {
+      return false;
+    }
+    final spec = ModelSpecResolver.instance.spec(
+      settings.getProviderConfig(providerKey),
+      modelId,
+    );
+    return spec.type == ModelType.chat &&
+        spec.supportsTool &&
+        _videoToolCounts(settings).isNotEmpty;
+  }
+
+  static List<int> _videoToolCounts(SettingsProvider settings) {
+    final model = resolveDefaultVideoModel(settings);
+    if (model == null ||
+        model.capabilities.platformOptions.any((option) => option.required)) {
+      return const [];
+    }
+    return supportedChatVideoReferenceCounts(model.capabilities);
   }
 
   WorkspaceToolsService _workspaceTools() {
@@ -477,6 +518,12 @@ class ToolHandlerService {
 
     // Local tools
     final automaticImage = supportsAutomaticImageSelection;
+    final canOfferAutomaticMedia =
+        supportsTools &&
+        conversationId != null &&
+        !_isTemporaryConversation(conversationId) &&
+        model.spec.type == ModelType.chat &&
+        automaticMediaEnabled(settings, conversation);
     final imageProvider = AppBrand.isVio && !automaticImage
         ? providerKey
         : null;
@@ -485,9 +532,7 @@ class ToolHandlerService {
         !_isTemporaryConversation(conversationId) &&
         supportsTools &&
         (automaticImage
-            ? conversation != null &&
-                  model.spec.type == ModelType.chat &&
-                  !imageGenerationPaused(conversation)
+            ? canOfferAutomaticMedia && !imageGenerationPaused(conversation)
             : assistant?.localToolIds.contains(LocalToolNames.generateImage) ==
                   true);
     final generationLimits = canOfferImageTool
@@ -515,6 +560,12 @@ class ToolHandlerService {
           maxReferences: imageReferenceLimit,
         ),
       );
+    }
+    if (canOfferAutomaticMedia) {
+      final counts = _videoToolCounts(settings);
+      if (counts.isNotEmpty) {
+        toolDefs.add(GenerateVideoTool.definition(counts));
+      }
     }
     toolDefs.addAll(
       LocalToolsService.buildToolDefinitions(
@@ -790,17 +841,19 @@ class ToolHandlerService {
       final permission = permissionFor(name, toolCallId);
       Future<Object?> execute() async {
         try {
-          if (name == LocalToolNames.generateImage) {
+          if (name == LocalToolNames.generateImage ||
+              name == GenerateVideoTool.name) {
+            final video = name == GenerateVideoTool.name;
             final imageContext = RequestImageContext.current;
             final declarations = RequestToolDeclarations.current;
             bool enabled() {
-              if (automaticImage) {
+              if (automaticImage || video) {
                 if (conversationId == null) return false;
                 final conversation = permissionChat?.getConversation(
                   conversationId,
                 );
-                return conversation != null &&
-                    !imageGenerationPaused(conversation);
+                return automaticMediaEnabled(settings, conversation) &&
+                    (video || !imageGenerationPaused(conversation));
               }
               return assistant != null &&
                   (assistantProvider
@@ -814,10 +867,10 @@ class ToolHandlerService {
                 imageContext == null ||
                 conversationId == null ||
                 !enabled() ||
-                ((automaticImage || declarations != null) &&
+                ((automaticImage || video || declarations != null) &&
                     declarations?.advertisedName(name) == null)) {
               return ChatImageGenerationService.error(
-                'The image generation tool is unavailable.',
+                'The media generation tool is unavailable.',
               );
             }
             Future<ClientToolResult> run() => imageGeneration.run(
@@ -826,6 +879,7 @@ class ToolHandlerService {
               context: imageContext,
               enabled: enabled,
               toolCallId: toolCallId,
+              mode: video ? MediaMode.video : MediaMode.image,
               imageProviderKey: AppBrand.isVio && !automaticImage
                   ? providerKey
                   : null,

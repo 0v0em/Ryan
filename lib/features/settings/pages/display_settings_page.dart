@@ -1,7 +1,6 @@
 import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
 import '../../../core/app_brand.dart';
 import '../widgets/settings_search_target.dart';
-import '../widgets/theme_mode_picker.dart';
 import '../widgets/text_attachment_limit_row.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'mobile_background_settings_page.dart';
@@ -18,12 +17,16 @@ import 'google_fonts_picker_page.dart';
 import 'image_settings_page.dart';
 import 'token_usage_display_page.dart';
 import 'message_style_settings_page.dart';
+import 'ryan_chat_background_page.dart';
+import 'ryan_chat_fonts_page.dart';
 import 'theme_settings_page.dart';
 import '../../../theme/palettes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/app_language.dart';
 import '../../../shared/widgets/ios_switch.dart';
+import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/option_sheet.dart';
+import '../../../shared/widgets/snackbar.dart';
 import '../../../shared/widgets/tip_icon.dart';
 import '../../../core/services/haptics.dart';
 import 'package:file_picker/file_picker.dart';
@@ -41,6 +44,28 @@ class DisplaySettingsPage extends StatefulWidget {
 }
 
 class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
+  bool _resetting = false;
+
+  Future<void> _resetRyanDisplay() async {
+    final settings = context.read<SettingsProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _resetting = true);
+    try {
+      await settings.resetRyanDisplaySettings();
+      if (mounted) showAppSnackBar(context, message: l10n.ryanDisplayResetDone);
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          message: l10n.ryanDisplayResetFailed,
+          type: NotificationType.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _resetting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -64,6 +89,16 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
         ),
       ),
       title: Text(l10n.settingsPageDisplay),
+      actions: AppBrand.isVio
+          ? [
+              IosIconButton(
+                icon: Lucide.RotateCcw,
+                minSize: 44,
+                tooltip: l10n.ryanDisplayReset,
+                onTap: _resetting ? null : _resetRyanDisplay,
+              ),
+            ]
+          : null,
     );
 
     if (AppBrand.isVio) {
@@ -481,26 +516,35 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
     SettingsProvider settings,
     AppLocalizations l10n,
   ) => [
+    Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      child: Text(
+        l10n.ryanPersonalTheme,
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+    ),
     SectionCard(
       children: [
         _iosNavRow(
           context,
-          icon: Lucide.SunMoon,
-          label: l10n.settingsPageColorMode,
-          detailText: themeModeLabel(l10n, settings.themeMode),
-          onTap: () => showThemeModePicker(context),
+          icon: Lucide.Palette,
+          label: l10n.displaySettingsPageThemeSettingsTitle,
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => const RyanChatBackgroundPage.system(),
+            ),
+          ),
         ),
         _iosDivider(context),
         _iosNavRow(
           context,
-          icon: Lucide.Palette,
-          label: l10n.displaySettingsPageThemeSettingsTitle,
-          detailText: settings.themePaletteId == ThemePalettes.customPaletteId
-              ? settings.selectedCustomTheme?.name ?? l10n.themePaletteCustom
-              : ThemePalettes.byId(settings.themePaletteId).displayName(l10n),
-          onTap: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const ThemeSettingsPage())),
+          icon: Lucide.Type,
+          label: l10n.ryanInterfaceFonts,
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => const RyanChatFontsPage(appInterface: true),
+            ),
+          ),
         ),
       ],
     ),
@@ -513,6 +557,14 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
     ),
     SectionCard(
       children: [
+        _iosNavRow(
+          context,
+          icon: Lucide.Type,
+          label: l10n.ryanFontSize,
+          detailText: '${(settings.chatFontScale * 100).round()}%',
+          onTap: () => _showChatFontSizeSheet(context),
+        ),
+        _iosDivider(context),
         _iosSwitchRow(
           context,
           icon: Lucide.clock,
@@ -521,12 +573,12 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
           onChanged: settings.setMessageTimestamps,
         ),
         _iosDivider(context),
-        _iosNavRow(
+        _iosSwitchRow(
           context,
-          icon: Lucide.Type,
-          label: l10n.displaySettingsPageChatFontSizeTitle,
-          detailText: '${(settings.chatFontScale * 100).round()}%',
-          onTap: () => _showChatFontSizeSheet(context),
+          icon: Lucide.Calculator,
+          label: l10n.displaySettingsPageShowTokenStatsTitle,
+          value: settings.showTokenStats,
+          onChanged: settings.setShowTokenStats,
         ),
         _iosDivider(context),
         _iosSwitchRow(
@@ -535,14 +587,6 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
           label: l10n.displaySettingsPageAutoScrollEnableTitle,
           value: settings.autoScrollEnabled,
           onChanged: settings.setAutoScrollEnabled,
-        ),
-        _iosDivider(context),
-        _iosSwitchRow(
-          context,
-          icon: Lucide.Calculator,
-          label: l10n.displaySettingsPageShowTokenStatsTitle,
-          value: settings.showTokenStats,
-          onChanged: settings.setShowTokenStats,
         ),
         _iosDivider(context),
         _iosNavRow(
@@ -563,127 +607,67 @@ class _DisplaySettingsPageState extends State<DisplaySettingsPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      isScrollControlled: false,
-      builder: (ctx) {
+      builder: (context) {
+        final theme = Theme.of(context);
+        final colors = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
+        final scale = context.select(
+          (SettingsProvider settings) => settings.chatFontScale,
+        );
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-            child: Builder(
-              builder: (context) {
-                final theme = Theme.of(context);
-                final cs = theme.colorScheme;
-                final isDark = theme.brightness == Brightness.dark;
-                final scale = context.watch<SettingsProvider>().chatFontScale;
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          '50%',
-                          style: TextStyle(
-                            color: cs.onSurface.withValues(alpha: 0.7),
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: SfSliderTheme(
-                            data: SfSliderThemeData(
-                              activeTrackHeight: 8,
-                              inactiveTrackHeight: 8,
-                              overlayRadius: 14,
-                              activeTrackColor: cs.primary,
-                              inactiveTrackColor: cs.onSurface.withValues(
-                                alpha: isDark ? 0.25 : 0.20,
-                              ),
-                              tooltipBackgroundColor: cs.primary,
-                              tooltipTextStyle: TextStyle(
-                                color: cs.onPrimary,
-                                fontWeight: AppFontWeights.semibold,
-                              ),
-                              activeTickColor: cs.onSurface.withValues(
-                                alpha: isDark ? 0.45 : 0.35,
-                              ),
-                              inactiveTickColor: cs.onSurface.withValues(
-                                alpha: isDark ? 0.30 : 0.25,
-                              ),
-                              activeMinorTickColor: cs.onSurface.withValues(
-                                alpha: isDark ? 0.34 : 0.28,
-                              ),
-                              inactiveMinorTickColor: cs.onSurface.withValues(
-                                alpha: isDark ? 0.24 : 0.20,
-                              ),
-                            ),
-                            child: SfSlider(
-                              value: scale,
-                              min: 0.5,
-                              max: 1.50001,
-                              stepSize: 0.05,
-                              showTicks: true,
-                              showLabels: true,
-                              interval: 0.1,
-                              minorTicksPerInterval: 1,
-                              enableTooltip: true,
-                              shouldAlwaysShowTooltip: false,
-                              tooltipShape: const SfPaddleTooltipShape(),
-                              labelFormatterCallback: (value, text) =>
-                                  (value as double).toStringAsFixed(1),
-                              thumbIcon: Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: cs.primary,
-                                  shape: BoxShape.circle,
-                                  boxShadow: isDark
-                                      ? []
-                                      : [
-                                          BoxShadow(
-                                            color: cs.shadow.withValues(
-                                              alpha: 0.08,
-                                            ),
-                                            blurRadius: 8,
-                                            offset: Offset(0, 2),
-                                          ),
-                                        ],
-                                ),
-                              ),
-                              onChanged: (v) => context
-                                  .read<SettingsProvider>()
-                                  .setChatFontScale(
-                                    (v as double).clamp(0.5, 1.5),
-                                  ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${(scale * 100).round()}%',
-                          style: TextStyle(color: cs.onSurface, fontSize: 12),
-                        ),
-                      ],
+            padding: const EdgeInsets.fromLTRB(20, 30, 20, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SfSliderTheme(
+                  data: SfSliderThemeData(
+                    activeTrackHeight: 4,
+                    inactiveTrackHeight: 4,
+                    thumbRadius: 7,
+                    thumbColor: colors.primary,
+                    overlayRadius: 14,
+                    activeTrackColor: colors.primary,
+                    inactiveTrackColor: colors.onSurface.withValues(
+                      alpha: isDark ? 0.25 : 0.20,
                     ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: context.appColors.surfaceFill,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        l10n.displaySettingsPageChatFontSampleText,
-                        style: TextStyle(
-                          fontSize:
-                              16 *
-                              context.watch<SettingsProvider>().chatFontScale,
-                        ),
-                      ),
+                    tooltipBackgroundColor: colors.primaryContainer,
+                    tooltipTextStyle: TextStyle(
+                      color: colors.onPrimaryContainer,
+                      fontSize: 12,
+                      fontWeight: AppFontWeights.semibold,
                     ),
-                  ],
-                );
-              },
+                  ),
+                  child: SfSlider(
+                    value: scale,
+                    min: 0.5,
+                    max: 1.5,
+                    stepSize: 0.05,
+                    enableTooltip: true,
+                    shouldAlwaysShowTooltip: true,
+                    tooltipShape: const SfRectangularTooltipShape(),
+                    onChanged: (value) => context
+                        .read<SettingsProvider>()
+                        .setChatFontScale(value as double),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.appColors.surfaceFill,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    l10n.displaySettingsPageChatFontSampleText,
+                    style: TextStyle(fontSize: 16 * scale),
+                  ),
+                ),
+              ],
             ),
           ),
         );

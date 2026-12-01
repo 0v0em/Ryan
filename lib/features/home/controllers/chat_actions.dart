@@ -209,7 +209,23 @@ class ChatActions {
   ) =>
       !ToolHandlerService.imageGenerationPaused(conversation) &&
       (chatService.isTemporaryConversation(conversation.id) ||
-          !ToolHandlerService.automaticImageConfigured(
+          !ToolHandlerService.supportsAutomaticImageSelection ||
+          (ToolHandlerService.automaticMediaEnabled(settings, conversation) &&
+              !ToolHandlerService.automaticImageConfigured(
+                settings,
+                model.providerKey,
+                model.modelId,
+              )));
+
+  bool _inferVideoRoute(
+    SettingsProvider settings,
+    ChatModelRoute model,
+    Conversation conversation,
+  ) =>
+      chatService.isTemporaryConversation(conversation.id) ||
+      !ToolHandlerService.supportsAutomaticImageSelection ||
+      (ToolHandlerService.automaticMediaEnabled(settings, conversation) &&
+          !ToolHandlerService.automaticVideoConfigured(
             settings,
             model.providerKey,
             model.modelId,
@@ -1282,6 +1298,7 @@ class ChatActions {
             input.imagePaths.toSet().length,
             conversationId: conversation.id,
             inferImages: _inferImageRoute(settings, modelConfig, conversation),
+            inferVideos: _inferVideoRoute(settings, modelConfig, conversation),
           );
     if (creationLabels != null &&
         (!contextProvider.mounted ||
@@ -1836,6 +1853,7 @@ class ChatActions {
             references.toSet().length,
             conversationId: conversation.id,
             inferImages: _inferImageRoute(settings, modelConfig, conversation),
+            inferVideos: _inferVideoRoute(settings, modelConfig, conversation),
           );
     if (creationLabels != null &&
         (!contextProvider.mounted ||

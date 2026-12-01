@@ -73,13 +73,13 @@ void main() {
         );
         message.onMore!();
         await tester.pumpAndSettle();
-        expect(find.text('Cancel context start'), findsOneWidget);
+        expect(find.text('Cancel fixed context start'), findsOneWidget);
         key.currentState!.setOperations([
           first.copyWith(revoked: true),
           second,
         ]);
         await tester.pump();
-        await tester.tap(find.text('Cancel context start'));
+        await tester.tap(find.text('Cancel fixed context start'));
         await tester.pumpAndSettle();
         expect(undone, ['pin-a']);
         expect(tester.takeException(), isNull);

@@ -422,6 +422,11 @@ class SettingsPage extends StatelessWidget {
           l10n.settingsPageDefaultModel,
           const DefaultModelPage(),
         ),
+        link(
+          Lucide.Earth,
+          l10n.automaticToolsTitle,
+          const SearchServicesPage(),
+        ),
       ]),
       heading(l10n.settingsPageDataSection),
       group([

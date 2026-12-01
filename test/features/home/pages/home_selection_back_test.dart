@@ -3,7 +3,6 @@ import 'package:Kelivo/core/models/ryan_chat_fonts.dart';
 import 'package:Kelivo/core/models/conversation_prompt_settings.dart';
 import 'package:Kelivo/features/settings/pages/ryan_personalization_page.dart';
 import 'package:Kelivo/features/settings/widgets/custom_theme_widgets.dart';
-import 'package:Kelivo/theme/chat_bubble_style.dart';
 import 'package:Kelivo/utils/sandbox_path_resolver.dart';
 import 'package:Kelivo/desktop/hotkeys/hotkey_event_bus.dart';
 import 'package:Kelivo/desktop/desktop_settings_page.dart';
@@ -185,7 +184,7 @@ void main() {
         _HomeScenario.avatars =>
           'Ryan chat avatars open the gallery and assistant settings offer a reset',
         _HomeScenario.turnNavigation =>
-          'Ryan phone keeps turn navigation between the jump to top and bottom arrows',
+          'Ryan phone keeps only the jump to top and bottom arrows',
         _HomeScenario.drawer =>
           'Ryan phone drawer opens over the chat and swipes closed',
       },
@@ -466,25 +465,6 @@ void main() {
           );
           expect(tester.widget<ImageFiltered>(backdrop).enabled, isFalse);
           expect(sidebar, findsNothing);
-          drawer.jumpTo(.5);
-          await tester.pump();
-          expect(tester.widget(sidebar), isA<SizedBox>());
-          final blurLayer = tester.widget<ImageFiltered>(backdrop);
-          final layers = tester.widget<Stack>(
-            find.byWidgetPredicate(
-              (widget) =>
-                  widget is Stack &&
-                  widget.children.any(
-                    (child) => child is ClipRect && child.child == blurLayer,
-                  ),
-            ),
-          );
-          final tint = layers.children.whereType<IgnorePointer>().single.child!;
-          expect((tint as Container).color?.a, closeTo(.38, .02));
-          expect(tester.getRect(find.byWidget(tint)), tester.getRect(host));
-          expect(tester.getRect(backdrop), tester.getRect(host));
-          drawer.jumpTo(0);
-          await tester.pump();
           await tester.timedDragFrom(
             const Offset(24, 350),
             const Offset(286, 0),
@@ -497,7 +477,7 @@ void main() {
           expect(tester.widget<ImageFiltered>(backdrop).enabled, isTrue);
           Finder label(String name) =>
               find.descendant(of: sidebar, matching: find.text(name));
-          expect(label('聊天记录'), findsOneWidget);
+          expect(label('聊天记录'), findsNothing);
           expect(label('草稿'), findsNothing);
           expect(
             find.descendant(
@@ -527,7 +507,7 @@ void main() {
             greaterThan(tester.getBottomLeft(label('应用助手')).dy),
           );
           expect(
-            tester.getTopLeft(label('Selection test')).dy,
+            tester.getTopLeft(label('聊天')).dy,
             greaterThan(tester.getBottomLeft(label('创作台')).dy),
           );
           expect(label('新建聊天'), findsNothing);
@@ -588,39 +568,21 @@ void main() {
           await tester.tap(label('创作台'));
           await _pumpUntil(tester, () => drawer.isClosed);
           expect(find.byType(MediaCreationPage), findsOneWidget);
-          final works = find.byTooltip(l10n.creationWorksPage);
-          expect(works, findsNothing);
-          await tester.dragFrom(const Offset(220, 320), const Offset(-160, 0));
+          await tester.tap(find.byTooltip(l10n.creationWorksPage));
           await tester.pumpAndSettle();
-          expect(works, findsOneWidget);
+          expect(find.text(l10n.creationWorksPage), findsOneWidget);
           await tester.tap(find.byTooltip(l10n.creationSearchGallery));
           await tester.pumpAndSettle();
-          expect(works, findsNothing);
+          expect(find.text(l10n.creationWorksPage), findsNothing);
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
-          expect(works, findsOneWidget);
+          expect(find.text(l10n.creationWorksPage), findsOneWidget);
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
-          expect(works, findsNothing);
-          expect(find.byTooltip(l10n.creationSearchTopics), findsNothing);
+          expect(find.text(l10n.creationWorksPage), findsNothing);
+          expect(find.byTooltip(l10n.creationWorksPage), findsOneWidget);
           expect(find.byType(MediaCreationPage), findsOneWidget);
           expect(find.byType(ChatInputBar), findsNothing);
-          final workbenchBack = find.descendant(
-            of: find.byType(MediaCreationPage),
-            matching: find.byIcon(Lucide.AppBack),
-          );
-          await tester.tap(workbenchBack);
-          await tester.pumpAndSettle();
-          expect(find.byType(MediaCreationPage), findsNothing);
-          expect(find.byType(ChatInputBar), findsOneWidget);
-          drawer.open();
-          await tester.pumpAndSettle();
-          await tester.tap(label('创作台'));
-          await _pumpUntil(tester, () => drawer.isClosed);
-          await tester.dragFrom(const Offset(120, 320), const Offset(160, 0));
-          await tester.pumpAndSettle();
-          expect(find.byType(MediaCreationPage), findsNothing);
-          expect(find.byType(ChatInputBar), findsOneWidget);
           drawer.open();
           await tester.pumpAndSettle();
           await tester.tap(newChat);
@@ -650,60 +612,13 @@ void main() {
           expect(find.byType(RyanPersonalizationPage), findsOneWidget);
           Map<String, dynamic> extras() => chat.getConversation(id)!.extras;
           await tester.tap(find.text('Chat Background'));
-          await tester.pumpAndSettle();
-          final l10n = AppLocalizations.of(
-            tester.element(find.text('Chat Background')),
-          )!;
-          await tester.runAsync(
-            () => tester.tap(find.text(l10n.assistantEditChooseImageButton)),
-          );
           await _pumpUntil(
             tester,
-            () => find.byType(RawImage).evaluate().isNotEmpty,
-          );
-          await tester.runAsync(
-            () => tester.tap(find.text(l10n.imageEditorDone)),
-          );
-          await _pumpUntil(
-            tester,
-            () =>
-                extras().containsKey(ConversationAppearance.wallpaperKey) &&
-                find.byType(LinearProgressIndicator).evaluate().isEmpty,
+            () => extras().containsKey(ConversationAppearance.wallpaperKey),
           );
           final stored = ConversationAppearance.fromExtras(extras()).wallpaper!;
           expect(gallery.selections, 1);
           expect(SandboxPathResolver.resolveForIo(stored), isNot(path));
-          await tester.binding.handlePopRoute();
-          await tester.pumpAndSettle();
-          await tester.tap(find.text(l10n.ryanBubbleBackground));
-          await tester.pumpAndSettle();
-
-          ChatBubbleStyleOverrides? bubble(String key) {
-            final value = extras()[key];
-            return value is Map<String, dynamic>
-                ? ChatBubbleStyleOverrides.fromJson(value)
-                : null;
-          }
-
-          Future<void> setBubble(
-            String tab,
-            String key,
-            String style,
-            String textureLabel,
-            ChatBubbleTexture texture,
-            ChatBubbleBackgroundKind kind,
-          ) async {
-            await tester.tap(find.text(tab));
-            await tester.pumpAndSettle();
-            await tester.tap(find.text(textureLabel));
-            await _pumpUntil(tester, () => bubble(key)?.texture == texture);
-            await tester.ensureVisible(find.text(style));
-            await tester.tap(find.text(style));
-            await _pumpUntil(
-              tester,
-              () => bubble(key)?.customBackground?.kind == kind,
-            );
-          }
 
           Future<void> pickColor(
             String title,
@@ -711,14 +626,7 @@ void main() {
             String hex,
             int argb,
           ) async {
-            final color = find.text(title);
-            await tester.scrollUntilVisible(
-              color.hitTestable(),
-              100,
-              scrollable: find.byType(Scrollable).last,
-            );
-            await tester.pumpAndSettle();
-            await tester.tap(color.hitTestable());
+            await tester.tap(find.text(title));
             await tester.pumpAndSettle();
             final field = find.descendant(
               of: find.byType(HsvColorPicker),
@@ -728,56 +636,23 @@ void main() {
             await tester.testTextInput.receiveAction(TextInputAction.done);
             await tester.pumpAndSettle();
             await tester.tap(find.text('Save'));
-            await _pumpUntil(
-              tester,
-              () => bubble(key)?.customBackground?.colorArgb == argb,
-            );
+            await _pumpUntil(tester, () => extras()[key] == argb);
           }
 
-          await setBubble(
-            l10n.ryanConversationMyBubble,
-            ConversationAppearance.userBubbleKey,
-            l10n.displaySettingsPageChatMessageBackgroundSolid,
-            l10n.ryanBubbleTexturePaper,
-            ChatBubbleTexture.paper,
-            ChatBubbleBackgroundKind.solid,
-          );
           await pickColor(
-            l10n.messageStyleSettingsPageBackgroundColor,
+            'My bubble',
             ConversationAppearance.userBubbleKey,
             '#112233',
             0xff112233,
           );
-          await tester.drag(find.byType(ListView).last, const Offset(0, 650));
-          await tester.pumpAndSettle();
-          await setBubble(
-            l10n.ryanConversationAssistantBubble,
-            ConversationAppearance.assistantBubbleKey,
-            l10n.ryanBubbleGradient,
-            l10n.ryanBubbleTextureGlass,
-            ChatBubbleTexture.glass,
-            ChatBubbleBackgroundKind.gradient,
-          );
           await pickColor(
-            l10n.ryanBubbleGradientStart,
+            'Assistant bubble',
             ConversationAppearance.assistantBubbleKey,
             '#99AABB',
             0xff99aabb,
           );
-          expect(settings.userChatBubbleStyleOverrides.isDefault, isTrue);
-          expect(settings.assistantChatBubbleStyleOverrides.isDefault, isTrue);
-          await tester.binding.handlePopRoute();
-          await tester.pumpAndSettle();
 
-          expect(
-            tester.getCenter(find.text(l10n.ryanConversationPersona)).dy,
-            lessThan(
-              tester
-                  .getCenter(find.text(l10n.assistantEditChatBackgroundTitle))
-                  .dy,
-            ),
-          );
-          await tester.tap(find.text(l10n.ryanConversationPersona));
+          await tester.tap(find.text('Assistant persona'));
           await tester.pumpAndSettle();
           final prompt = find.descendant(
             of: find.byKey(const ValueKey('conversation-system-prompt-input')),
@@ -797,14 +672,6 @@ void main() {
             ).effectiveSystemPrompt(assistants.currentAssistant),
             contains('Answer as a friendly mentor.'),
           );
-          await tester.tap(
-            find.text(l10n.displaySettingsPageShowUserAvatarTitle),
-          );
-          await _pumpUntil(
-            tester,
-            () => extras()[ConversationAppearance.showUserAvatarKey] == true,
-          );
-          expect(settings.showUserAvatar, isFalse);
 
           await tester.ensureVisible(find.text('Chat fonts'));
           await tester.tap(find.text('Chat fonts'));
@@ -813,9 +680,7 @@ void main() {
           await _pumpUntil(
             tester,
             () =>
-                ConversationAppearance.fromExtras(
-                  extras(),
-                ).fontsFor(RyanChatTextRole.assistant).chinese ==
+                ConversationAppearance.fromExtras(extras()).fonts.chinese ==
                 'source-han-serif',
           );
           expect(settings.ryanChatFontId(RyanChatFontScript.chinese), isNull);
@@ -829,29 +694,14 @@ void main() {
               .element(find.byType(MessageListView))
               .read<ConversationAppearance>();
           expect(appearance.wallpaper, stored);
-          expect(
-            appearance.userBubble?.customBackground?.colorArgb,
-            0xff112233,
-          );
-          expect(appearance.userBubble?.texture, ChatBubbleTexture.paper);
-          expect(
-            appearance.assistantBubble?.customBackground?.colorArgb,
-            0xff99aabb,
-          );
-          expect(
-            appearance.assistantBubble?.customBackground?.kind,
-            ChatBubbleBackgroundKind.gradient,
-          );
-          expect(appearance.assistantBubble?.texture, ChatBubbleTexture.glass);
-          expect(appearance.showUserAvatar, isTrue);
+          expect(appearance.userBubble, 0xff112233);
+          expect(appearance.assistantBubble, 0xff99aabb);
           for (final text in ['Select this message', 'Assistant reply']) {
             final rendered = renderedParagraphsWith(text, exact: true);
             expect(rendered, hasLength(1), reason: text);
             expect(
               rendered.single.text.style?.fontFamily,
-              text == 'Assistant reply'
-                  ? 'Ryan Source Han Serif'
-                  : isNot('Ryan Source Han Serif'),
+              'Ryan Source Han Serif',
             );
           }
           return;
@@ -864,8 +714,8 @@ void main() {
           final question = find.byKey(
             ValueKey('user-message-text-bubble:${list.messages.first.id}'),
           );
-          expect(button(Lucide.ChevronUp), findsOneWidget);
-          expect(button(Lucide.ChevronDown), findsOneWidget);
+          expect(button(Lucide.ChevronUp), findsNothing);
+          expect(button(Lucide.ChevronDown), findsNothing);
           await tester.tap(button(Lucide.ChevronsUp));
           await tester.pumpAndSettle();
           expect(find.text('Deep Thinking'), findsOneWidget);
@@ -898,33 +748,9 @@ void main() {
             ),
             matching: avatar,
           );
-          Future<void> chooseAvatar(String role) async {
-            await tester.runAsync(() => tester.tap(avatarFor(role)));
-            final done = find
-                .widgetWithText(FilledButton, l10n.imageEditorDone)
-                .hitTestable();
-            await _pumpUntil(
-              tester,
-              () =>
-                  done.evaluate().isNotEmpty &&
-                  tester.widget<FilledButton>(done).onPressed != null,
-            );
-            await tester.runAsync(() => tester.tap(done));
-          }
-
-          await chooseAvatar('user');
-          await _pumpUntil(
-            tester,
-            () =>
-                ConversationAppearance.fromExtras(
-                  chat
-                      .getConversation(list.messages.first.conversationId)!
-                      .extras,
-                ).userAvatar?.type.name ==
-                'file',
-          );
-          expect(user.avatarType, isNot('file'));
-          await chooseAvatar('assistant');
+          await tester.tap(avatarFor('user'));
+          await _pumpUntil(tester, () => user.avatarType == 'file');
+          await tester.tap(avatarFor('assistant'));
           await _pumpUntil(
             tester,
             () =>

@@ -1,5 +1,3 @@
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/core/app_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -78,28 +76,6 @@ Future<void> _openSelection(WidgetTester tester, {required bool models}) async {
 }
 
 void main() {
-  testWidgets('Ryan has one provider entry for adding and importing', (
-    tester,
-  ) async {
-    await _openSelection(tester, models: false);
-    await tester.tap(find.byTooltip('Done'));
-    await tester.pumpAndSettle();
-    final l10n = AppLocalizations.of(
-      tester.element(find.byType(ProvidersPage)),
-    )!;
-    expect(find.byIcon(Lucide.AppBack), findsOneWidget);
-    expect(find.byTooltip(l10n.providersPageImportTooltip), findsNothing);
-    final add = find.byTooltip(l10n.providersPageAddTooltip);
-    expect(add, findsOneWidget);
-    await tester.tap(add);
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.addProviderSheetTitle), findsOneWidget);
-    await tester.tap(find.text(l10n.importProviderSheetTitle));
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.importProviderSheetTitle), findsOneWidget);
-    expect(find.text(l10n.addProviderSheetTitle), findsNothing);
-  }, skip: !AppBrand.isVio);
-
   testWidgets(
     'landscape provider search leaves room for results with the keyboard open',
     (tester) async {

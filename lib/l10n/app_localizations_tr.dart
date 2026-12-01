@@ -3445,19 +3445,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatInputBarVoiceCancelTooltip => 'Kaydı at';
 
   @override
-  String get chatInputBarVoiceStopTooltip => 'Durdur ve girişe dönüştür';
-
-  @override
-  String get chatInputBarVoiceSendTooltip => 'Metne dönüştür ve gönder';
+  String get chatInputBarVoiceStopTooltip =>
+      'Yazıya çevir ve giriş alanına ekle';
 
   @override
   String get chatInputBarVoiceTranscribing => 'Tanınıyor…';
 
   @override
-  String get chatInputBarVoiceAttachAudioTooltip => 'Durdur ve ses olarak ekle';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => 'Kaydı gönder';
+  String get chatInputBarVoiceAttachAudioTooltip => 'Kaydı ses eki olarak ekle';
 
   @override
   String get chatInputBarVoiceSavingAudio => 'Ses kaydediliyor…';
@@ -20245,6 +20240,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ryanVoiceUse => 'Kaydet ve kullan';
 
   @override
+  String get ryanVoiceUseBundled => 'Kullan';
+
+  @override
   String get ryanVoicePreviewFailed =>
       'Önizleme oynatılamadı. MiMo anahtarını ve adresini kontrol edin.';
 
@@ -20409,6 +20407,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get creationDefaultImageEditHelp =>
       'Görselleri düzenlemek veya referans görselden üretmek için kullanılır. Otomatik ayar uyumlu bir model seçer.';
+
+  @override
+  String get automaticChatMediaTitle => 'Otomatik görsel ve video oluşturma';
+
+  @override
+  String get automaticChatMediaHint =>
+      'Sohbet modeli istemi yazar, varsayılan görsel veya video modelini çağırır ve sonucu bu sohbette gösterir.';
+
+  @override
+  String get automaticChatMediaInherit => 'Genel ayarları izle';
 
   @override
   String get automaticToolsTitle => 'Otomatik araç seçimi';
@@ -20688,25 +20696,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ryanConversationShowModel => 'Modeli göster';
 
   @override
-  String get ryanSystemSettings => 'Sistem ayarları';
+  String get ryanThemePalette => 'Renk paleti';
+
+  @override
+  String get ryanPersonalTheme => 'Kişisel temalar';
 
   @override
   String get ryanSystemWallpaper => 'Arayüz arka planı';
-
-  @override
-  String get ryanSystemStylePresets => 'Hazır stiller';
-
-  @override
-  String get ryanSystemStyleMist => 'Mavi sis';
-
-  @override
-  String get ryanSystemStyleSand => 'Sıcak kum';
-
-  @override
-  String get ryanSystemStyleForest => 'Orman yeşili';
-
-  @override
-  String get ryanSystemStyleDusk => 'Mor alacakaranlık';
 
   @override
   String get ryanPersonalizationReset => 'Varsayılan görünümü geri yükle';
@@ -20714,4 +20710,19 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get ryanPersonalizationResetDescription =>
       'Sohbet arka planı, balonlar, yazı tipleri, metin renkleri, avatar görünürlüğü ve arayüz görünümü varsayılanlara döner. Sohbete özel ayarlar korunur.';
+
+  @override
+  String get ryanInterfaceSectionColor => 'Bölüm kartı rengi';
+
+  @override
+  String get ryanDisplayReset => 'Arayüz ayarlarını sıfırla';
+
+  @override
+  String get ryanDisplayResetDone => 'Arayüz ayarları varsayılana döndürüldü';
+
+  @override
+  String get ryanDisplayResetFailed => 'Arayüz ayarları sıfırlanamadı';
+
+  @override
+  String get ryanFontSize => 'Yazı boyutu';
 }

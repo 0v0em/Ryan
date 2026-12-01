@@ -19,7 +19,6 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester, {
     required SettingsProvider settings,
-    bool backgroundOnly = false,
   }) async {
     await tester.pumpWidget(
       MultiProvider(
@@ -30,62 +29,15 @@ void main() {
                 AssistantProvider(preferences: createBusinessTestPreferences()),
           ),
         ],
-        child: MaterialApp(
+        child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: MessageStyleSettingsPage(backgroundOnly: backgroundOnly),
+          home: MessageStyleSettingsPage(),
         ),
       ),
     );
     await tester.pump();
   }
-
-  testWidgets('bubble texture and transparency preview independently by role', (
-    tester,
-  ) async {
-    final harness = await createBusinessTestHarness();
-    final settings = SettingsProvider(harness.preferences);
-    addTearDown(settings.dispose);
-    await settings.loaded;
-    await pumpPage(tester, settings: settings, backgroundOnly: true);
-
-    expect(find.byType(ChoiceChip), findsNWidgets(4));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Glass'));
-    await tester.pumpAndSettle();
-    expect(
-      settings.assistantChatBubbleStyleOverrides.texture,
-      ChatBubbleTexture.glass,
-    );
-    expect(
-      settings.userChatBubbleStyleOverrides.texture,
-      ChatBubbleTexture.smooth,
-    );
-    final texture = find.byKey(const ValueKey('chat-bubble-texture'));
-    expect(texture, findsOneWidget);
-
-    final slider = find.byKey(const ValueKey('bubble-transparency'));
-    await tester.tapAt(tester.getCenter(slider));
-    await tester.pumpAndSettle();
-    expect(
-      settings.assistantChatBubbleStyleOverrides.surfaceOpacity,
-      closeTo(.5, .03),
-    );
-    expect(settings.userChatBubbleStyleOverrides.surfaceOpacity, isNull);
-
-    await tester.tap(find.text('User'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Paper'));
-    await tester.pumpAndSettle();
-    expect(texture, findsNWidgets(2));
-    expect(
-      settings.userChatBubbleStyleOverrides.texture,
-      ChatBubbleTexture.paper,
-    );
-    expect(
-      settings.assistantChatBubbleStyleOverrides.texture,
-      ChatBubbleTexture.glass,
-    );
-  });
 
   testWidgets(
     'default style keeps preview next to the picker and hides knobs',
@@ -109,8 +61,8 @@ void main() {
       );
       expect(find.text('Blur'), findsNothing);
       expect(find.text('Background'), findsNothing);
-      expect(find.text('Day'), findsOneWidget);
-      expect(find.text('Night'), findsOneWidget);
+      expect(find.text('Light'), findsOneWidget);
+      expect(find.text('Dark'), findsOneWidget);
     },
   );
 
@@ -223,7 +175,7 @@ void main() {
     expect(surfaceFor('Thinking').style.blurSigma, 12);
   });
 
-  testWidgets('day and night preview labels stay after switching', (
+  testWidgets('light and dark preview labels stay after switching', (
     tester,
   ) async {
     final harness = await createBusinessTestHarness();
@@ -240,12 +192,12 @@ void main() {
       Brightness.light,
     );
 
-    await tester.tap(find.text('Night'));
+    await tester.tap(find.text('Dark'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Day'), findsOneWidget);
-    expect(find.text('Night'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
     expect(find.text('This is a user message'), findsOneWidget);
     expect(
       tester

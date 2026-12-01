@@ -3353,19 +3353,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatInputBarVoiceCancelTooltip => '録音を破棄';
 
   @override
-  String get chatInputBarVoiceStopTooltip => '停止して入力に文字起こし';
-
-  @override
-  String get chatInputBarVoiceSendTooltip => '文字起こしして送信';
+  String get chatInputBarVoiceStopTooltip => '文字に起こして入力欄に入れる';
 
   @override
   String get chatInputBarVoiceTranscribing => '認識中…';
 
   @override
-  String get chatInputBarVoiceAttachAudioTooltip => '停止して音声として添付';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => '録音送信';
+  String get chatInputBarVoiceAttachAudioTooltip => '録音を添付する';
 
   @override
   String get chatInputBarVoiceSavingAudio => 'オーディオを保存しています…';
@@ -19630,6 +19624,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ryanVoiceUse => '保存して使う';
 
   @override
+  String get ryanVoiceUseBundled => '使用する';
+
+  @override
   String get ryanVoicePreviewFailed =>
       '試聴できませんでした。MiMo のキーとサービス URL を確認してください。';
 
@@ -19790,6 +19787,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get creationDefaultImageEditHelp =>
       '画像の編集や参照画像を使った生成に使用します。自動にすると対応するモデルが選ばれます。';
+
+  @override
+  String get automaticChatMediaTitle => '画像と動画の自動生成';
+
+  @override
+  String get automaticChatMediaHint =>
+      'チャットモデルがプロンプトを作成し、既定の画像または動画モデルを呼び出して、結果をこのチャットに表示します。';
+
+  @override
+  String get automaticChatMediaInherit => 'グローバル設定に従う';
 
   @override
   String get automaticToolsTitle => 'ツールの自動選択';
@@ -20057,25 +20064,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ryanConversationShowModel => 'モデルを表示';
 
   @override
-  String get ryanSystemSettings => 'システム設定';
+  String get ryanThemePalette => 'カラーパレット';
+
+  @override
+  String get ryanPersonalTheme => 'パーソナルテーマ';
 
   @override
   String get ryanSystemWallpaper => '画面の背景';
-
-  @override
-  String get ryanSystemStylePresets => 'プリセット';
-
-  @override
-  String get ryanSystemStyleMist => '青い霧';
-
-  @override
-  String get ryanSystemStyleSand => '暖かな砂色';
-
-  @override
-  String get ryanSystemStyleForest => '森の緑';
-
-  @override
-  String get ryanSystemStyleDusk => '紫の夕暮れ';
 
   @override
   String get ryanPersonalizationReset => '外観を初期設定に戻す';
@@ -20083,4 +20078,19 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ryanPersonalizationResetDescription =>
       'チャット背景、吹き出し、フォント、文字色、アバター表示、画面の外観を初期設定に戻します。チャットごとの設定は保持されます。';
+
+  @override
+  String get ryanInterfaceSectionColor => 'セクションカードの色';
+
+  @override
+  String get ryanDisplayReset => '画面設定をリセット';
+
+  @override
+  String get ryanDisplayResetDone => '画面設定を初期状態に戻しました';
+
+  @override
+  String get ryanDisplayResetFailed => '画面設定をリセットできませんでした';
+
+  @override
+  String get ryanFontSize => '文字サイズ';
 }
