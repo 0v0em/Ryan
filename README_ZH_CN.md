@@ -1,10 +1,12 @@
 <div align="center">
 
-<img src="assets/app_icon.png" alt="Kelivo" width="112" />
+<img src="assets/vio_app_icon.png" alt="Ryan" width="112" />
 
-# Kelivo
+# Ryan
 
 **开源的 LLM 客户端，覆盖手机与桌面。**
+
+[下载 Ryan Android 版](https://ryan-android-10019-download.glassytapioca.chatgpt.site)
 
 一个应用接入所有主流模型，给模型一个能真正做事的工作区，数据始终留在你自己的设备上。
 
