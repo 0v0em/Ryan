@@ -72,15 +72,10 @@ class BottomToolsSheet extends StatelessWidget {
     }) {
       return Expanded(
         child: IosCardPress(
-          baseColor: attachmentsOnly
-              ? Theme.of(context).colorScheme.surfaceContainerHigh
-              : Colors.transparent,
+          baseColor: Colors.transparent,
           borderRadius: BorderRadius.circular(22),
           pressedScale: 0.98,
-          padding: EdgeInsets.symmetric(
-            horizontal: 6,
-            vertical: attachmentsOnly ? 18 : 14,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
           onTap: onTap,
           child: Center(
             child: Column(
@@ -90,19 +85,16 @@ class BottomToolsSheet extends StatelessWidget {
                   icon,
                   size: 25,
                   color: Theme.of(context).colorScheme.onSurface,
-                  semanticLabel: attachmentsOnly ? label : null,
                 ),
-                if (!attachmentsOnly) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: AppFontWeights.semibold,
-                    ),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: AppFontWeights.semibold,
                   ),
-                ],
+                ),
               ],
             ),
           ),

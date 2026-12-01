@@ -166,6 +166,7 @@ class PageSwipeGesture extends StatefulWidget {
     required this.child,
     this.onCancel,
     this.canStart,
+    this.supportedDevices,
     this.dragStartBehavior = DragStartBehavior.down,
   });
 
@@ -174,6 +175,7 @@ class PageSwipeGesture extends StatefulWidget {
   final GestureDragEndCallback onEnd;
   final GestureDragCancelCallback? onCancel;
   final bool Function(double x)? canStart;
+  final Set<PointerDeviceKind>? supportedDevices;
   final DragStartBehavior dragStartBehavior;
   final Widget child;
 
@@ -201,6 +203,7 @@ class _PageSwipeGestureState extends State<PageSwipeGesture> {
           _PageEdgeDrag.new,
           (recognizer) {
             recognizer.allowStart = widget.canStart;
+            recognizer.supportedDevices = widget.supportedDevices;
             recognizer.dragStartBehavior = widget.dragStartBehavior;
             recognizer.onStart = (details) {
               _active = widget;

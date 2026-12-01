@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import '../../../shared/widgets/ios_date_picker.dart';
 import '../widgets/custom_theme_widgets.dart';
@@ -9,7 +10,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
 
@@ -1972,7 +1972,7 @@ class _CreationStorageDetailState extends State<_CreationStorageDetail> {
               children: [
                 Center(
                   child: IosTextButton(
-                    label: DateFormat('yy MM dd', 'en').format(date),
+                    label: formatDisplayDay(context, date),
                     fontSize: 16,
                     onPressed: _deleting
                         ? null
@@ -3530,9 +3530,7 @@ class _AttachmentStatus extends StatelessWidget {
         ? l10n.storageSpaceImageInUse
         : pending != null
         ? l10n.storageAttachmentPending(
-            MaterialLocalizations.of(
-              context,
-            ).formatMediumDate(pending.toLocal()),
+            formatDisplayDate(context, pending.toLocal()),
           )
         : l10n.storageAttachmentUnused;
     return GestureDetector(
@@ -3671,7 +3669,7 @@ class _FileRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${fmtBytes(entry.bytes)} · ${_fmtTime(entry.modifiedAt)}',
+                    '${fmtBytes(entry.bytes)} · ${formatDisplayTimestamp(context, entry.modifiedAt.toLocal())}',
                     style: TextStyle(
                       fontSize: 12,
                       color: cs.onSurface.withValues(alpha: 0.65),
@@ -3687,16 +3685,6 @@ class _FileRow extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static String _fmtTime(DateTime dt) {
-    final local = dt.toLocal();
-    final y = local.year.toString().padLeft(4, '0');
-    final m = local.month.toString().padLeft(2, '0');
-    final d = local.day.toString().padLeft(2, '0');
-    final hh = local.hour.toString().padLeft(2, '0');
-    final mm = local.minute.toString().padLeft(2, '0');
-    return '$y-$m-$d $hh:$mm';
   }
 }
 

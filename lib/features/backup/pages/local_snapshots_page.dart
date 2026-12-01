@@ -1,9 +1,9 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/database/startup_failure_report.dart' show formatBytes;
@@ -450,7 +450,7 @@ class _LocalSnapshotsPageState extends State<LocalSnapshotsPage> {
 String _whenLabel(BuildContext context, LocalCopy copy) {
   final at = copy.createdAt?.toLocal();
   if (at == null) return '—';
-  return DateFormat('yyyy-MM-dd HH:mm').format(at);
+  return formatDisplayTimestamp(context, at);
 }
 
 Future<T?> _pickOption<T>(
@@ -786,7 +786,7 @@ class _StatusLine extends StatelessWidget {
   }
 
   static String _relative(BuildContext context, DateTime at) =>
-      DateFormat('yyyy-MM-dd HH:mm').format(at.toLocal());
+      formatDisplayTimestamp(context, at.toLocal());
 }
 
 class _EmptyState extends StatelessWidget {

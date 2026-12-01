@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -1552,7 +1553,7 @@ class FileBrowserState extends State<FileBrowser> {
                                         _relativeMtime(
                                           entry.modified,
                                           l10n,
-                                          MaterialLocalizations.of(context),
+                                          context,
                                         ),
                                         style: TextStyle(
                                           fontSize: 12,
@@ -1766,8 +1767,7 @@ class _FileRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final loc = MaterialLocalizations.of(context);
-    final meta = _metaLabel(context, loc, l10n);
+    final meta = _metaLabel(context, l10n);
     final cs = Theme.of(context).colorScheme;
     final more = onMore;
     final row = IosNavRow(
@@ -1820,12 +1820,8 @@ class _FileRow extends StatelessWidget {
     );
   }
 
-  String _metaLabel(
-    BuildContext context,
-    MaterialLocalizations loc,
-    AppLocalizations l10n,
-  ) {
-    final mtime = _relativeMtime(entry.modified, l10n, loc);
+  String _metaLabel(BuildContext context, AppLocalizations l10n) {
+    final mtime = _relativeMtime(entry.modified, l10n, context);
     if (entry.isDirectory) {
       final count = entry.childCount;
       if (count != null) {
@@ -1840,7 +1836,7 @@ class _FileRow extends StatelessWidget {
 String _relativeMtime(
   DateTime modified,
   AppLocalizations l10n,
-  MaterialLocalizations loc,
+  BuildContext context,
 ) {
   final local = modified.toLocal();
   final diff = DateTime.now().difference(local);
@@ -1848,7 +1844,7 @@ String _relativeMtime(
   if (diff.inHours < 1) return l10n.workspaceFilesMinutesAgo(diff.inMinutes);
   if (diff.inDays < 1) return l10n.workspaceFilesHoursAgo(diff.inHours);
   if (diff.inDays < 7) return l10n.workspaceFilesDaysAgo(diff.inDays);
-  return loc.formatMediumDate(local);
+  return formatDisplayDate(context, local);
 }
 
 String _safeFileName(String name) {

@@ -2519,6 +2519,11 @@ void main() {
       );
       final earlier = find.byKey(ValueKey(DateTime(2025, 1, 2)));
       final later = find.byKey(ValueKey(DateTime(2025, 1, 5)));
+      final dateButton = find.descendant(
+        of: later,
+        matching: find.byType(IosCardPress),
+      );
+      expect(tester.getCenter(dateButton).dx, closeTo(195, 1));
       expect(
         tester.getTopLeft(later).dy,
         lessThan(tester.getTopLeft(earlier).dy),

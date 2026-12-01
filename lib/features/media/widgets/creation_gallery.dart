@@ -6,7 +6,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -26,6 +25,7 @@ import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../shared/widgets/sliding_segmented_tabs.dart';
 import '../../../theme/app_font_weights.dart';
+import '../../../utils/display_date.dart';
 import '../providers/media_creation_controller.dart';
 import 'creation_lightbox.dart';
 import 'creation_controls.dart';
@@ -282,33 +282,42 @@ class CreationGalleryState extends State<CreationGallery> {
     );
   }
 
-  Widget _buildGalleryDate(DateTime date, AppLocalizations labels) {
-    final today = DateUtils.dateOnly(DateTime.now());
-    final yesterday = DateUtils.addDaysToDate(today, -1);
-    final prefix = date == today
-        ? labels.sideDrawerDateToday
-        : date == yesterday
-        ? labels.sideDrawerDateYesterday
-        : null;
-    final text = DateFormat.yMMMMd(
-      Localizations.localeOf(context).toString(),
-    ).format(date);
-    return IosCardPress(
+  Widget _buildGalleryDate(DateTime date) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
       key: ValueKey(date),
-      onTap: () => _chooseGalleryDay(date),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              prefix == null ? text : '$prefix · $text',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontWeight: AppFontWeights.semibold),
-            ),
+      child: IosCardPress(
+        onTap: () => _chooseGalleryDay(date),
+        baseColor: colors.surfaceContainerHighest.withValues(alpha: .55),
+        borderRadius: BorderRadius.circular(24),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Flexible(
+                child: Text(
+                  formatDisplayDay(context, date),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: AppFontWeights.semibold,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Icon(
+                Lucide.ChevronDown,
+                size: 14,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
           ),
-          const Icon(Lucide.ChevronDown, size: 16),
-        ],
+        ),
       ),
     );
   }
@@ -868,7 +877,7 @@ class CreationGalleryState extends State<CreationGallery> {
                   final cell = dated == null
                       ? cellIndex
                       : dated.cells[cellIndex];
-                  if (cell is DateTime) return _buildGalleryDate(cell, l10n);
+                  if (cell is DateTime) return _buildGalleryDate(cell);
                   if (cell is! int) {
                     return Align(
                       alignment: AlignmentDirectional.centerStart,

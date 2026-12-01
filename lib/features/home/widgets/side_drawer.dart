@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import '../../../shared/widgets/floating_panel.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/app_brand.dart';
@@ -14,6 +15,7 @@ import 'conversation_rename_dialog.dart';
 import 'user_avatar_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/rendering.dart' show MatrixUtils;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform, listEquals;
 import 'package:http/http.dart' as http;
@@ -35,7 +37,6 @@ import '../../../core/models/assistant.dart';
 import '../../chat/pages/chat_history_page.dart';
 import '../../../desktop/chat_history_dialog.dart';
 import 'dart:math' as math;
-import 'package:intl/intl.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/snackbar.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -43,6 +44,7 @@ import 'package:animations/animations.dart';
 import 'dart:ui' as ui;
 import '../../../shared/widgets/ios_checkbox.dart';
 import '../../../shared/widgets/ios_tactile.dart';
+import '../../../shared/widgets/anchored_popover.dart';
 import '../../../shared/widgets/page_swipe_navigation.dart';
 import '../../../core/services/haptics.dart';
 import '../../../desktop/desktop_context_menu.dart';
@@ -201,6 +203,8 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
   final _selectionRowKeys = <String, GlobalKey>{};
 
   bool _selectionMode = false;
+  bool _renamingSelection = false;
+  final _selectionMenu = OverlayPortalController();
   bool _copyingSelection = false;
   bool _sharingSelection = false;
   final Set<String> _selectedConversationIds = <String>{};
@@ -661,22 +665,33 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     if (!mounted) return;
     setState(() {
       _selectionMode = true;
+      _renamingSelection = false;
       _selectedConversationIds.clear();
       if (seedId != null) _selectedConversationIds.add(seedId);
       _selectionAssistantId = context
           .read<AssistantProvider>()
           .currentAssistantId;
     });
+    _selectionMenu.show();
   }
 
   void _exitSelectionMode() {
     if (!_selectionMode) return;
     setState(() {
       _selectionMode = false;
+      _renamingSelection = false;
       _selectedConversationIds.clear();
       _selectionRowKeys.clear();
       _selectionAssistantId = null;
     });
+    _selectionMenu.hide();
+  }
+
+  Future<void> _renameSelectedRow(BuildContext context, String id) async {
+    await showConversationRenameDialog(context, id);
+    if (mounted && _renamingSelection) {
+      setState(() => _renamingSelection = false);
+    }
   }
 
   void _toggleConversationSelected(String id) {
@@ -765,7 +780,10 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     });
   }
 
-  Widget _conversationGroupHeader(BuildContext context) {
+  Widget _conversationGroupHeader(
+    BuildContext context,
+    List<_SidebarRow> rows,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     return Padding(
@@ -781,28 +799,53 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
                 Expanded(
                   child: _selectionMode
                       ? Text(
-                          l10n.sideDrawerSelectionTitle(
-                            _selectedConversationIds.length,
-                          ),
+                          _renamingSelection
+                              ? l10n.sideDrawerMenuRename
+                              : l10n.sideDrawerSelectionTitle(
+                                  _selectedConversationIds.length,
+                                ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         )
                       : const SizedBox.shrink(),
                 ),
-                IosIconButton(
-                  key: const ValueKey('conversation-group-actions-pinned'),
-                  icon: Lucide.ListChecks,
-                  size: 18,
-                  minSize: 44,
-                  color: _selectionMode
-                      ? cs.primary
-                      : cs.onSurface.withValues(alpha: .55),
-                  tooltip: _selectionMode
-                      ? l10n.sideDrawerCancel
-                      : l10n.chatMessageWidgetMoreTooltip,
-                  onTap: _selectionMode
-                      ? _exitSelectionMode
-                      : _enterSelectionMode,
+                OverlayPortal.overlayChildLayoutBuilder(
+                  controller: _selectionMenu,
+                  overlayChildBuilder: (context, info) => ListenableBuilder(
+                    listenable: _hostDrawer ?? const AlwaysStoppedAnimation(1),
+                    builder: (context, _) {
+                      if (!_selectionMode ||
+                          _renamingSelection ||
+                          _hostDrawer?.isOpen == false) {
+                        return const SizedBox.shrink();
+                      }
+                      return AnchoredPopoverPosition(
+                        anchor: MatrixUtils.transformRect(
+                          info.childPaintTransform,
+                          Offset.zero & info.childSize,
+                        ),
+                        overlaySize: info.overlaySize,
+                        width: 148,
+                        preferAbove: true,
+                        child: _conversationGroupMenu(context, rows),
+                      );
+                    },
+                  ),
+                  child: IosIconButton(
+                    key: const ValueKey('conversation-group-actions-pinned'),
+                    icon: Lucide.ListChecks,
+                    size: 18,
+                    minSize: 44,
+                    color: _selectionMode
+                        ? cs.primary
+                        : cs.onSurface.withValues(alpha: .55),
+                    tooltip: _selectionMode
+                        ? l10n.sideDrawerCancel
+                        : l10n.chatMessageWidgetMoreTooltip,
+                    onTap: _selectionMode
+                        ? _exitSelectionMode
+                        : _enterSelectionMode,
+                  ),
                 ),
               ],
             ),
@@ -840,9 +883,11 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
         canAct ? () => unawaited(_copySelected()) : null,
       ),
       (
-        Lucide.Trash2,
-        l10n.sideDrawerMenuDelete,
-        canAct ? () => unawaited(_deleteSelected()) : null,
+        Lucide.Pencil,
+        l10n.sideDrawerMenuRename,
+        rows.any((row) => row is _SidebarTileRow)
+            ? () => setState(() => _renamingSelection = true)
+            : null,
       ),
     ];
     return Material(
@@ -852,7 +897,6 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
       borderRadius: BorderRadius.circular(8),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        width: 148,
         child: SingleChildScrollView(
           primary: false,
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1285,22 +1329,6 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
     _closeAssistantPicker();
   }
 
-  String _dateLabel(BuildContext context, DateTime date) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final aDay = DateTime(date.year, date.month, date.day);
-    final diff = today.difference(aDay).inDays;
-    final l10n = AppLocalizations.of(context)!;
-    if (diff == 0) return l10n.sideDrawerDateToday;
-    if (diff == 1) return l10n.sideDrawerDateYesterday;
-    final sameYear = now.year == date.year;
-    final pattern = sameYear
-        ? l10n.sideDrawerDateShortPattern
-        : l10n.sideDrawerDateFullPattern;
-    final fmt = DateFormat(pattern);
-    return fmt.format(date);
-  }
-
   List<_ChatGroup> _groupByDate(List<ChatItem> source) {
     final items = [...source];
     // group by day (truncate time)
@@ -1615,6 +1643,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
       if (_selectionAssistantId != null &&
           _selectionAssistantId != currentAssistantId) {
         _selectionMode = false;
+        _renamingSelection = false;
         _selectedConversationIds.clear();
         _selectionAssistantId = null;
       } else {
@@ -3444,7 +3473,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
         final l10n = AppLocalizations.of(context)!;
         final headerLabel = switch (row.kind) {
           _SidebarHeaderKind.pinned => l10n.sideDrawerPinnedLabel,
-          _SidebarHeaderKind.date => _dateLabel(context, row.dateBucket!),
+          _SidebarHeaderKind.date => formatDisplayDay(context, row.dateBucket!),
         };
         return Padding(
           key: ValueKey((row.kind, row.dateBucket)),
@@ -3487,9 +3516,11 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
         loading: widget.loadingConversationIds.contains(tile.chat.id),
         selectionMode: _selectionMode,
         selected: _selectedConversationIds.contains(tile.chat.id),
-        onToggleSelect: () => _toggleConversationSelected(tile.chat.id),
+        onToggleSelect: _renamingSelection
+            ? () => unawaited(_renameSelectedRow(context, tile.chat.id))
+            : () => _toggleConversationSelected(tile.chat.id),
         onRename: ryanMobile && _selectionMode
-            ? () => showConversationRenameDialog(context, tile.chat.id)
+            ? () => unawaited(_renameSelectedRow(context, tile.chat.id))
             : null,
         onTap: () {
           final keepOpen = context
@@ -3507,7 +3538,7 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
         onDoubleTap: ryanMobile && !_selectionMode
             ? () => unawaited(chatService.togglePinConversation(tile.chat.id))
             : null,
-        onSlideSelect: ryanMobile && _selectionMode
+        onSlideSelect: ryanMobile && _selectionMode && !_renamingSelection
             ? (position) =>
                   _slideSelectRows(visibleRows, tile.chat.id, position)
             : null,
@@ -3591,28 +3622,13 @@ class _SideDrawerState extends State<SideDrawer> with TickerProviderStateMixin {
           ),
         ),
       );
-      return Stack(
-        fit: StackFit.expand,
+      return Column(
         children: [
-          Column(
-            children: [
-              Padding(
-                padding: insets.copyWith(bottom: 0),
-                child: _conversationGroupHeader(context),
-              ),
-              Expanded(child: list),
-            ],
+          Padding(
+            padding: insets.copyWith(bottom: 0),
+            child: _conversationGroupHeader(context, visibleRows),
           ),
-          if (_selectionMode)
-            PositionedDirectional(
-              top: insets.top + 45,
-              bottom: 0,
-              end: insets.right + 2,
-              child: Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: _conversationGroupMenu(context, visibleRows),
-              ),
-            ),
+          Expanded(child: list),
         ],
       );
     }
@@ -3746,18 +3762,11 @@ class _SwipeConversationState extends State<_SwipeConversation> {
     _fraction = 0;
   });
 
-  Future<void> _finishDrag() async {
-    if (_fraction.abs() < _actionThreshold) {
-      _reset();
-      return;
-    }
-
-    final copy = _fraction > 0;
+  Future<void> _commitSwipe(bool copy) async {
     final action = copy ? widget.onCopy : widget.onDelete;
     setState(() {
       _dragging = false;
       _committing = true;
-      _fraction = 0;
     });
     try {
       await action();
@@ -3774,42 +3783,52 @@ class _SwipeConversationState extends State<_SwipeConversation> {
     }
   }
 
+  void _endSwipe() {
+    if (!_committing) _reset();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final reduced = MediaQuery.disableAnimationsOf(context);
+    final width = MediaQuery.sizeOf(context).width;
+    final systemEdges = MediaQuery.systemGestureInsetsOf(context);
+    final leadingEdge = math.max(12.0, systemEdges.left);
+    final trailingEdge = width - math.max(12.0, systemEdges.right);
     return LayoutBuilder(
       builder: (context, bounds) => PageSwipeGesture(
-        canStart: (x) =>
-            !_committing &&
-            x <
-                bounds.maxWidth -
-                    PageSwipePolicy.edgeWidth(
-                      context,
-                      MediaQuery.sizeOf(context).width,
-                      right: true,
-                    ),
-        onStart: (_) => setState(() => _dragging = true),
+        canStart: (x) {
+          final box = context.findRenderObject() as RenderBox;
+          final globalX = box.localToGlobal(Offset(x, 0)).dx;
+          return globalX >= leadingEdge && globalX < trailingEdge;
+        },
+        // The row owns the drag from its starting position even while it moves.
+        onStart: (_) {
+          if (!_committing) setState(() => _dragging = true);
+        },
         onUpdate: (details) {
+          if (!_dragging || _committing) return;
           final delta = details.primaryDelta ?? 0;
           final next = (_fraction + delta / bounds.maxWidth).clamp(-1.0, 1.0);
-          if (_fraction.abs() < _actionThreshold &&
-              next.abs() >= _actionThreshold) {
-            Haptics.light();
-          }
           setState(() => _fraction = next);
+          if (next.abs() >= _actionThreshold) {
+            Haptics.light();
+            unawaited(_commitSwipe(next > 0));
+          }
         },
-        onEnd: (_) => unawaited(_finishDrag()),
-        onCancel: _reset,
+        onEnd: (_) => _endSwipe(),
+        onCancel: _endSwipe,
         child: TweenAnimationBuilder<double>(
-          tween: Tween(
-            end: _fraction.clamp(-_actionThreshold, _actionThreshold),
-          ),
-          duration: _dragging || reduced ? Duration.zero : _slideDuration,
+          tween: Tween(end: _fraction.clamp(-.58, .58)),
+          duration: _dragging || _committing || reduced
+              ? Duration.zero
+              : _slideDuration,
           curve: Curves.easeOutCubic,
           child: IgnorePointer(ignoring: _committing, child: widget.child),
           builder: (context, fraction, child) {
             final copy = fraction > 0;
+            final actionColor = copy ? colors.primary : colors.error;
+            final glow = Color.lerp(actionColor, Colors.white, .56)!;
             return ClipRect(
               child: Stack(
                 children: [
@@ -3827,7 +3846,7 @@ class _SwipeConversationState extends State<_SwipeConversation> {
                       width: bounds.maxWidth * fraction.abs(),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: copy ? colors.primary : colors.error,
+                          color: Color.lerp(actionColor, Colors.black, .24),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Align(
@@ -3847,24 +3866,52 @@ class _SwipeConversationState extends State<_SwipeConversation> {
                     ),
                   Transform.translate(
                     offset: Offset(bounds.maxWidth * fraction, 0),
-                    child: child,
+                    child: fraction == 0
+                        ? child
+                        : ColorFiltered(
+                            colorFilter: ColorFilter.mode(
+                              Colors.black.withValues(
+                                alpha:
+                                    .28 *
+                                    (fraction.abs() / _actionThreshold).clamp(
+                                      0.0,
+                                      1.0,
+                                    ),
+                              ),
+                              BlendMode.srcATop,
+                            ),
+                            child: child,
+                          ),
                   ),
-                  if (_dragging && fraction != 0)
+                  if ((_dragging || _committing) && fraction != 0)
                     Positioned(
                       key: const ValueKey('conversation-swipe-threshold'),
-                      left: bounds.maxWidth * _actionThreshold - 1,
-                      top: 8,
-                      bottom: 12,
-                      width: 2,
+                      left: bounds.maxWidth * _actionThreshold - 1.25,
+                      top: 6,
+                      bottom: 10,
+                      width: 2.5,
                       child: IgnorePointer(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(1),
-                            color: colors.onSurface.withValues(
-                              alpha: _fraction.abs() >= _actionThreshold
-                                  ? .9
-                                  : .44,
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                glow.withValues(alpha: 0),
+                                glow,
+                                Colors.white,
+                                glow,
+                                glow.withValues(alpha: 0),
+                              ],
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: glow.withValues(alpha: .50),
+                                blurRadius: 8,
+                                spreadRadius: 1.5,
+                              ),
+                            ],
                           ),
                         ),
                       ),

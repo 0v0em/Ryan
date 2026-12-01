@@ -328,7 +328,8 @@ void main() {
               ],
             );
           }
-          if (scenario == _HomeScenario.avatars ||
+          if (scenario == _HomeScenario.drawer ||
+              scenario == _HomeScenario.avatars ||
               scenario == _HomeScenario.personalization) {
             await chat.addMessage(
               conversationId: conversation.id,
@@ -473,10 +474,22 @@ void main() {
             matching: find.byType(EditableText),
           );
           await tester.enterText(composer, 'Saved draft');
+          final focus = tester.widget<EditableText>(composer).focusNode;
+          final l10n = AppLocalizations.of(tester.element(composer))!;
+          await tester.tap(find.byTooltip(l10n.chatComposerAddAttachment));
+          await tester.pumpAndSettle();
+          final attachments = find.byType(BottomSheet);
+          expect(attachments, findsOneWidget);
+          expect(find.text(l10n.ryanAttachmentFiles), findsOneWidget);
+          expect(find.text(l10n.ryanAttachmentPhotos), findsOneWidget);
+          expect(find.text(l10n.ryanAttachmentCamera), findsOneWidget);
+          expect(focus.hasFocus, isTrue);
+          Navigator.of(tester.element(attachments)).pop();
+          await tester.pumpAndSettle();
           await _pumpUntil(
             tester,
             () => chat.composerDrafts!.hasDraft(
-              list.messages.single.conversationId,
+              list.messages.first.conversationId,
             ),
           );
           tester.widget<EditableText>(composer).focusNode.unfocus();
@@ -512,7 +525,7 @@ void main() {
           drawer.jumpTo(0);
           await tester.pump();
           final bubble = find.byKey(
-            ValueKey('user-message-text-bubble:${list.messages.single.id}'),
+            ValueKey('user-message-text-bubble:${list.messages.first.id}'),
           );
           final bubbleSwipe = await tester.startGesture(
             tester.getCenter(bubble),
@@ -522,6 +535,18 @@ void main() {
           expect(drawer.value, greaterThan(0));
           expect(drawer.isOpen, isFalse);
           await bubbleSwipe.up();
+          await tester.pumpAndSettle();
+          expect(drawer.isOpen, isTrue);
+          await drawer.close();
+          await tester.pumpAndSettle();
+          final reply = find.byKey(
+            ValueKey('assistant_${list.messages.last.id}'),
+          );
+          await tester.timedDragFrom(
+            tester.getCenter(reply),
+            const Offset(-90, 0),
+            const Duration(milliseconds: 360),
+          );
           await tester.pumpAndSettle();
           expect(drawer.isOpen, isTrue);
           await drawer.close();
@@ -626,7 +651,6 @@ void main() {
             find.descendant(of: rename, matching: find.byType(TextFormField)),
             '小鲸',
           );
-          final l10n = AppLocalizations.of(tester.element(rename))!;
           await tester.tap(find.text(l10n.sideDrawerOK));
           await _pumpUntil(tester, () => settings.ryanAppAssistantName == '小鲸');
           expect(find.text('小鲸'), findsOneWidget);

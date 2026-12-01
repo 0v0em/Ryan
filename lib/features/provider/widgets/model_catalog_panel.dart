@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -59,7 +60,9 @@ class _ModelCatalogPanelState extends State<ModelCatalogPanel> {
   List<Widget> _statusRows(BuildContext context) {
     final catalog = widget.catalog;
     final l10n = AppLocalizations.of(context)!;
-    final date = formatModelCatalogDate(catalog.generatedAt);
+    final date = catalog.generatedAt != null
+        ? formatDisplayDate(context, catalog.generatedAt!.toUtc())
+        : '—';
     final source = catalog.generatedAt == null
         ? null
         : catalog.isBundled
@@ -140,13 +143,4 @@ class _ModelCatalogPanelState extends State<ModelCatalogPanel> {
       type: NotificationType.error,
     );
   }
-}
-
-String formatModelCatalogDate(DateTime? value) {
-  if (value == null) return '—';
-  final date = value.toUtc();
-  final year = date.year.toString().padLeft(4, '0');
-  final month = date.month.toString().padLeft(2, '0');
-  final day = date.day.toString().padLeft(2, '0');
-  return '$year-$month-$day';
 }

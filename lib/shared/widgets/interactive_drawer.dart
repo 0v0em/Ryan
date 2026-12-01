@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/gestures.dart'
+    show DragStartBehavior, PointerDeviceKind;
 import 'package:flutter/material.dart';
 
 import 'page_swipe_navigation.dart';
@@ -242,7 +243,11 @@ class InteractiveDrawer extends StatefulWidget {
 
   /// Extends the drawer gesture over a single piece of content, in either
   /// horizontal direction. Nested controls can still claim their own gestures.
-  static Widget openSwipeRegion(BuildContext context, Widget child) {
+  static Widget openSwipeRegion(
+    BuildContext context,
+    Widget child, {
+    Set<PointerDeviceKind>? supportedDevices,
+  }) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<_InteractiveDrawerScope>();
     if (scope == null || !scope.allowContentOpenSwipe) return child;
@@ -251,6 +256,7 @@ class InteractiveDrawer extends StatefulWidget {
     var travel = 0.0;
     var direction = 0.0;
     return PageSwipeGesture(
+      supportedDevices: supportedDevices,
       canStart: (_) => drawer._canBeginOpenDrag,
       onStart: (_) {
         drag = drawer.beginOpenDrag();

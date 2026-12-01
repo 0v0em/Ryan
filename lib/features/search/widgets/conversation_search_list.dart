@@ -1,8 +1,8 @@
+import 'package:ryan/utils/display_date.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/database/message_search_index.dart';
@@ -485,24 +485,6 @@ class ConversationSearchListState extends State<ConversationSearchList> {
   }
 }
 
-String _dateLabel(BuildContext context, DateTime date) {
-  final l10n = AppLocalizations.of(context)!;
-  final now = DateTime.now();
-  // Calendar days: a local midnight is not always 24 hours after the last.
-  final days = DateTime.utc(
-    now.year,
-    now.month,
-    now.day,
-  ).difference(DateTime.utc(date.year, date.month, date.day)).inDays;
-  if (days == 0) return l10n.sideDrawerDateToday;
-  if (days == 1) return l10n.sideDrawerDateYesterday;
-  return DateFormat(
-    now.year == date.year
-        ? l10n.sideDrawerDateShortPattern
-        : l10n.sideDrawerDateFullPattern,
-  ).format(date);
-}
-
 class _Row extends StatelessWidget {
   const _Row({
     required this.dense,
@@ -681,7 +663,7 @@ class _Meta extends StatelessWidget {
       height: 16 / 12,
       color: cs.onSurface.withValues(alpha: .46),
     );
-    final label = _dateLabel(context, date);
+    final label = formatDisplayDay(context, date);
     if (assistant == null) return Text(label, style: style);
     return Row(
       mainAxisSize: MainAxisSize.min,

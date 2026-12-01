@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:ryan/core/app_brand.dart';
 import 'package:flutter/cupertino.dart' show CupertinoScrollbar;
 import 'package:flutter/material.dart';
@@ -35,7 +36,7 @@ class UpdateDetailBody extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context);
     final meta = [
-      l.appUpdateDate(DateFormat.MMMd(locale.toString()).format(release.date)),
+      l.appUpdateDate(formatDisplayDate(context, release.date)),
       if (size > 0) updateSize(size),
       if (store) 'App Store',
     ].join(' · ');

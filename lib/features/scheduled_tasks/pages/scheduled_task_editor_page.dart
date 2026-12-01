@@ -1,9 +1,9 @@
+import 'package:ryan/utils/display_date.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
@@ -211,7 +211,7 @@ class _ScheduledTaskEditorPageState extends State<ScheduledTaskEditorPage> {
           ScheduledTargetChoice(
             c.id,
             c.title,
-            DateFormat.yMMMd(l.localeName).format(c.updatedAt),
+            formatDisplayDate(context, c.updatedAt),
           ),
       ],
     );
@@ -241,7 +241,7 @@ class _ScheduledTaskEditorPageState extends State<ScheduledTaskEditorPage> {
           ScheduledTargetChoice(
             m.id,
             m.content.isEmpty ? l.scheduledTasksAttachmentMessage : m.content,
-            DateFormat.Md(l.localeName).add_Hm().format(m.timestamp),
+            formatDisplayTimestamp(context, m.timestamp),
           ),
       ],
     );
@@ -438,7 +438,7 @@ class _ScheduledTaskEditorPageState extends State<ScheduledTaskEditorPage> {
       label: label,
       detailText: date == null
           ? l.scheduledTasksDateUnrestricted
-          : DateFormat.yMMMd(l.localeName).format(date),
+          : formatDisplayDate(context, date),
       trailing: clearable && date != null
           ? IosIconButton(
               icon: LucideIcons.x,
@@ -697,7 +697,7 @@ class _ScheduledTaskEditorPageState extends State<ScheduledTaskEditorPage> {
             child: DesktopScheduledTaskPicker(
               label: date == null
                   ? l.scheduledTasksDateUnrestricted
-                  : DateFormat.yMMMd(l.localeName).format(date),
+                  : formatDisplayDate(context, date),
               leading: const Icon(LucideIcons.calendar, size: 16),
               onTap: () =>
                   _perform(() => _pickDate(date, (value) => setDate(value))),

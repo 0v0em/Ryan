@@ -1,9 +1,9 @@
+import 'package:ryan/utils/display_date.dart';
 import '../../../shared/widgets/floating_panel.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:ryan/theme/app_font_weights.dart';
 import 'package:ryan/theme/app_semantic_colors.dart';
@@ -21,8 +21,6 @@ import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../../shared/widgets/ios_tile_button.dart';
 import '../../../utils/platform_utils.dart';
-
-final DateFormat memoryEntryDateFormat = DateFormat('yyyy-MM-dd');
 
 String memoryTypeLabel(AppLocalizations l10n, MemoryType type) {
   switch (type) {
@@ -1660,7 +1658,7 @@ class MemoryEntryCard extends StatelessWidget {
     final scopeColor = entry.scope == MemoryScope.global
         ? cs.primary
         : cs.onSurface.withValues(alpha: 0.65);
-    final date = memoryEntryDateFormat.format(entry.updatedAt.toLocal());
+    final date = formatDisplayDate(context, entry.updatedAt.toLocal());
     final meta =
         '${l10n.memoryEntryUpdatedAt(date)} · ${memorySourceLabel(l10n, entry.source)}';
 

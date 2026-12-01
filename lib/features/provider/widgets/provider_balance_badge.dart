@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -105,7 +106,7 @@ class _ProviderBalanceBadgeState extends State<ProviderBalanceBadge> {
     return [
       if (updatedAt != null)
         l10n.providerBalanceLastUpdated(
-          material.formatShortDate(updatedAt),
+          formatDisplayDate(context, updatedAt),
           material.formatTimeOfDay(
             TimeOfDay.fromDateTime(updatedAt),
             alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),

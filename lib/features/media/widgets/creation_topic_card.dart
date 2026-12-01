@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'creation_menu.dart';
 import 'creation_controls.dart';
 import 'creation_picker.dart';
@@ -137,15 +138,7 @@ class _CreationTopicCardState extends State<CreationTopicCard> {
     );
     final count = l10n.creationGenerationCount(batches.length);
     final lastActivity = batches.lastOrNull?.createdAt ?? topic.updatedAt;
-    final today = DateTime.now();
-    final date = DateUtils.isSameDay(lastActivity, today)
-        ? l10n.sideDrawerDateToday
-        : DateUtils.isSameDay(
-            lastActivity,
-            DateTime(today.year, today.month, today.day - 1),
-          )
-        ? l10n.sideDrawerDateYesterday
-        : MaterialLocalizations.of(context).formatShortMonthDay(lastActivity);
+    final date = formatDisplayDay(context, lastActivity);
     final subtitle = Text(
       running
           ? (batches.lastOrNull?.mode == MediaMode.video

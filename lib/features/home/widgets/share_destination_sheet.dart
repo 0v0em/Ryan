@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/models/conversation.dart';
@@ -119,9 +120,7 @@ class _ShareDestinationSheetState extends State<ShareDestinationSheet> {
                   item.id,
                   item.title,
                   Lucide.MessageCircle,
-                  subtitle: MaterialLocalizations.of(
-                    context,
-                  ).formatMediumDate(item.updatedAt),
+                  subtitle: formatDisplayDate(context, item.updatedAt),
                 );
               },
             ),

@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -27,8 +28,7 @@ String backupReminderDateTimeLabel(BuildContext context, DateTime? value) {
   final l10n = AppLocalizations.of(context)!;
   if (value == null) return l10n.backupReminderNever;
   final local = value.toLocal();
-  final material = MaterialLocalizations.of(context);
-  return '${material.formatMediumDate(local)} ${TimeOfDay.fromDateTime(local).format(context)}';
+  return formatDisplayTimestamp(context, local);
 }
 
 String backupReminderNextLabel(BuildContext context, DateTime? value) {

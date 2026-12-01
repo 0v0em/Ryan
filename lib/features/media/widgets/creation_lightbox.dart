@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'creation_reference_actions.dart';
 import 'creation_menu.dart';
 import 'creation_controls.dart';
@@ -658,15 +659,12 @@ class _CreationLightboxState extends State<_CreationLightbox>
         ),
       );
     }
-    final material = MaterialLocalizations.of(context);
     final captions = [
       if (topic != null) topic.title,
       if (conversation != null) l10n.creationChatSource(conversation.title),
       if (batch != null) batch.modelId,
       ratio != 'auto' ? ratio : _artworkRatio(item, l10n),
-      if (batch != null) material.formatCompactDate(batch.createdAt),
-      if (batch != null)
-        material.formatTimeOfDay(TimeOfDay.fromDateTime(batch.createdAt)),
+      if (batch != null) formatDisplayTimestamp(context, batch.createdAt),
       if (batch?.source == GenerationSource.edit) l10n.creationEditedResult,
     ];
     return ConstrainedBox(
@@ -1324,7 +1322,6 @@ class _CreationLightboxState extends State<_CreationLightbox>
     GenerationBatchRow? batch,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final material = MaterialLocalizations.of(context);
     final prompt = batch?.prompt ?? '';
     final hasPrompt = prompt.trim().isNotEmpty;
     final customTitle = _media.artworkTitle(item.id);
@@ -1336,8 +1333,7 @@ class _CreationLightboxState extends State<_CreationLightbox>
       if (batch != null && batch.modelId.isNotEmpty) batch.modelId,
       if (width != null && height != null && width > 0 && height > 0)
         '$width × $height',
-      material.formatCompactDate(created),
-      material.formatTimeOfDay(TimeOfDay.fromDateTime(created)),
+      formatDisplayTimestamp(context, created),
     ].join(' · ');
     void copyPrompt() => _copyArtworkPrompt(context, prompt);
     void toggleDetails() =>

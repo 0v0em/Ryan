@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'creation_reference_actions.dart';
 import 'creation_reference_strip.dart';
 import 'creation_menu.dart';
@@ -657,13 +658,7 @@ class _DateDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
-    final now = DateTime.now();
-    final label = DateUtils.isSameDay(date, now)
-        ? l10n.sideDrawerDateToday
-        : DateUtils.isSameDay(date, DateTime(now.year, now.month, now.day - 1))
-        ? l10n.sideDrawerDateYesterday
-        : MaterialLocalizations.of(context).formatShortMonthDay(date);
+    final label = formatDisplayDay(context, date);
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Row(

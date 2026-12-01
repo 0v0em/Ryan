@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -37,9 +38,7 @@ class BinaryFilePreview extends StatelessWidget {
     final desktop = useDesktopWorkspaceLayout(context);
     final stat = file.statSync();
     final modified = stat.modified.toLocal();
-    final loc = MaterialLocalizations.of(context);
-    final modifiedLabel =
-        '${loc.formatMediumDate(modified)} ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(modified))}';
+    final modifiedLabel = formatDisplayTimestamp(context, modified);
     final visual = previewFileTypeStyle(file.path);
     final name = p.basename(file.path);
 

@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'context_dialog.dart';
 import 'compression_error_notice.dart';
 import 'package:flutter/material.dart';
@@ -567,7 +568,7 @@ class _ContextOperationsPanelState extends State<ContextOperationsPanel> {
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                           Text(
-                            '${MaterialLocalizations.of(context).formatShortDate(operation.createdAt.toLocal())} · $status',
+                            '${formatDisplayDate(context, operation.createdAt.toLocal())} · $status',
                             style: TextStyle(
                               fontSize: 12,
                               color: cs.onSurfaceVariant,

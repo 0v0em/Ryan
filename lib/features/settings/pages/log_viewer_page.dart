@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import '../../../shared/widgets/floating_panel.dart';
 import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:convert';
@@ -147,11 +148,6 @@ class _LogViewerPageState extends State<LogViewerPage>
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
-  String _formatDate(DateTime dt) {
-    return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} '
-        '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-  }
-
   void _showLogSettings(BuildContext context) {
     showFloatingPanel(
       context: context,
@@ -222,7 +218,8 @@ class _LogViewerPageState extends State<LogViewerPage>
                         emptyIcon: Lucide.MessagesSquare,
                         emptyText: l10n.logViewerEmpty,
                         formatFileSize: _formatFileSize,
-                        formatDate: _formatDate,
+                        formatDate: (date) =>
+                            formatDisplayTimestamp(context, date),
                         onOpenFile: (file, title) {
                           Navigator.of(context).push(
                             MaterialPageRoute(
@@ -238,7 +235,8 @@ class _LogViewerPageState extends State<LogViewerPage>
                         emptyIcon: Lucide.Globe,
                         emptyText: l10n.logViewerEmpty,
                         formatFileSize: _formatFileSize,
-                        formatDate: _formatDate,
+                        formatDate: (date) =>
+                            formatDisplayTimestamp(context, date),
                         onOpenFile: (file, title) {
                           Navigator.of(context).push(
                             MaterialPageRoute(
@@ -254,7 +252,8 @@ class _LogViewerPageState extends State<LogViewerPage>
                         emptyIcon: Lucide.Terminal,
                         emptyText: l10n.logViewerEmpty,
                         formatFileSize: _formatFileSize,
-                        formatDate: _formatDate,
+                        formatDate: (date) =>
+                            formatDisplayTimestamp(context, date),
                         onOpenFile: (file, title) {
                           Navigator.of(context).push(
                             MaterialPageRoute(

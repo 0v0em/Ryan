@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import 'package:ryan/utils/display_date.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
@@ -425,7 +425,7 @@ class _CompressionTemplateLibraryState
                       padding: const EdgeInsets.only(top: 5),
                       child: Text(
                         l10n.compressionLastUsed(
-                          DateFormat.yMd().format(date.toLocal()),
+                          formatDisplayDate(context, date.toLocal()),
                         ),
                         style: TextStyle(
                           fontSize: 11,

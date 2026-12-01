@@ -39,7 +39,7 @@ String _repeatLabel(ScheduledTask task, AppLocalizations l) {
 }
 
 String _date(DateTime date, AppLocalizations l) =>
-    DateFormat.Md(l.localeName).add_Hm().format(date);
+    DateFormat.yMMMMd(l.localeName).add_Hm().format(date);
 
 /// Controls use Ryan's shared iOS/R3 components on mobile and desktop.
 class ScheduledTasksPage extends StatefulWidget {

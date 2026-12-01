@@ -3065,17 +3065,18 @@ class _HomePageState extends State<HomePage>
   }
 
   void _toggleTools() async {
-    _controller.dismissKeyboard();
+    final mobile = PlatformUtils.isMobileTarget;
+    if (!mobile) _controller.dismissKeyboard();
     final assistantId = context.read<AssistantProvider>().currentAssistantId;
-    await showFloatingPanel(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.overlaySurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return ListenableBuilder(
+    const shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    );
+    Widget buildTools(BuildContext ctx) {
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: mobile ? MediaQuery.viewInsetsOf(ctx).bottom : 0,
+        ),
+        child: ListenableBuilder(
           listenable: _controller,
           builder: (context, _) {
             return SafeArea(
@@ -3104,9 +3105,29 @@ class _HomePageState extends State<HomePage>
               ),
             );
           },
-        );
-      },
-    );
+        ),
+      );
+    }
+
+    if (mobile) {
+      await showModalBottomSheet<void>(
+        context: context,
+        requestFocus: false,
+        isScrollControlled: true,
+        showDragHandle: false,
+        backgroundColor: context.overlaySurface,
+        shape: shape,
+        builder: buildTools,
+      );
+    } else {
+      await showFloatingPanel<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: context.overlaySurface,
+        shape: shape,
+        builder: buildTools,
+      );
+    }
   }
 
   void _showContextManagementSheet() async {

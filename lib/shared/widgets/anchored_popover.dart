@@ -68,7 +68,7 @@ class _AnchoredPopoverState extends State<AnchoredPopover> {
           child: widget.anchorBuilder(context, _toggle),
         ),
       ),
-      overlayBuilder: (context, info) => _PopoverPosition(
+      overlayBuilder: (context, info) => AnchoredPopoverPosition(
         anchor: info.anchorRect,
         overlaySize: info.overlaySize,
         width: widget.width,
@@ -115,7 +115,7 @@ Future<T?> showPositionedPopover<T>(
     transitionBuilder: (_, animation, _, child) =>
         FadeTransition(opacity: animation, child: child),
     pageBuilder: (context, _, _) => LayoutBuilder(
-      builder: (context, constraints) => _PopoverPosition(
+      builder: (context, constraints) => AnchoredPopoverPosition(
         anchor: anchor & Size.zero,
         overlaySize: constraints.biggest,
         width: width,
@@ -125,18 +125,21 @@ Future<T?> showPositionedPopover<T>(
   );
 }
 
-class _PopoverPosition extends StatelessWidget {
-  const _PopoverPosition({
+class AnchoredPopoverPosition extends StatelessWidget {
+  const AnchoredPopoverPosition({
+    super.key,
     required this.anchor,
     required this.overlaySize,
     required this.width,
     required this.child,
+    this.preferAbove = false,
   });
 
   final Rect anchor;
   final Size overlaySize;
   final double width;
   final Widget child;
+  final bool preferAbove;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +159,7 @@ class _PopoverPosition extends StatelessWidget {
         anchor: anchor,
         bounds: bounds,
         width: width,
+        preferAbove: preferAbove,
         direction: Directionality.of(context),
       ),
       child: child,
@@ -188,16 +192,19 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
     required this.bounds,
     required this.width,
     required this.direction,
+    required this.preferAbove,
   });
 
   final Rect anchor;
   final Rect bounds;
   final double width;
   final TextDirection direction;
+  final bool preferAbove;
 
   static const _gap = 6.0;
   double get _above => math.max(0, anchor.top - bounds.top - _gap);
   double get _below => math.max(0, bounds.bottom - anchor.bottom - _gap);
+  bool get _stayAbove => preferAbove && _above > 0;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
@@ -205,7 +212,10 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
     return BoxConstraints(
       minWidth: panelWidth,
       maxWidth: panelWidth,
-      maxHeight: math.min(math.max(0, bounds.height), math.max(_above, _below)),
+      maxHeight: math.min(
+        math.max(0, bounds.height),
+        _stayAbove ? _above : math.max(_above, _below),
+      ),
     );
   }
 
@@ -214,7 +224,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
     final x = direction == TextDirection.ltr
         ? anchor.left
         : anchor.right - childSize.width;
-    final above = childSize.height <= _above || _above >= _below;
+    final above = _stayAbove || childSize.height <= _above || _above >= _below;
     final y = above
         ? anchor.top - _gap - childSize.height
         : anchor.bottom + _gap;
@@ -235,6 +245,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
       anchor != oldDelegate.anchor ||
       bounds != oldDelegate.bounds ||
       width != oldDelegate.width ||
+      preferAbove != oldDelegate.preferAbove ||
       direction != oldDelegate.direction;
 }
 

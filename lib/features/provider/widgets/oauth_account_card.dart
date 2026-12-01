@@ -1,5 +1,5 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/models/provider_oauth.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,9 +10,8 @@ import '../../../shared/widgets/section_card.dart';
 import '../../../theme/app_font_weights.dart';
 import '../../../theme/app_semantic_colors.dart';
 
-String oauthDisplayTime(BuildContext context, DateTime value) => DateFormat.Md(
-  AppLocalizations.of(context)!.localeName,
-).add_Hm().format(value.toLocal());
+String oauthDisplayTime(BuildContext context, DateTime value) =>
+    formatDisplayTimestamp(context, value.toLocal());
 
 class OAuthAccountCard extends StatelessWidget {
   const OAuthAccountCard({

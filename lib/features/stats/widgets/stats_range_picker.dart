@@ -1,7 +1,7 @@
+import 'package:ryan/utils/display_date.dart';
 import '../../../shared/widgets/floating_panel.dart';
 import '../../../utils/platform_utils.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
@@ -251,7 +251,7 @@ class _DateField extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            DateFormat('yyyy-MM-dd').format(date),
+            formatDisplayDate(context, date),
             style: TextStyle(
               color: cs.onSurface.withValues(alpha: 0.9),
               fontSize: 13,

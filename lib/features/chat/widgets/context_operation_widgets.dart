@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import '../../../core/models/carried_original.dart';
 import 'carried_messages_section.dart';
 import '../../../core/models/token_usage.dart';
@@ -234,9 +235,7 @@ class _ContextOperationContentState extends State<ContextOperationContent> {
       _ => l10n.compressContextUnlimited,
     };
     final time = operation.createdAt.toLocal();
-    final timestamp =
-        '${MaterialLocalizations.of(context).formatShortDate(time)} '
-        '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(time))}';
+    final timestamp = formatDisplayTimestamp(context, time);
     final modelName = operation.isCompression && _detailsExpanded
         ? context.select<SettingsProvider?, String?>(
             (settings) =>

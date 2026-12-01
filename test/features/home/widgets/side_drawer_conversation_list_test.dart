@@ -1637,6 +1637,10 @@ void main() {
       expect(ModalRoute.of(drawerContext)!.isCurrent, isTrue);
       expect(find.text(l10n.sideDrawerSelectionTitle(0)), findsOneWidget);
       expect(
+        tester.getBottomLeft(menu).dy,
+        lessThan(tester.getTopLeft(pinnedActions).dy),
+      );
+      expect(
         tester
             .widgetList<Text>(
               find.descendant(of: menu, matching: find.byType(Text)),
@@ -1645,7 +1649,7 @@ void main() {
         [
           l10n.sideDrawerSelectionSelectAll,
           l10n.sideDrawerMenuCopy,
-          l10n.sideDrawerMenuDelete,
+          l10n.sideDrawerMenuRename,
         ],
       );
       expect(find.text(l10n.sideDrawerMenuRegenerateTitle), findsNothing);
@@ -1682,6 +1686,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l10n.sideDrawerSelectionTitle(1)), findsOneWidget);
       await tester.tap(alphaTitle);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.sideDrawerSelectionTitle(2)), findsOneWidget);
+      final renameAction = find.descendant(
+        of: menu,
+        matching: find.text(l10n.sideDrawerMenuRename),
+      );
+      await tester.ensureVisible(renameAction);
+      await tester.tap(renameAction);
+      await tester.pumpAndSettle();
+      expect(menu, findsNothing);
+      await tester.tap(gammaTitle);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextFormField>(find.byType(TextFormField)).initialValue,
+        'Gamma',
+      );
+      await tester.tap(find.widgetWithText(TextButton, l10n.sideDrawerCancel));
       await tester.pumpAndSettle();
       expect(find.text(l10n.sideDrawerSelectionTitle(2)), findsOneWidget);
       await tester.tap(alphaTitle);
@@ -1726,7 +1747,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(l10n.sideDrawerSelectionTitle(3)), findsOneWidget);
-      expect(find.text(l10n.sideDrawerMenuRename), findsNothing);
+      expect(find.text(l10n.sideDrawerMenuRename), findsOneWidget);
 
       await tester.tap(pinnedActions);
       await tester.runAsync(() async {
@@ -1803,16 +1824,24 @@ void main() {
           .ancestor(of: row, matching: find.byType(IosCardPress))
           .first;
       final tileBounds = tester.getRect(tile);
+      final drawerBounds = tester.getRect(find.byType(InteractiveDrawer));
+      await tester.timedDragFrom(
+        Offset(drawerBounds.right - 4, tileBounds.center.dy),
+        Offset(-drawerBounds.width * .55, 0),
+        const Duration(milliseconds: 280),
+      );
+      await tester.pumpAndSettle();
+      expect(drawer.isClosed, isTrue);
+      expect(service.getAllConversations(), hasLength(2));
+      await drawer.open();
+      await tester.pumpAndSettle();
+
       final start = tester.getCenter(row) - const Offset(18, 0);
       final short = await tester.startGesture(start);
       await short.moveBy(Offset(tileBounds.width * .48, 0));
       await tester.pump();
       expect(copyStrip, findsOneWidget);
       expect(tester.getCenter(threshold).dx, closeTo(tileBounds.center.dx, 1));
-      await short.moveBy(Offset(tileBounds.width * .06, 0));
-      await tester.pump();
-      expect(tester.getSize(copyStrip).width, closeTo(tileBounds.width / 2, 1));
-      await short.moveBy(Offset(-tileBounds.width * .06, 0));
       await short.up();
       await tester.pumpAndSettle();
       expect(copyStrip, findsNothing);
@@ -1820,20 +1849,18 @@ void main() {
       expect(service.getAllConversations(), hasLength(2));
 
       final long = await tester.startGesture(start);
-      await long.moveBy(Offset(tileBounds.width * .52, 0));
-      await tester.pump();
-      expect(tester.getSize(copyStrip).width, closeTo(tileBounds.width / 2, 1));
-      expect(service.getAllConversations(), hasLength(2));
       await tester.runAsync(() async {
-        await long.up();
+        await long.moveBy(Offset(tileBounds.width * .52, 0));
         final stop = DateTime.now().add(const Duration(seconds: 3));
         while (service.getAllConversations().length == 2 &&
             DateTime.now().isBefore(stop)) {
           await Future<void>.delayed(const Duration(milliseconds: 20));
         }
       });
-      await tester.pumpAndSettle();
       expect(service.getAllConversations(), hasLength(3));
+      await long.up();
+      await tester.pumpAndSettle();
+      expect(drawer.isOpen, isTrue);
       final copy = service.getAllConversations().singleWhere(
         (conversation) =>
             conversation.id != target.id &&
@@ -1880,17 +1907,22 @@ void main() {
       await tester.pumpAndSettle();
 
       Future<void> swipeToDelete(Finder targetRow) async {
-        final gesture = await tester.startGesture(tester.getCenter(targetRow));
-        await gesture.moveBy(Offset(-tileBounds.width * .52, 0));
+        final card = find
+            .ancestor(of: targetRow, matching: find.byType(IosCardPress))
+            .first;
+        final position = tester.getRect(card).centerRight - const Offset(16, 0);
+        final gesture = await tester.startGesture(position);
+        await gesture.moveBy(Offset(-tileBounds.width * .32, 0));
         await tester.pump();
-        expect(
-          tester.getSize(deleteStrip).width,
-          closeTo(tileBounds.width / 2, 1),
-        );
+        expect(deleteStrip, findsOneWidget);
         expect(threshold, findsOneWidget);
         expect(copyStrip, findsNothing);
+        await tester.runAsync(
+          () => gesture.moveBy(Offset(-tileBounds.width * .20, 0)),
+        );
         await tester.runAsync(gesture.up);
         await tester.pumpAndSettle();
+        expect(drawer.isOpen, isTrue);
       }
 
       Future<void> waitForDeletion(String id) async {

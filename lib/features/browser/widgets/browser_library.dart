@@ -1,5 +1,5 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
@@ -308,17 +308,8 @@ class _BrowserLibraryState extends State<BrowserLibrary> {
         ),
       );
     }
-    final today = DateUtils.dateOnly(DateTime.now());
-    String heading(DateTime visitedAt) {
-      final day = DateUtils.dateOnly(visitedAt.toLocal());
-      if (day == today) return l.browserToday;
-      if (day == today.subtract(const Duration(days: 1))) {
-        return l.browserYesterday;
-      }
-      return DateFormat.yMMMd(
-        Localizations.localeOf(context).toString(),
-      ).format(day);
-    }
+    String heading(DateTime visitedAt) =>
+        formatDisplayDay(context, visitedAt.toLocal());
 
     return SliverList.builder(
       itemCount: items.length,

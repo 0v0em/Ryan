@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import '../../home/widgets/user_avatar_picker.dart';
 import '../../../core/services/skills/skills_service.dart';
 import '../../../core/services/workspace/workspace_tool_metadata.dart';
@@ -20,6 +21,7 @@ import '../../provider/widgets/oauth_message_recovery.dart';
 import 'response_truncation_notice.dart';
 import 'dart:async';
 import 'dart:collection';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:ryan/core/models/conversation_appearance.dart';
 import 'package:ryan/core/models/ryan_chat_fonts.dart';
@@ -64,7 +66,6 @@ import '../../../icons/reasoning_icons.dart';
 import '../../../core/providers/user_provider.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../../../core/providers/assistant_provider.dart';
-import 'package:intl/intl.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/safe_resize_image.dart';
@@ -1449,7 +1450,6 @@ class ChatMessageWidget extends StatefulWidget {
 }
 
 class _ChatMessageWidgetState extends State<ChatMessageWidget> {
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
   final ScrollController _reasoningScroll = ScrollController();
   bool _tickActive = false;
   // Local expand state for inline <think> card (defaults to expanded)
@@ -2279,7 +2279,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                         const SizedBox(height: 2),
                       if (userMessageSettings.showTimestamp)
                         Text(
-                          _dateFormat.format(widget.message.timestamp),
+                          formatDisplayTimestamp(
+                            context,
+                            widget.message.timestamp,
+                            seconds: true,
+                          ),
                           style: TextStyle(
                             fontSize: 11,
                             color: cs.onSurface.withValues(alpha: 0.5),
@@ -3273,6 +3277,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       child: assistantContent,
     );
 
+    final selectableContent = DefaultTextStyle.merge(
+      style: style,
+      child: _withChatTypeface(context, assistantContent),
+    );
+
     return QuoteSourceAnchor(
       message: widget.message,
       source: visualContent,
@@ -3291,10 +3300,17 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                 ? 'assistant_${widget.message.id}'
                 : 'assistant_${widget.message.id}_$contentKey',
           ),
-          child: DefaultTextStyle.merge(
-            style: style,
-            child: _withChatTypeface(context, assistantContent),
-          ),
+          // Android's selectable region otherwise claims a swipe before a
+          // recognizer on the outside of the bubble sees it.
+          child:
+              widget.swipeToOpenDrawer &&
+                  defaultTargetPlatform == TargetPlatform.android
+              ? InteractiveDrawer.openSwipeRegion(
+                  context,
+                  selectableContent,
+                  supportedDevices: const {PointerDeviceKind.touch},
+                )
+              : selectableContent,
         ),
       ),
     );
@@ -3922,7 +3938,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                           ),
                         if (showModelTimestamp)
                           Text(
-                            _dateFormat.format(widget.message.timestamp),
+                            formatDisplayTimestamp(
+                              context,
+                              widget.message.timestamp,
+                              seconds: true,
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               color: cs.onSurface.withValues(alpha: 0.5),

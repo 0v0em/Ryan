@@ -1,3 +1,4 @@
+import 'package:ryan/utils/display_date.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -178,7 +179,7 @@ class _CheckRowState extends State<_CheckRow>
           ? l.workspaceFilesJustNow
           : DateUtils.isSameDay(now, last)
           ? '${l.sideDrawerDateToday} $time'
-          : DateFormat.MMMd(locale.toString()).add_Hm().format(last);
+          : formatDisplayTimestamp(context, last);
       checked = l.appUpdateLastCheck(when);
     }
     final busy = _showSpinner;

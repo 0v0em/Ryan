@@ -4787,6 +4787,10 @@ class _ChatInputBarState extends State<ChatInputBar>
       onTap: _composerLocked ? null : onTap,
     );
 
+    if (widget.onMore case final onMore?) {
+      return TextFieldTapRegion(child: button(onMore));
+    }
+
     final actions = <(IconData, String, VoidCallback?)>[
       (LucideIcons.fileUp400, l10n.ryanAttachmentFiles, widget.onUploadFiles),
       (
@@ -4797,7 +4801,7 @@ class _ChatInputBarState extends State<ChatInputBar>
       (LucideIcons.camera400, l10n.ryanAttachmentCamera, widget.onPickCamera),
     ];
     if (actions.every((action) => action.$3 == null)) {
-      return button(widget.onMore);
+      return button(null);
     }
     return AnchoredPopover(
       key: ValueKey(('attachments', widget.conversationId)),

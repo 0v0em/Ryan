@@ -1,5 +1,5 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:animations/animations.dart';
 import '../../../shared/animations/widgets.dart';
 import '../../../shared/widgets/snackbar.dart';
@@ -395,7 +395,11 @@ class _ConversationCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            _format(context, conversation.updatedAt),
+                            formatDisplayTimestamp(
+                              context,
+                              conversation.updatedAt,
+                              seconds: true,
+                            ),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: cs.onSurface.withValues(alpha: 0.7),
@@ -415,14 +419,6 @@ class _ConversationCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _format(BuildContext context, DateTime dt) {
-    final locale = Localizations.localeOf(context);
-    final fmt = locale.languageCode == 'zh'
-        ? DateFormat('yyyy年M月d日 HH:mm:ss')
-        : DateFormat('yyyy-MM-dd HH:mm:ss');
-    return fmt.format(dt);
   }
 }
 

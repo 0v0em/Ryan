@@ -1,5 +1,5 @@
+import 'package:ryan/utils/display_date.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/database/usage_ledger_repository.dart';
 import '../../../core/models/usage_event.dart';
@@ -180,11 +180,8 @@ class _StatsRequestsViewState extends State<StatsRequestsView> {
     );
   }
 
-  String _time(BuildContext context, DateTime time) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return '${DateFormat.Md(locale).format(time)} '
-        '${DateFormat.Hms(locale).format(time)}';
-  }
+  String _time(BuildContext context, DateTime time) =>
+      formatDisplayTimestamp(context, time, seconds: true);
 
   String? _status(UsageRequestRow row) => switch (row.status) {
     UsageStatus.cancelled => widget.labels.l10n.statsPageRequestStopped,
