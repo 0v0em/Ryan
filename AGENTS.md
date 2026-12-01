@@ -54,8 +54,8 @@ flutter test test/perf/timeline_scroll_bench.dart
 
 ## UI guidelines
 
-- For every UI/UX task, read [.agents/skills/apple-design/SKILL.md](.agents/skills/apple-design/SKILL.md) and its applicable references before changing or reviewing the interface. Follow Apple's Human Interface Guidelines.
-- Apply Liquid Glass on supported frameworks and platforms to floating controls and navigation surfaces. In Flutter, use the framework-supported equivalent, keep content readable in light and dark appearances, and respect accessibility preferences for contrast and motion.
+- **Required for all UI/UX work:** Read [.agents/skills/apple-design/SKILL.md](.agents/skills/apple-design/SKILL.md) and the applicable references before designing, implementing, or reviewing UI changes, including small layout and shared-component changes. Follow Apple's Human Interface Guidelines and adapt platform-specific conventions to the platform being shipped. The complete skill is checked into this repository from [upstream `ab027f0`](https://github.com/dickwu/apple-design-skill/tree/ab027f02f51572fcf494cbc182dd26b888a1d2bd).
+- **Liquid Glass:** On supported frameworks and platforms, adopt Liquid Glass for floating controls and navigation surfaces, not the reading or editing content underneath. In Flutter, use the supported equivalent; fall back to opaque semantic surfaces where glass is unavailable or reduced transparency is preferred. Preserve readability in light and dark appearances, honor accessibility preferences for contrast and motion, and check affected layouts at narrow widths and larger text sizes.
 
 - **Use app-defined widgets** from `lib/shared/widgets/` and `lib/shared/dialogs/` instead of raw Flutter/Material widgets wherever an equivalent exists (e.g. `SectionCard`, `CustomBottomSheet`, `IosFormTextField`, `IosCheckbox`, `InteractiveDrawer`).
 - **BottomSheet**: both Flutter's built-in bottom sheet and `CustomBottomSheet` are fine on mobile. Never use any bottom sheet on desktop — use a dialog or another interaction pattern instead.
