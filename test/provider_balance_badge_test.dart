@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/models/api_keys.dart';
-import 'package:Kelivo/features/provider/widgets/provider_balance_badge.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/models/api_keys.dart';
+import 'package:ryan/features/provider/widgets/provider_balance_badge.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

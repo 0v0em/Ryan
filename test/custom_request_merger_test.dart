@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/services/custom_request_merger.dart';
-import 'package:Kelivo/core/services/model_override_payload_parser.dart';
+import 'package:ryan/core/services/custom_request_merger.dart';
+import 'package:ryan/core/services/model_override_payload_parser.dart';
 
 void main() {
   group('CustomRequestMerger', () {

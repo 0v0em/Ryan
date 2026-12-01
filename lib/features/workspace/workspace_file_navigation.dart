@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/models/workspace_file_owner.dart';
+import 'package:ryan/core/models/workspace_file_owner.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
@@ -24,7 +24,7 @@ import 'workspace_navigation.dart';
 
 Future<FileSystemEntity?> _resolveLinkedEntry(
   BuildContext context,
-  KelivoLink link, {
+  RyanLink link, {
   String? conversationId,
 }) async {
   final chat = context.read<ChatService?>();
@@ -52,8 +52,8 @@ Future<File?> resolveWorkspaceLinkedFile(
   String? link, {
   String? conversationId,
 }) async {
-  final parsed = link == null ? null : KelivoLink.tryParse(link);
-  if (parsed == null || parsed.kind == KelivoLinkKind.terminal) return null;
+  final parsed = link == null ? null : RyanLink.tryParse(link);
+  if (parsed == null || parsed.kind == RyanLinkKind.terminal) return null;
   try {
     final entry = await _resolveLinkedEntry(
       context,
@@ -73,8 +73,8 @@ Future<void> openWorkspaceLinkedFile(
   String? title,
 }) async {
   final l10n = AppLocalizations.of(context)!;
-  final parsed = link == null ? null : KelivoLink.tryParse(link);
-  if (parsed?.kind == KelivoLinkKind.terminal) {
+  final parsed = link == null ? null : RyanLink.tryParse(link);
+  if (parsed?.kind == RyanLinkKind.terminal) {
     WorkspaceNavigation.openTerminal(context, command: parsed!.terminalCommand);
     return;
   }
@@ -104,18 +104,18 @@ Future<void> openWorkspaceLinkedFile(
   }
   if (!context.mounted) return;
   final WorkspaceFileOwner? owner = switch (parsed?.kind) {
-    KelivoLinkKind.workspaceFile
+    RyanLinkKind.workspaceFile
         when workspaceId != null &&
             context.read<WorkspaceProvider?>()?.byId(workspaceId) != null =>
       (kind: WorkspaceFileOwnerKind.workspace, id: workspaceId),
-    KelivoLinkKind.externalFile when parsed?.mountId != null => (
+    RyanLinkKind.externalFile when parsed?.mountId != null => (
       kind: WorkspaceFileOwnerKind.mount,
       id: parsed!.mountId!,
     ),
     _ => null,
   };
   if (entry is File &&
-      parsed?.kind == KelivoLinkKind.workspaceFile &&
+      parsed?.kind == RyanLinkKind.workspaceFile &&
       ['.html', '.htm'].contains(p.extension(entry.path).toLowerCase()) &&
       !Platform.isLinux) {
     try {
@@ -143,8 +143,8 @@ Future<void> openWorkspaceLinkedFile(
       owner: owner,
       readOnly: owner == null,
       source: switch (parsed?.kind) {
-        KelivoLinkKind.chatAttachment => 'attachments',
-        KelivoLinkKind.chatOutput => 'outputs',
+        RyanLinkKind.chatAttachment => 'attachments',
+        RyanLinkKind.chatOutput => 'outputs',
         _ => 'workspace',
       },
     );
@@ -164,7 +164,7 @@ Future<void> openWorkspaceLinkedFile(
 Future<void> _showDirectory(
   BuildContext context,
   Directory directory, {
-  required KelivoLink link,
+  required RyanLink link,
   String? conversationId,
   String? title,
 }) {

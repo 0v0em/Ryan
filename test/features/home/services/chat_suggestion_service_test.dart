@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
-import 'package:Kelivo/core/services/network/provider_http_exception.dart';
-import 'package:Kelivo/features/home/services/chat_suggestion_service.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/services/network/provider_http_exception.dart';
+import 'package:ryan/features/home/services/chat_suggestion_service.dart';
 
 void main() {
   group('ChatSuggestionService.generate', () {

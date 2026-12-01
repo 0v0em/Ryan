@@ -6,13 +6,13 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/database/database_installation_gate.dart';
-import 'package:Kelivo/core/services/backup/local_snapshot_schedule.dart';
-import 'package:Kelivo/core/services/backup/restore_workspace_lock.dart';
-import 'package:Kelivo/core/services/storage/storage_usage_service.dart';
-import 'package:Kelivo/core/services/storage/storage_attachment_usage.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/database_installation_gate.dart';
+import 'package:ryan/core/services/backup/local_snapshot_schedule.dart';
+import 'package:ryan/core/services/backup/restore_workspace_lock.dart';
+import 'package:ryan/core/services/storage/storage_usage_service.dart';
+import 'package:ryan/core/services/storage/storage_attachment_usage.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
   _FakePathProviderPlatform(this.path);

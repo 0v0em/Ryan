@@ -7,7 +7,7 @@
 // Modifications (2026):
 //   - Reduced taps from 97 to 49 (kHalf = 24), halving texture fetch bandwidth.
 //   - Replaced transcendental exp() with incremental IIR Gaussian multiply recurrence.
-// Kelivo: 25 taps per axis (kHalf = 12) for its bounded browser-edge gradients.
+// Ryan: 25 taps per axis (kHalf = 12) for its bounded browser-edge gradients.
 //
 // One axis of a SEPARABLE gaussian, used twice (horizontal then vertical) via
 // ImageFilter.compose to build a full, clean 2-D gaussian in O(σ) work per pass
@@ -36,7 +36,7 @@ out vec4 fragColor;
 // the sampler's bilinear filtering smooths between them — enough for a clean
 // gaussian at the gentle sigmas we use.
 //
-// Kelivo browser edges use sigma <= 10 logical px. Reducing 24 → 12 keeps
+// Ryan browser edges use sigma <= 10 logical px. Reducing 24 → 12 keeps
 // both axes and the gradient intact while nearly halving texture reads.
 // The stride formula
 // max(1, 3σ/kHalf) widens proportionally, keeping ±3σ coverage identical.

@@ -1,15 +1,19 @@
-import 'package:Kelivo/icons/lucide_adapter.dart';
+import 'floating_panel.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import '../../theme/app_heading_style.dart';
 
-import 'package:Kelivo/core/services/haptics.dart';
-import 'package:Kelivo/desktop/desktop_context_menu.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/services/haptics.dart';
+import 'package:ryan/desktop/desktop_context_menu.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+
+import 'anchored_popover.dart';
 
 /// One row in [showMobileActionSheet] / [showAdaptiveActionMenu].
 ///
@@ -38,22 +42,107 @@ class ActionSheetItem {
   final Key? key;
 }
 
+class AnchoredActionMenu extends StatelessWidget {
+  const AnchoredActionMenu({
+    super.key,
+    required this.anchorBuilder,
+    required this.items,
+    this.title,
+    this.width = 240,
+  });
+
+  final Widget Function(BuildContext context, VoidCallback toggle)
+  anchorBuilder;
+  final List<ActionSheetItem> Function() items;
+  final String? title;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => AnchoredPopover(
+    width: width,
+    anchorBuilder: anchorBuilder,
+    panelBuilder: (context, close) => _ActionPopoverContent(
+      title: title,
+      items: items(),
+      onSelected: (item) {
+        close();
+        item.onTap();
+      },
+    ),
+  );
+}
+
+class _ActionPopoverContent extends StatelessWidget {
+  const _ActionPopoverContent({
+    required this.title,
+    required this.items,
+    required this.onSelected,
+  });
+
+  final String? title;
+  final List<ActionSheetItem> items;
+  final ValueChanged<ActionSheetItem> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (title case final label?)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+        ),
+      for (final item in items) ...[
+        if (item.startsGroup) const Divider(height: 12),
+        if (item.groupLabel case final label?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+          ),
+        AnchoredPopoverAction(
+          key: item.key,
+          icon: item.icon,
+          label: item.label,
+          selected: item.checked,
+          destructive: item.destructive,
+          subtitle: item.subtitle,
+          onTap: () => onSelected(item),
+        ),
+      ],
+    ],
+  );
+}
+
 bool _isDesktopPlatform() {
   return defaultTargetPlatform == TargetPlatform.macOS ||
       defaultTargetPlatform == TargetPlatform.windows ||
       defaultTargetPlatform == TargetPlatform.linux;
 }
 
-/// Mobile ⋯ menu matching `showMessageMoreSheet` (overlaySurface, top
-/// radius 20, handle, h48 r14 tiles).
-///
-/// Pops the sheet before invoking [ActionSheetItem.onTap].
+/// Shows a mobile action menu and closes it before running the chosen action.
+/// On Ryan, [anchor] places the menu next to the trigger.
 Future<void> showMobileActionSheet(
   BuildContext context, {
   String? title,
+  Offset? anchor,
   required List<ActionSheetItem> items,
-}) {
-  return showModalBottomSheet<void>(
+}) async {
+  if (AppBrand.isVio && anchor != null) {
+    final item = await showPositionedPopover<ActionSheetItem>(
+      context,
+      globalPosition: anchor,
+      width: 256,
+      builder: (menu) => _ActionPopoverContent(
+        title: title,
+        items: items,
+        onSelected: (item) => Navigator.of(menu).pop(item),
+      ),
+    );
+    if (context.mounted) item?.onTap();
+    return;
+  }
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,
@@ -64,10 +153,7 @@ Future<void> showMobileActionSheet(
   );
 }
 
-/// Desktop: [showDesktopContextMenuAt] with `danger:` from
-/// [ActionSheetItem.destructive]. Mobile: [showMobileActionSheet].
-///
-/// Platform branch matches `message_more_sheet.dart`.
+/// Shows actions near the trigger using the current platform's menu style.
 Future<void> showAdaptiveActionMenu(
   BuildContext context, {
   required Offset anchor,
@@ -93,7 +179,12 @@ Future<void> showAdaptiveActionMenu(
       ],
     );
   }
-  return showMobileActionSheet(context, title: title, items: items);
+  return showMobileActionSheet(
+    context,
+    anchor: anchor,
+    title: title,
+    items: items,
+  );
 }
 
 class _MobileActionSheet extends StatelessWidget {

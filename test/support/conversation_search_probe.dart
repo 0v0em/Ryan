@@ -1,5 +1,5 @@
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/features/search/utils/searchable_text.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/features/search/utils/searchable_text.dart';
 
 /// One conversation as conversation search lists it across every assistant.
 final class ConversationSearchProbe {

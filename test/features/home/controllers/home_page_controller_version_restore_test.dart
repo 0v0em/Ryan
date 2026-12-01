@@ -1,12 +1,12 @@
 import '../../../support/business_test_harness.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/features/home/controllers/home_page_controller.dart';
-import 'package:Kelivo/features/home/controllers/scroll_controller.dart';
-import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/features/home/controllers/home_page_controller.dart';
+import 'package:ryan/features/home/controllers/scroll_controller.dart';
+import 'package:ryan/features/home/widgets/chat_input_bar.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -135,7 +135,7 @@ class _VersionedChatService extends ChatService {
       {
         'id': 'tool-1',
         'name': 'search',
-        'arguments': const {'q': 'Kelivo'},
+        'arguments': const {'q': 'Ryan'},
         'content': 'result',
       },
     ];

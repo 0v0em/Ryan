@@ -1,13 +1,13 @@
 import '../../../support/business_test_harness.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/models/avatar_config.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/search/search_service.dart';
-import 'package:Kelivo/core/services/search/web_fetch_service.dart';
-import 'package:Kelivo/features/provider/widgets/provider_icon_picker.dart';
-import 'package:Kelivo/features/search/pages/search_service_editor_page.dart';
-import 'package:Kelivo/features/search/pages/search_services_page.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/models/avatar_config.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/search/search_service.dart';
+import 'package:ryan/core/services/search/web_fetch_service.dart';
+import 'package:ryan/features/provider/widgets/provider_icon_picker.dart';
+import 'package:ryan/features/search/pages/search_service_editor_page.dart';
+import 'package:ryan/features/search/pages/search_services_page.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -38,7 +38,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('web-fetch-mode-row'));
-    await tester.ensureVisible(row);
+    await tester.scrollUntilVisible(row, 160);
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('web-fetch-mode-bing')), findsNothing);
@@ -83,7 +83,9 @@ void main() {
       expect(tester.getSize(find.byKey(row.key!)).height, 22);
     }
 
-    await tester.tap(find.text('Bing (Local)'));
+    await tester.tap(
+      find.descendant(of: providerRows, matching: find.text('Bing (Local)')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(SearchServiceEditorPage), findsOneWidget);

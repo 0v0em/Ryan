@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:Kelivo/core/models/chat_input_data.dart';
-import 'package:Kelivo/core/services/chat/document_text_extractor.dart';
-import 'package:Kelivo/features/home/services/selected_files_tool.dart';
+import 'package:ryan/core/models/chat_input_data.dart';
+import 'package:ryan/core/services/chat/document_text_extractor.dart';
+import 'package:ryan/features/home/services/selected_files_tool.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _BlockedRead extends DocumentExtractionCache {

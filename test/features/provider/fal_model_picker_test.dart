@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/media/fal_model_discovery.dart';
-import 'package:Kelivo/core/services/media/media_models.dart';
-import 'package:Kelivo/features/provider/widgets/fal_model_picker.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/configurable_avatar.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/media/fal_model_discovery.dart';
+import 'package:ryan/core/services/media/media_models.dart';
+import 'package:ryan/features/provider/widgets/fal_model_picker.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/configurable_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

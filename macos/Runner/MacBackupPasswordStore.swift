@@ -115,7 +115,7 @@ private struct UnlockMaterial: Codable {
     let peer = try P256.KeyAgreement.PublicKey(x963Representation: peerPublicKey)
     let shared = try key.sharedSecretFromKeyAgreement(with: peer)
     return shared.hkdfDerivedSymmetricKey(using: SHA256.self,
-      salt: Data("Kelivo local backup keychain v1".utf8), sharedInfo: Data(account.utf8), outputByteCount: 32)
+      salt: Data("Ryan local backup keychain v1".utf8), sharedInfo: Data(account.utf8), outputByteCount: 32)
   }
 }
 

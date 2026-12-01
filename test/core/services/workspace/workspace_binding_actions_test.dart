@@ -1,5 +1,5 @@
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
-import 'package:Kelivo/core/services/conversation_tool_permissions.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/services/conversation_tool_permissions.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,17 +9,17 @@ import 'package:hive_flutter/hive_flutter.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/workspace/workspace_binding_actions.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/workspace/workspace_binding_actions.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 
 import '../../../support/business_test_harness.dart';
 

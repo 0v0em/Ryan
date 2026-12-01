@@ -1,6 +1,6 @@
-import 'package:Kelivo/shared/widgets/app_selection_area.dart';
-import 'package:Kelivo/shared/widgets/app_text_selection_toolbar.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/app_selection_area.dart';
+import 'package:ryan/shared/widgets/app_text_selection_toolbar.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:markstream/markstream.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

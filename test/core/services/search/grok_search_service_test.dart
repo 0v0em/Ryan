@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:Kelivo/core/services/search/providers/grok_search_service.dart';
-import 'package:Kelivo/core/services/search/search_service.dart';
-import 'package:Kelivo/utils/brand_assets.dart';
+import 'package:ryan/core/services/search/providers/grok_search_service.dart';
+import 'package:ryan/core/services/search/search_service.dart';
+import 'package:ryan/utils/brand_assets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -48,7 +48,7 @@ void main() {
                   'content': [
                     {
                       'type': 'output_text',
-                      'text': 'Kelivo is a Flutter chat client.',
+                      'text': 'Ryan is a Flutter chat client.',
                       'annotations': [
                         {
                           'type': 'url_citation',
@@ -104,7 +104,7 @@ void main() {
         'store': false,
         'stream': false,
       });
-      expect(result.answer, 'Kelivo is a Flutter chat client.');
+      expect(result.answer, 'Ryan is a Flutter chat client.');
       expect(result.items, hasLength(1));
       expect(result.items.single.title, 'Example A');
       expect(result.items.single.url, 'https://example.com/a');
@@ -202,7 +202,7 @@ void main() {
                     'content': [
                       {
                         'type': 'output_text',
-                        'text': 'Kelivo is a Flutter chat client.',
+                        'text': 'Ryan is a Flutter chat client.',
                       },
                     ],
                   },
@@ -222,7 +222,7 @@ void main() {
           serviceOptions: GrokOptions(id: 'grok-1', apiKey: 'xai-test'),
         );
 
-        expect(result.answer, 'Kelivo is a Flutter chat client.');
+        expect(result.answer, 'Ryan is a Flutter chat client.');
         expect(result.items, hasLength(1));
         expect(result.items.single.title, 'https://example.com/a');
         expect(result.items.single.url, 'https://example.com/a');

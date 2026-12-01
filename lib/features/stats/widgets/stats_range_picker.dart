@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import '../../../utils/platform_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +15,7 @@ Future<DateTimeRange?> showStatsRangePicker(
   required DateTimeRange initialRange,
   required DateTime firstDate,
   required DateTime lastDate,
+  bool Function(DateTime)? selectableDay,
 }) {
   // A desktop window never gets a bottom sheet, however narrow it is.
   final isDesktopWidth =
@@ -28,12 +30,13 @@ Future<DateTimeRange?> showStatsRangePicker(
           initialRange: initialRange,
           firstDate: firstDate,
           lastDate: lastDate,
+          selectableDay: selectableDay,
           desktop: true,
         ),
       ),
     );
   }
-  return showModalBottomSheet<DateTimeRange>(
+  return showFloatingPanel<DateTimeRange>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -41,6 +44,7 @@ Future<DateTimeRange?> showStatsRangePicker(
       initialRange: initialRange,
       firstDate: firstDate,
       lastDate: lastDate,
+      selectableDay: selectableDay,
     ),
   );
 }
@@ -50,12 +54,14 @@ class _CustomRangeSheet extends StatefulWidget {
     required this.initialRange,
     required this.firstDate,
     required this.lastDate,
+    this.selectableDay,
     this.desktop = false,
   });
 
   final DateTimeRange initialRange;
   final DateTime firstDate;
   final DateTime lastDate;
+  final bool Function(DateTime)? selectableDay;
   final bool desktop;
 
   @override
@@ -196,8 +202,9 @@ class _CustomRangeSheetState extends State<_CustomRangeSheet> {
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
       initialDate: initial,
+      selectableDay: widget.selectableDay,
     );
-    if (selected == null) return;
+    if (selected == null || !mounted) return;
     final date = StatsDateRange.normalizeDate(selected);
     setState(() {
       if (start) {

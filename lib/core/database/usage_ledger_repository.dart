@@ -288,6 +288,13 @@ class UsageLedgerRepository {
     });
   }
 
+  Future<Set<int>> recordedDays() async {
+    final rows = await _db
+        .customSelect('SELECT DISTINCT local_day FROM usage_day_rows')
+        .get();
+    return {for (final row in rows) row.read<int>('local_day')};
+  }
+
   static ({String where, List<Variable> variables}) _dayRange(
     int? dayStart,
     int? dayEnd, {

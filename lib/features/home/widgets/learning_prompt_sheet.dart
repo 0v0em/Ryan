@@ -1,10 +1,11 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/instruction_injection_provider.dart';
 import '../../../core/models/instruction_injection.dart';
 import '../../../l10n/app_localizations.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 /// Bottom sheet for editing the active instruction injection prompt.
 ///
@@ -136,7 +137,7 @@ Future<void> showLearningPromptSheet(BuildContext context) async {
   if (items.isEmpty) return;
   final target = provider.active ?? items.first;
 
-  await showModalBottomSheet(
+  await showFloatingPanel(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

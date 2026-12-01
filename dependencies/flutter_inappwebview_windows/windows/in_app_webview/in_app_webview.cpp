@@ -18,7 +18,7 @@
 #include "../utils/strconv.h"
 #include "../utils/string.h"
 #include "../webview_environment/webview_environment_manager.h"
-#include "../webview_environment/kelivo_scheme.h"
+#include "../webview_environment/ryan_scheme.h"
 #include "in_app_webview.h"
 #include "in_app_webview_manager.h"
 
@@ -230,7 +230,7 @@ namespace flutter_inappwebview_plugin
     }
     else {
       auto options = Make<CoreWebView2EnvironmentOptions>();
-      registerKelivoScheme(options.Get());
+      registerRyanScheme(options.Get());
       const auto hr = CreateCoreWebView2EnvironmentWithOptions(nullptr, nullptr, options.Get(),
         Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(callback).Get());
       if (FAILED(hr)) finish(hr, "CreateCoreWebView2EnvironmentWithOptions", nullptr, nullptr, nullptr);

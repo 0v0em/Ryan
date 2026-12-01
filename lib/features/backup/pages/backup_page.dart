@@ -1,7 +1,8 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:io';
-import 'package:Kelivo/shared/widgets/ios_time_picker.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/shared/widgets/ios_time_picker.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -39,8 +40,8 @@ import '../widgets/backup_reminder_helpers.dart';
 import '../widgets/backup_scope_tile.dart';
 import '../widgets/backup_encryption_tile.dart';
 import '../widgets/storage_migration_notice_button.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
 import '../../../core/database/startup_failure_report.dart' show formatBytes;
 
 // File size formatter (B, KB, MB, GB)
@@ -70,7 +71,7 @@ class _BackupPageState extends State<BackupPage> {
     final cs = Theme.of(context).colorScheme;
     final body = l10n.backupPageCherryImportWarning;
 
-    return showModalBottomSheet<bool>(
+    return showFloatingPanel<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -373,7 +374,7 @@ class _BackupPageState extends State<BackupPage> {
                         setState(() => _remote = list);
 
                         if (!context.mounted) return;
-                        await showModalBottomSheet(
+                        await showFloatingPanel(
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: context.overlaySurface,
@@ -470,7 +471,7 @@ class _BackupPageState extends State<BackupPage> {
                                 if (!context.mounted) return;
 
                                 // Re-open the sheet by calling the same logic again.
-                                await showModalBottomSheet(
+                                await showFloatingPanel(
                                   context: context,
                                   isScrollControlled: true,
                                   backgroundColor: context.overlaySurface,
@@ -785,7 +786,7 @@ class _BackupPageState extends State<BackupPage> {
                         setState(() => _remoteS3 = list);
 
                         if (!context.mounted) return;
-                        await showModalBottomSheet(
+                        await showFloatingPanel(
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: context.overlaySurface,
@@ -871,7 +872,7 @@ class _BackupPageState extends State<BackupPage> {
                                   setState(() => _remoteS3 = list);
                                 }
                                 if (!context.mounted) return;
-                                await showModalBottomSheet(
+                                await showFloatingPanel(
                                   context: context,
                                   isScrollControlled: true,
                                   backgroundColor: context.overlaySurface,
@@ -1527,7 +1528,7 @@ class _BackupReminderMobileSection extends StatelessWidget {
 Future<void> _showBackupReminderFrequencySheet(BuildContext context) async {
   final l10n = AppLocalizations.of(context)!;
   final provider = context.read<BackupReminderProvider>();
-  final selected = await showModalBottomSheet<int>(
+  final selected = await showFloatingPanel<int>(
     context: context,
     backgroundColor: context.overlaySurface,
     shape: const RoundedRectangleBorder(

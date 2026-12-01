@@ -1,14 +1,14 @@
 abstract final class AppBrand {
   static const name = String.fromEnvironment(
-    'KELIVO_APP_NAME',
-    defaultValue: 'Kelivo',
+    'RYAN_APP_NAME',
+    defaultValue: 'Ryan',
   );
 
   static const isVio = name == 'Ryan' || name == 'vio';
 
   static String displayText(String text) => isVio
       ? text
-            .replaceAll('Kelivo', name)
+            .replaceAll('Ryan', name)
             .replaceAll('@kelivo/fetch', '@ryan/fetch')
       : text;
 

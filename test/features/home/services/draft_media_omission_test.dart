@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/chat_input_data.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/model_spec.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
-import 'package:Kelivo/core/utils/multimodal_input_utils.dart';
-import 'package:Kelivo/features/home/services/message_builder_service.dart';
-import 'package:Kelivo/features/home/services/message_generation_service.dart';
+import 'package:ryan/core/models/chat_input_data.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/model_spec.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/utils/multimodal_input_utils.dart';
+import 'package:ryan/features/home/services/message_builder_service.dart';
+import 'package:ryan/features/home/services/message_generation_service.dart';
 
 ModelSpec _spec(List<Modality> input) =>
     ModelSpec(id: 'm', displayName: 'm', input: input);

@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/long_message_editor.dart';
+import 'package:ryan/shared/widgets/long_message_editor.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../support/android_selection_menu_mock.dart';

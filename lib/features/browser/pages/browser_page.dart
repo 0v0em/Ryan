@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/core/app_brand.dart';
 import '../../side_panel/desktop_side_panel_controller.dart';
 import '../../side_panel/widgets/side_panel_web_loading.dart';
 import '../../../shared/widgets/ios_tile_button.dart';
@@ -44,7 +44,7 @@ import '../browser_management_route.dart';
 import 'browser_desktop_layout.dart';
 import 'browser_mobile_layout.dart';
 import 'browser_management_page.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 enum _BrowserMenu {
   newTab,

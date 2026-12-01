@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/models/model_spec.dart';
-import 'package:Kelivo/core/services/model_spec/model_spec_resolver.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/media/adapters/fal_media.dart';
-import 'package:Kelivo/core/services/media/media_request.dart';
-import 'package:Kelivo/core/services/media/fal_model_discovery.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/models/model_spec.dart';
+import 'package:ryan/core/services/model_spec/model_spec_resolver.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/media/adapters/fal_media.dart';
+import 'package:ryan/core/services/media/media_request.dart';
+import 'package:ryan/core/services/media/fal_model_discovery.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 
-import 'package:Kelivo/core/services/media/media_adapter_resolver.dart';
+import 'package:ryan/core/services/media/media_adapter_resolver.dart';
 import 'video_fixture.dart';
 import '../../../../support/fal_catalog_fixture.dart';
 

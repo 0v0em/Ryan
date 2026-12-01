@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/shared/markdown/highlight_adapter.dart';
+import 'package:ryan/shared/markdown/highlight_adapter.dart';
 
 Iterable<(String, TextStyle)> runs(
   TextSpan span, [
@@ -22,7 +22,7 @@ void main() {
       const source =
           '<html><style>.car { color: red; }</style>\n'
           '<script>for (let x = 0; x <= 2; x++) { console.log("go"); }</script></html>';
-      final span = await const KelivoCodeHighlighter().highlight(
+      final span = await const RyanCodeHighlighter().highlight(
         source,
         language: 'html',
         style: const TextStyle(color: Colors.white),
@@ -46,7 +46,7 @@ void main() {
       '<style>/* comment\ncontinued',
       '<div title="unterminated',
     ]) {
-      final span = await const KelivoCodeHighlighter().highlight(
+      final span = await const RyanCodeHighlighter().highlight(
         source,
         language: 'html',
         style: const TextStyle(),
@@ -61,7 +61,7 @@ void main() {
     () async {
       final source =
           '<html><script>\n${List.filled(1200, 'const label = "中😀";').join('\n')}\n</script></html>';
-      const highlighter = KelivoCodeHighlighter();
+      const highlighter = RyanCodeHighlighter();
       final light = highlighter.highlight(
         source,
         language: 'html',

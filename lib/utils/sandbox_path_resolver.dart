@@ -3,7 +3,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import './app_directories.dart';
-import './kelivo_file_uri.dart';
+import './ryan_file_uri.dart';
 
 /// Resolves persisted absolute file paths that include the iOS sandbox UUID
 /// to the current app container path after an app update.
@@ -32,7 +32,7 @@ class SandboxPathResolver {
   static Future<File?> managedFile(String uri, {String? contentRoot}) async {
     final root = contentRoot ?? _docsDir;
     if (root == null) return null;
-    final path = KelivoFileUri.resolveToAbsolute(uri, root: root);
+    final path = RyanFileUri.resolveToAbsolute(uri, root: root);
     if (path == null) return null;
     try {
       if (await FileSystemEntity.type(path, followLinks: false) !=
@@ -90,10 +90,10 @@ class SandboxPathResolver {
   static String fix(String path) {
     if (path.isEmpty) return path;
 
-    if (KelivoFileUri.isKelivoFileUri(path)) {
+    if (RyanFileUri.isRyanFileUri(path)) {
       final docs = _docsDir;
       if (docs == null || docs.isEmpty) return path;
-      return KelivoFileUri.resolveToAbsolute(path, root: docs) ?? path;
+      return RyanFileUri.resolveToAbsolute(path, root: docs) ?? path;
     }
 
     // Decode file:// percent-escapes before remapping (avoid %20 → %2520).
@@ -110,17 +110,17 @@ class SandboxPathResolver {
     if (docs == null || docs.isEmpty) return raw;
 
     // Determine root and tail to map. Prefer the same structured sandbox
-    // markers as KelivoFileUri.tryEncodeLegacyAbsolutePath, then generic.
+    // markers as RyanFileUri.tryEncodeLegacyAbsolutePath, then generic.
     const subdirs = ['avatars', 'fonts', 'images', 'upload', 'drafts'];
     String? tail; // starts with '/'
     String rootType = 'unknown';
 
-    final encoded = KelivoFileUri.tryEncodeLegacyAbsolutePath(
+    final encoded = RyanFileUri.tryEncodeLegacyAbsolutePath(
       raw,
       allowGenericFallback: false,
     );
     if (encoded != null) {
-      final segs = KelivoFileUri.decodeToSegments(encoded);
+      final segs = RyanFileUri.decodeToSegments(encoded);
       if (segs != null && segs.isNotEmpty) {
         tail = '/${segs.join('/')}';
         rootType = 'structured_legacy';
@@ -265,7 +265,7 @@ class SandboxPathResolver {
   /// UUID paths canonicalize even when [_docsDir] is already set.
   static String canonicalize(String uri) {
     if (uri.isEmpty) return uri;
-    if (KelivoFileUri.isKelivoFileUri(uri)) return uri;
+    if (RyanFileUri.isRyanFileUri(uri)) return uri;
     // Case-insensitive: HTTPS://… must not fall into local-path heuristics.
     final lower = uri.toLowerCase();
     if (lower.startsWith('http://') ||
@@ -276,7 +276,7 @@ class SandboxPathResolver {
 
     // Portable slash path for legacy matching (Windows must still recognize
     // iOS file:///var/mobile/... markers; Uri.toFilePath is host-specific).
-    final portable = KelivoFileUri.toPortableSlashPath(uri);
+    final portable = RyanFileUri.toPortableSlashPath(uri);
     if (portable == null) {
       // Non-local file: / UNC / empty — leave unchanged.
       return uri;
@@ -285,24 +285,24 @@ class SandboxPathResolver {
     final docs = _docsDir;
     if (docs != null && docs.isNotEmpty) {
       // Prefer encode under the live root (case-insensitive on Windows).
-      final underRoot = KelivoFileUri.encodeFromAbsolute(portable, root: docs);
+      final underRoot = RyanFileUri.encodeFromAbsolute(portable, root: docs);
       if (underRoot != null) return underRoot;
       // Also try host-native absolute form when docsDir uses backslashes.
       final native = _decodeFileUri(uri);
       if (native != portable) {
-        final underNative = KelivoFileUri.encodeFromAbsolute(
+        final underNative = RyanFileUri.encodeFromAbsolute(
           native,
           root: docs,
         );
         if (underNative != null) return underNative;
       }
-      return KelivoFileUri.tryEncodeLegacyAbsolutePath(
+      return RyanFileUri.tryEncodeLegacyAbsolutePath(
             portable,
             allowGenericFallback: false,
           ) ??
           portable;
     }
-    return KelivoFileUri.tryEncodeLegacyAbsolutePath(
+    return RyanFileUri.tryEncodeLegacyAbsolutePath(
           portable,
           allowGenericFallback: false,
         ) ??
@@ -318,22 +318,22 @@ class SandboxPathResolver {
   static String? tryRemapRestoredManagedAbsolute(String uri) {
     final docs = _docsDir;
     if (docs == null || docs.isEmpty) return null;
-    if (KelivoFileUri.isKelivoFileUri(uri)) return uri;
+    if (RyanFileUri.isRyanFileUri(uri)) return uri;
     final lower = uri.toLowerCase();
     if (lower.startsWith('http://') ||
         lower.startsWith('https://') ||
         lower.startsWith('data:')) {
       return null;
     }
-    final portable = KelivoFileUri.toPortableSlashPath(uri);
+    final portable = RyanFileUri.toPortableSlashPath(uri);
     if (portable == null) return null;
 
-    final encoded = KelivoFileUri.tryEncodeLegacyAbsolutePath(
+    final encoded = RyanFileUri.tryEncodeLegacyAbsolutePath(
       portable,
       allowGenericFallback: false,
     );
     if (encoded == null) return null;
-    final abs = KelivoFileUri.resolveToAbsolute(encoded, root: docs);
+    final abs = RyanFileUri.resolveToAbsolute(encoded, root: docs);
     if (abs == null) return null;
     try {
       if (File(abs).existsSync()) return encoded;
@@ -374,7 +374,7 @@ class SandboxPathResolver {
   /// Returns `null` when [path] is a non-local `file:` URI.
   static String? resolveForIo(String path) {
     if (path.isEmpty) return path;
-    if (KelivoFileUri.isKelivoFileUri(path)) return fix(path);
+    if (RyanFileUri.isRyanFileUri(path)) return fix(path);
 
     var candidate = path;
     if (path.toLowerCase().startsWith('file:')) {
@@ -406,12 +406,12 @@ class SandboxPathResolver {
   static String? _remapStructuredIfExists(String abs) {
     final docs = _docsDir;
     if (docs == null || docs.isEmpty) return null;
-    final uri = KelivoFileUri.tryEncodeLegacyAbsolutePath(
+    final uri = RyanFileUri.tryEncodeLegacyAbsolutePath(
       abs,
       allowGenericFallback: false,
     );
     if (uri == null) return null;
-    final mapped = KelivoFileUri.resolveToAbsolute(uri, root: docs);
+    final mapped = RyanFileUri.resolveToAbsolute(uri, root: docs);
     if (mapped == null) return null;
     try {
       if (File(mapped).existsSync()) return mapped;

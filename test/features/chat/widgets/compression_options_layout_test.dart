@@ -1,5 +1,5 @@
 import '../../../support/compression_options_pump.dart';
-import 'package:Kelivo/core/models/compress_context_options.dart';
+import 'package:ryan/core/models/compress_context_options.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
@@ -8,20 +8,20 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/chat/compression_templates.dart';
-import 'package:Kelivo/desktop/widgets/desktop_select_dropdown.dart';
-import 'package:Kelivo/features/chat/widgets/compress_context_options_dialog.dart';
-import 'package:Kelivo/features/chat/widgets/compression_controls.dart';
-import 'package:Kelivo/features/chat/widgets/compression_template_library.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/form_sheet.dart';
-import 'package:Kelivo/shared/widgets/ios_form_text_field.dart';
-import 'package:Kelivo/theme/theme_factory.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/chat/compression_templates.dart';
+import 'package:ryan/desktop/widgets/desktop_select_dropdown.dart';
+import 'package:ryan/features/chat/widgets/compress_context_options_dialog.dart';
+import 'package:ryan/features/chat/widgets/compression_controls.dart';
+import 'package:ryan/features/chat/widgets/compression_template_library.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/form_sheet.dart';
+import 'package:ryan/shared/widgets/ios_form_text_field.dart';
+import 'package:ryan/theme/theme_factory.dart';
 import '../../../support/business_test_harness.dart';
 
 void main() {
@@ -42,7 +42,7 @@ void main() {
         late SettingsProvider settings;
         late AssistantProvider assistants;
         late ChatService chat;
-        final capture = Platform.environment['KELIVO_COMPRESSION_PREVIEW_DIR'];
+        final capture = Platform.environment['RYAN_COMPRESSION_PREVIEW_DIR'];
         await tester.runAsync(() async {
           final harness = await createBusinessTestHarness();
           settings = SettingsProvider(harness.preferences);

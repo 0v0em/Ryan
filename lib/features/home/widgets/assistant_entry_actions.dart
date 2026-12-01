@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
@@ -17,8 +18,8 @@ import '../../assistant/pages/assistant_settings_edit_page.dart';
 import '../../assistant/pages/tags_manager_page.dart';
 import '../../assistant/widgets/tags_manager_dialog.dart';
 import '../../assistant/widgets/assistant_copy_dialog.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class AssistantEntryActions {
   const AssistantEntryActions._();
@@ -148,7 +149,7 @@ class AssistantEntryActions {
     final tagProvider = context.read<TagProvider>();
     final hasTag = tagProvider.tagOfAssistant(assistant.id) != null;
 
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: false,
       backgroundColor: context.overlaySurface,

@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import '../widgets/settings_search_target.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,7 +7,7 @@ import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../../../core/services/haptics.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 import '../../../shared/widgets/section_card.dart';
 
 class ThemeAdvancedSettingsPage extends StatelessWidget {

@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/models/auto_retry_options.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
-import 'package:Kelivo/core/services/api/provider_request_headers.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk.dart';
+import 'package:ryan/core/models/auto_retry_options.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/services/api/provider_request_headers.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _ProxyHttpOverrides extends HttpOverrides {

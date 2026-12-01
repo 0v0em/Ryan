@@ -6,7 +6,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val forkBuild = providers.gradleProperty("kelivoForkBuild").orNull == "true"
+val forkBuild = providers.gradleProperty("ryanForkBuild").orNull == "true"
 val abiByFlutterTarget = mapOf(
     "android-arm" to "armeabi-v7a",
     "android-arm64" to "arm64-v8a",
@@ -17,16 +17,16 @@ val forkAbis = providers.gradleProperty("target-platform").orNull
     ?.mapNotNull(abiByFlutterTarget::get)
     ?.takeIf { it.isNotEmpty() }
     ?: abiByFlutterTarget.values.toList()
-val nailongBundle = layout.buildDirectory.dir("nailongVoice")
-val prepareNailongVoice = tasks.register<Exec>("prepareNailongVoice") {
-    val script = rootProject.file("../tool/prepare_nailong_voice.sh")
-    commandLine("bash", script.absolutePath, nailongBundle.get().asFile.absolutePath)
-    inputs.files(script, rootProject.file("../tool/nailong_voice_notice.txt"))
-    outputs.dir(nailongBundle)
+val voiceBundle = layout.buildDirectory.dir("bundledVoice")
+val prepareBundledVoices = tasks.register<Exec>("prepareBundledVoices") {
+    val script = rootProject.file("../tool/prepare_bundled_voices.sh")
+    commandLine("bash", script.absolutePath, voiceBundle.get().asFile.absolutePath)
+    inputs.files(script, rootProject.file("../tool/bundled_voice_notice.txt"))
+    outputs.dir(voiceBundle)
 }
 
 android {
-    namespace = "com.psyche.kelivo"
+    namespace = "com.psyche.ryan"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
     compileOptions {
@@ -36,16 +36,14 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Keep the application ID of installed builds for in-place upgrades.
         applicationId = "com.psyche.kelivo"
         if (forkBuild) applicationIdSuffix = ".fork_0v0em"
-        manifestPlaceholders["kelivoAppLabel"] =
-            if (forkBuild) "Ryan" else "Kelivo"
+        manifestPlaceholders["ryanAppLabel"] = "Ryan"
         manifestPlaceholders["phoneControlServiceLabel"] =
             if (forkBuild) "@string/ryan_phone_control_service_label" else "@string/phone_control_service_label"
-        manifestPlaceholders["kelivoLauncherIcon"] =
-            if (forkBuild) "@mipmap/ic_launcher_vio" else "@mipmap/ic_launcher"
-        manifestPlaceholders["nailongEngineEnabled"] = forkBuild.toString()
+        manifestPlaceholders["ryanLauncherIcon"] = "@mipmap/ic_launcher_vio"
+        manifestPlaceholders["bundledVoiceEnabled"] = forkBuild.toString()
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -79,7 +77,8 @@ android {
     if (forkBuild) {
         sourceSets.getByName("main") {
             kotlin.srcDir("src/ryanVoice/kotlin")
-            assets.srcDir(nailongBundle.map { it.dir("assets") })
+            assets.srcDir("src/ryanVoice/assets")
+            assets.srcDir(voiceBundle.map { it.dir("assets") })
         }
     }
 
@@ -159,12 +158,12 @@ tasks.whenTaskAdded {
 }
 tasks.findByName("preBuild")?.dependsOn("fetchProot")
 if (forkBuild) tasks.matching { it.name == "preBuild" }.configureEach {
-    dependsOn(prepareNailongVoice)
+    dependsOn(prepareBundledVoices)
 }
 
 dependencies {
     if (forkBuild) {
-        implementation(files(nailongBundle.map { it.file("sherpa-onnx.aar") }).builtBy(prepareNailongVoice))
+        implementation(files(voiceBundle.map { it.file("sherpa-onnx.aar") }).builtBy(prepareBundledVoices))
     }
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")

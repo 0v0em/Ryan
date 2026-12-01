@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/models/memory_entry.dart';
-import 'package:Kelivo/core/models/reasoning_request.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/memory/legacy_memory_migration.dart';
-import 'package:Kelivo/core/services/memory/memory_repository.dart';
+import 'package:ryan/core/models/memory_entry.dart';
+import 'package:ryan/core/models/reasoning_request.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/memory/legacy_memory_migration.dart';
+import 'package:ryan/core/services/memory/memory_repository.dart';
 
 import '../../../support/business_test_harness.dart';
 

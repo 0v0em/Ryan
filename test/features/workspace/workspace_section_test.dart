@@ -1,34 +1,36 @@
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/shared/widgets/anchored_popover.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:Kelivo/desktop/workspace_dialog.dart';
+import 'package:ryan/desktop/workspace_dialog.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/sandbox/environment_manager.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/core/services/workspace/workspace_binding_actions.dart';
-import 'package:Kelivo/features/chat/widgets/tools_sheet_row.dart';
-import 'package:Kelivo/features/chat/widgets/tool_permission_widgets.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/features/workspace/pages/workspace_files_page.dart';
-import 'package:Kelivo/features/workspace/widgets/files/file_browser.dart';
-import 'package:Kelivo/features/workspace/widgets/workspace_picker.dart';
-import 'package:Kelivo/features/workspace/widgets/workspace_section.dart';
-import 'package:Kelivo/features/workspace/widgets/workspace_default_notice.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/sandbox/environment_manager.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/services/workspace/workspace_binding_actions.dart';
+import 'package:ryan/features/chat/widgets/tools_sheet_row.dart';
+import 'package:ryan/features/chat/widgets/tool_permission_widgets.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/features/workspace/pages/workspace_files_page.dart';
+import 'package:ryan/features/workspace/widgets/files/file_browser.dart';
+import 'package:ryan/features/workspace/widgets/workspace_picker.dart';
+import 'package:ryan/features/workspace/widgets/workspace_section.dart';
+import 'package:ryan/features/workspace/widgets/workspace_default_notice.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/custom_bottom_sheet.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -809,13 +811,21 @@ void main() {
     await tester.tap(find.byKey(WorkspaceSection.nameKey));
     await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('Menu'),
-      ),
-      findsOneWidget,
-    );
+    if (AppBrand.isVio) {
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(
+        find.widgetWithText(AnchoredPopoverAction, l10n.workspaceEntryChange),
+        findsOneWidget,
+      );
+    } else {
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('Menu'),
+        ),
+        findsOneWidget,
+      );
+    }
     expect(find.text(l10n.workspaceEntrySetAssistantDefault), findsNothing);
     expect(find.text(l10n.workspaceEntryChange), findsOneWidget);
     final unbind = tester.widget<Text>(find.text(l10n.workspaceEntryUnbind));

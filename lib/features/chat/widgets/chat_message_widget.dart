@@ -5,14 +5,14 @@ import '../../../core/app_brand.dart';
 import '../../media/widgets/creation_lightbox.dart';
 import '../services/conversation_find_service.dart';
 import 'conversation_find_highlights.dart';
-import 'package:Kelivo/desktop/desktop_overlay_backdrop.dart';
+import 'package:ryan/desktop/desktop_overlay_backdrop.dart';
 import '../utils/message_reasoning_source.dart';
 import '../../intelligent_ui/host/ui_copy_actions.dart';
 import '../../intelligent_ui/host/ui_user_message_content.dart';
-import 'package:Kelivo/features/intelligent_ui/host/ui_runtime_registry.dart';
-import 'package:Kelivo/features/intelligent_ui/host/ui_source_map.dart';
-import 'package:Kelivo/features/intelligent_ui/host/ui_host_scope.dart';
-import 'package:Kelivo/features/intelligent_ui/host/ui_generation_state.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_runtime_registry.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_source_map.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_host_scope.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_generation_state.dart';
 import 'package:markstream/markstream_core.dart' show SourceSpan;
 import 'package:markstream/markstream.dart' show SelectableSpanAdapter;
 import 'tool_permission_widgets.dart';
@@ -21,8 +21,8 @@ import 'response_truncation_notice.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'package:flutter/material.dart';
-import 'package:Kelivo/core/models/conversation_appearance.dart';
-import 'package:Kelivo/core/models/ryan_chat_fonts.dart';
+import 'package:ryan/core/models/conversation_appearance.dart';
+import 'package:ryan/core/models/ryan_chat_fonts.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/foundation.dart'
     show
@@ -35,10 +35,11 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import '../../../core/services/haptics.dart';
 import '../../../shared/widgets/optional_shader_mask.dart';
+import '../../../shared/widgets/interactive_drawer.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
 import 'package:open_filex/open_filex.dart';
-import 'package:Kelivo/shared/utils/save_file_picker.dart';
+import 'package:ryan/shared/utils/save_file_picker.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart' show sha256;
 import '../../home/widgets/file_processing_indicator.dart';
@@ -65,7 +66,7 @@ import '../../../core/services/chat/chat_service.dart';
 import '../../../core/providers/assistant_provider.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/sandbox_path_resolver.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/safe_resize_image.dart';
 import '../../../utils/utf16_safe_cut.dart';
 import '../../../shared/widgets/avatar_image.dart';
@@ -83,7 +84,7 @@ import 'quote_source_highlight.dart';
 import 'plain_message_text.dart';
 import 'quote_source_anchor.dart';
 import 'quote_interaction_scope.dart';
-import 'package:Kelivo/shared/widgets/app_selection_area.dart';
+import 'package:ryan/shared/widgets/app_selection_area.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../shared/widgets/scroll_layout_anchor.dart';
 import '../../../shared/widgets/audio_clip_player.dart';
@@ -92,7 +93,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../theme/chat_bubble_style.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 import '../../../core/services/model_spec/model_spec_resolver.dart';
 import '../../../core/models/assistant_regex.dart';
 import '../../../shared/widgets/custom_bottom_sheet.dart';
@@ -637,7 +638,7 @@ void _replayTextToSpeech(BuildContext context, String text) {
     FlutterError.reportError(
       FlutterErrorDetails(
         exception: StateError('Text-to-speech is unavailable.'),
-        library: 'Kelivo chat message tools',
+        library: 'Ryan chat message tools',
         context: ErrorDescription('while replaying text-to-speech'),
       ),
     );
@@ -650,7 +651,7 @@ void _replayTextToSpeech(BuildContext context, String text) {
         FlutterErrorDetails(
           exception: error,
           stack: stack,
-          library: 'Kelivo chat message tools',
+          library: 'Ryan chat message tools',
           context: ErrorDescription('while replaying text-to-speech'),
         ),
       );
@@ -1320,6 +1321,7 @@ class ChatMessageWidget extends StatefulWidget {
   final String? assistantName;
   final String? assistantAvatar; // path/url/emoji; null => use initial
   final VoidCallback? onPickAssistantAvatar;
+  final bool conversationAiIdentity;
   final bool showUserAvatar;
   final bool showTokenStats;
   final VoidCallback? onRegenerate;
@@ -1329,6 +1331,7 @@ class ChatMessageWidget extends StatefulWidget {
   final VoidCallback? onTranslate;
   final VoidCallback? onSpeak;
   final VoidCallback? onMore;
+  final ValueChanged<Offset>? onMobileMenu;
   final VoidCallback? onEdit; // user: edit
   final VoidCallback? onDelete; // user: delete
   // Optional version switcher (branch) UI controls
@@ -1393,6 +1396,7 @@ class ChatMessageWidget extends StatefulWidget {
     this.assistantName,
     this.assistantAvatar,
     this.onPickAssistantAvatar,
+    this.conversationAiIdentity = false,
     this.showUserAvatar = true,
     this.showTokenStats = true,
     this.onRegenerate,
@@ -1402,6 +1406,7 @@ class ChatMessageWidget extends StatefulWidget {
     this.onTranslate,
     this.onSpeak,
     this.onMore,
+    this.onMobileMenu,
     this.onEdit,
     this.onDelete,
     this.versionIndex,
@@ -1434,7 +1439,10 @@ class ChatMessageWidget extends StatefulWidget {
     this.collapseThinkingSteps,
     this.onInlineImageAspect,
     this.collapseLongUserText = true,
+    this.swipeToOpenDrawer = false,
   });
+
+  final bool swipeToOpenDrawer;
 
   @override
   State<ChatMessageWidget> createState() => _ChatMessageWidgetState();
@@ -1449,6 +1457,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   bool _inlineThinkManuallyToggled = false;
   // User message context menu state
   final GlobalKey _userBubbleKey = GlobalKey();
+  Offset? _messageMenuPointer;
   // Desktop anchored menus for bottom action buttons
   final GlobalKey _moreBtnKey1 = GlobalKey();
   final GlobalKey _moreBtnKey2 = GlobalKey();
@@ -1783,10 +1792,22 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
   bool get _usesMobileMessageMenu =>
       AppBrand.isVio && PlatformUtils.isMobileTarget && widget.onMore != null;
 
-  VoidCallback? get _messageDoubleTap =>
-      _usesMobileMessageMenu && !widget.message.isStreaming
-      ? widget.onMore
-      : null;
+  VoidCallback? get _messageDoubleTap {
+    if (!_usesMobileMessageMenu || widget.message.isStreaming) return null;
+    final open = widget.onMobileMenu;
+    if (open == null) return widget.onMore;
+    return () {
+      if (_messageMenuPointer case final pointer?) {
+        open(pointer);
+        return;
+      }
+      final box = context.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) return;
+      final viewport = MediaQuery.sizeOf(context);
+      final center = box.localToGlobal(box.size.center(Offset.zero));
+      open(Offset(center.dx, center.dy.clamp(0.0, viewport.height)));
+    };
+  }
 
   bool get _usesRyanUserMenu => AppBrand.isVio && PlatformUtils.isMobileTarget;
 
@@ -2131,11 +2152,26 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final userName = context.select<UserProvider, String>((u) => u.name);
-    final userAvatarType = context.select<UserProvider, String?>(
+    final (avatarVisibility, localType, localValue) = context
+        .select<ConversationAppearance?, (bool?, String?, String?)>(
+          (appearance) => (
+            appearance?.showUserAvatar,
+            appearance?.userAvatar?.type.name,
+            appearance?.userAvatar?.value,
+          ),
+        );
+    final globalType = context.select<UserProvider, String?>(
       (u) => u.avatarType,
     );
-    final userAvatarValue = context.select<UserProvider, String?>(
+    final globalValue = context.select<UserProvider, String?>(
       (u) => u.avatarValue,
+    );
+    final userAvatarType = localType ?? globalType;
+    final userAvatarValue = localValue ?? globalValue;
+    final showAvatar = avatarVisibility ?? widget.showUserAvatar;
+    Future<bool> editAvatar() => pickUserAvatarImage(
+      context,
+      conversationId: _usesRyanUserMenu ? widget.message.conversationId : null,
     );
     final userMessageSettings = context
         .select<
@@ -2181,7 +2217,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     );
     final showUserActions = userMessageSettings.showActions && !bubbleChat;
     final showHeader =
-        widget.showUserAvatar ||
+        showAvatar ||
         userMessageSettings.showName ||
         userMessageSettings.showTimestamp;
     final showVersionSwitcher = (widget.versionCount ?? 1) > 1;
@@ -2251,14 +2287,12 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                         ),
                     ],
                   ),
-                if (widget.showUserAvatar) ...[
+                if (showAvatar) ...[
                   const SizedBox(width: 8),
                   // User avatar
                   _withAvatarGallery(
                     _buildUserAvatar(userAvatarType, userAvatarValue, cs),
-                    _usesRyanUserMenu
-                        ? () => pickUserAvatarImage(context)
-                        : null,
+                    _usesRyanUserMenu ? editAvatar : null,
                   ),
                 ],
               ],
@@ -2435,7 +2469,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         ],
       ),
     );
-    if (!bubbleChat) return body;
+    if (!bubbleChat || !showAvatar) return body;
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2445,7 +2479,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           padding: const EdgeInsetsDirectional.only(top: 7, end: 16),
           child: _withAvatarGallery(
             _buildUserAvatar(userAvatarType, userAvatarValue, cs),
-            () => pickUserAvatarImage(context),
+            editAvatar,
           ),
         ),
       ],
@@ -2502,11 +2536,15 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
 
   Widget _withChatTypeface(BuildContext context, Widget child) {
     if (!AppBrand.isVio || !PlatformUtils.isMobileTarget) return child;
+    final role = widget.message.role == 'user'
+        ? RyanChatTextRole.user
+        : RyanChatTextRole.assistant;
     final overrides = context.select<ConversationAppearance?, RyanChatTypeface>(
-      (appearance) => appearance?.fonts ?? (chinese: null, english: null),
+      (appearance) =>
+          appearance?.fontsFor(role) ?? (chinese: null, english: null),
     );
     final fonts = context.select<SettingsProvider, RyanChatTypeface>(
-      (settings) => settings.resolveRyanChatTypeface(overrides),
+      (settings) => settings.resolveRyanChatTypeface(overrides, role: role),
     );
     if (fonts.chinese == null && fonts.english == null) return child;
     final inherited = DefaultTextStyle.of(context).style;
@@ -2774,7 +2812,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
       if (part is ImagePart) {
         final id = alignEnd
             ? part.generationItemId ??
-                  KelivoFileUri.generationImageItemId(part.uri)
+                  RyanFileUri.generationImageItemId(part.uri)
             : null;
         final path = id == null
             ? (part.unavailable ? '' : part.uri.trim())
@@ -3119,7 +3157,7 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     required Widget child,
   }) {
     final cs = Theme.of(context).colorScheme;
-    return buildSharedChatSurface(
+    final bubble = buildSharedChatSurface(
       context,
       borderRadius: BorderRadius.circular(16),
       padding: const EdgeInsets.all(12),
@@ -3130,6 +3168,9 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           : ChatBubbleStyleTarget.assistant,
       child: child,
     );
+    return widget.swipeToOpenDrawer
+        ? InteractiveDrawer.openSwipeRegion(context, bubble)
+        : bubble;
   }
 
   Widget _buildAssistantBubbleContainer({
@@ -3569,6 +3610,65 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     ];
   }
 
+  Future<void> _renameConversationAi(String? name, bool showModel) async {
+    final chat = context.read<ChatService>();
+    final conversationId = widget.message.conversationId;
+    final l10n = AppLocalizations.of(context)!;
+    var draft = name ?? '';
+    var show = showModel;
+    final chosen = await showDialog<({String name, bool showModel})>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(l10n.ryanConversationAiName),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: draft,
+                autofocus: true,
+                onChanged: (value) => setState(() => draft = value),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.ryanConversationShowModel),
+                value: draft.trim().isEmpty || show,
+                onChanged: draft.trim().isEmpty
+                    ? null
+                    : (selected) => setState(() => show = selected ?? true),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, (name: draft.trim(), showModel: show)),
+              child: Text(MaterialLocalizations.of(context).saveButtonLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    await chat.updateConversationExtras(conversationId, (extras) {
+      if (chosen.name.isEmpty) {
+        extras.remove(ConversationAppearance.aiNameKey);
+      } else {
+        extras[ConversationAppearance.aiNameKey] = chosen.name;
+      }
+      if (chosen.name.isEmpty || chosen.showModel) {
+        extras.remove(ConversationAppearance.showAiModelKey);
+      } else {
+        extras[ConversationAppearance.showAiModelKey] = false;
+      }
+      return extras;
+    });
+  }
+
   Widget _buildAssistantMessage() {
     final cs = Theme.of(context).colorScheme;
     final fg = computeChatSurfaceForegroundPalette(context);
@@ -3618,6 +3718,26 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
     final modelDisplayName = context.select<SettingsProvider, String>(
       _resolveModelDisplayName,
     );
+    final (aiName, showAiModel) = widget.conversationAiIdentity
+        ? context.select<ChatService?, (String?, bool)>((chat) {
+            final extras = chat
+                ?.getConversation(widget.message.conversationId)
+                ?.extras;
+            final name = extras?[ConversationAppearance.aiNameKey];
+            return (
+              name is String && name.trim().isNotEmpty ? name : null,
+              extras?[ConversationAppearance.showAiModelKey] != false,
+            );
+          })
+        : (null, true);
+    final assistantName = widget.assistantName?.trim();
+    final headerName =
+        aiName ??
+        (widget.useAssistantName || !showAiModel
+            ? assistantName?.isNotEmpty == true
+                  ? assistantName!
+                  : _assistantNameFallback()
+            : modelDisplayName);
     final assistant = _assistantForMessage();
 
     final parsedInlineThinking = _legacyInlineThinkingFor(widget);
@@ -3761,19 +3881,43 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (showModelName)
-                          Text(
-                            widget.useAssistantName
-                                ? (widget.assistantName?.trim().isNotEmpty ==
-                                          true
-                                      ? widget.assistantName!.trim()
-                                      : _assistantNameFallback())
-                                : modelDisplayName,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: AppFontWeights.medium,
-                              color: cs.onSurface.withValues(alpha: 0.7),
+                        if (showModelName || aiName != null || !showAiModel)
+                          Semantics(
+                            button: widget.conversationAiIdentity,
+                            child: GestureDetector(
+                              onTap: widget.conversationAiIdentity
+                                  ? () => _renameConversationAi(
+                                      aiName,
+                                      showAiModel,
+                                    )
+                                  : null,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    headerName,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: AppFontWeights.medium,
+                                      color: cs.onSurface.withValues(
+                                        alpha: 0.7,
+                                      ),
+                                    ),
+                                  ),
+                                  if (aiName != null &&
+                                      showAiModel &&
+                                      showModelName)
+                                    Text(
+                                      modelDisplayName,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         if (showModelTimestamp)
@@ -4799,7 +4943,15 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
         ],
       );
     }
-    return ChatSurfaceTheme(palette: palette, child: child);
+    return ChatSurfaceTheme(
+      palette: palette,
+      child: _usesMobileMessageMenu
+          ? Listener(
+              onPointerDown: (event) => _messageMenuPointer = event.position,
+              child: child,
+            )
+          : child,
+    );
   }
 }
 

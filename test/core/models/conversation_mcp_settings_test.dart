@@ -1,6 +1,6 @@
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/conversation_mcp_settings.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/conversation_mcp_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

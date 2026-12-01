@@ -8,6 +8,7 @@ import '../../../core/models/conversation_appearance.dart';
 import '../../../core/models/chat_wallpaper_settings.dart';
 import '../../../core/providers/assistant_provider.dart';
 import '../../../core/providers/settings_provider.dart';
+import '../../../theme/wallpaper_gradient.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import 'chat_gradient_background.dart';
 import 'chat_wallpaper_image.dart';
@@ -48,6 +49,9 @@ class ChatAssistantBackground extends StatelessWidget {
         ConversationAppearance.resolveWallpaper(
           context.watch<AssistantProvider>().currentAssistant,
           context.watch<ConversationAppearance?>(),
+          context.select<SettingsProvider, ChatWallpaperAppearance?>(
+            (settings) => settings.ryanGlobalChatWallpaper,
+          ),
         );
     if (appearance.animatedTheme) {
       return preview == null
@@ -92,24 +96,52 @@ class ChatAssistantBackground extends StatelessWidget {
     final maskStrength = context
         .watch<SettingsProvider>()
         .chatBackgroundMaskStrength;
-    final empty = settings.style == ChatWallpaperStyle.gradient
-        ? _themedGradient(cs, settings)
+    final solid = settings.style == ChatWallpaperStyle.solid;
+    final gradient = settings.style == ChatWallpaperStyle.gradient;
+    Widget paint({bool overlay = false}) {
+      Color paintColor(int value) {
+        final color = Color(value);
+        return overlay ? color.withValues(alpha: color.a * .68) : color;
+      }
+
+      final start = paintColor(
+        settings.solidColor ?? cs.surfaceContainerHigh.toARGB32(),
+      );
+      if (!settings.solidGradient) {
+        return ColoredBox(color: start, child: const SizedBox.expand());
+      }
+      final end = paintColor(settings.solidEndColor ?? cs.surface.toARGB32());
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: wallpaperPaintGradient(settings, start: start, end: end),
+        ),
+        child: const SizedBox.expand(),
+      );
+    }
+
+    Widget themed({Widget? image}) {
+      return _themedGradient(
+        start: Color(settings.startColor ?? cs.primaryContainer.toARGB32()),
+        end: Color(settings.endColor ?? cs.surface.toARGB32()),
+        direction: settings.direction,
+        image: image,
+      );
+    }
+
+    Widget empty() => solid
+        ? paint()
+        : gradient
+        ? themed()
         : includeSurfaceFill
         ? ColoredBox(color: cs.surface)
         : expand
         ? const SizedBox.expand()
         : const SizedBox.shrink();
 
-    if (settings.style == ChatWallpaperStyle.solid) {
-      return ColoredBox(
-        color: cs.surfaceContainerHigh,
-        child: const SizedBox.expand(),
-      );
-    }
-    if (settings.themed) return _themedGradient(cs, settings);
+    if (settings.hidesPhoto) return empty();
 
     if (bg == null || bg.trim().isEmpty) {
-      return empty;
+      return empty();
     }
 
     final ImageProvider source;
@@ -120,14 +152,23 @@ class ChatAssistantBackground extends StatelessWidget {
         final localPath = SandboxPathResolver.fix(bg);
         final file = File(localPath);
         if (!file.existsSync()) {
-          return empty;
+          return empty();
         }
         source = FileImage(file);
       } catch (_) {
-        return empty;
+        return empty();
       }
     }
 
+    if (solid) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          ChatWallpaperImage(source: source),
+          paint(overlay: true),
+        ],
+      );
+    }
     if (settings.style == ChatWallpaperStyle.clear) {
       return ChatWallpaperImage(source: source);
     }
@@ -149,12 +190,8 @@ class ChatAssistantBackground extends StatelessWidget {
         ),
       );
     }
-    if (settings.style == ChatWallpaperStyle.gradient) {
-      return _themedGradient(
-        cs,
-        settings,
-        image: ChatWallpaperImage(source: source),
-      );
+    if (gradient) {
+      return themed(image: ChatWallpaperImage(source: source));
     }
 
     final topAlpha = ((desktop ? 0.08 : 0.20) * maskStrength).clamp(0.0, 1.0);
@@ -210,31 +247,21 @@ class ChatAssistantBackground extends StatelessWidget {
     );
   }
 
-  Widget _themedGradient(
-    ColorScheme colors,
-    ChatWallpaperSettings settings, {
+  Widget _themedGradient({
+    required Color start,
+    required Color end,
+    required ChatWallpaperGradientDirection direction,
     Widget? image,
   }) {
-    final start = settings.startColor == null
-        ? colors.primaryContainer
-        : Color(settings.startColor!);
-    final end = settings.endColor == null
-        ? colors.surface
-        : Color(settings.endColor!);
-    final direction = settings.direction;
     final diagonal = direction == ChatWallpaperGradientDirection.diagonal;
+    final begin = diagonal ? Alignment.topLeft : Alignment.topCenter;
+    final finish = diagonal ? Alignment.bottomRight : Alignment.bottomCenter;
     if (image == null) {
       return DecoratedBox(
         decoration: BoxDecoration(
           gradient: direction == ChatWallpaperGradientDirection.edges
               ? RadialGradient(radius: .9, colors: [start, end])
-              : LinearGradient(
-                  begin: diagonal ? Alignment.topLeft : Alignment.topCenter,
-                  end: diagonal
-                      ? Alignment.bottomRight
-                      : Alignment.bottomCenter,
-                  colors: [start, end],
-                ),
+              : LinearGradient(begin: begin, end: finish, colors: [start, end]),
         ),
         child: const SizedBox.expand(),
       );
@@ -246,8 +273,8 @@ class ChatAssistantBackground extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: diagonal ? Alignment.topLeft : Alignment.topCenter,
-              end: diagonal ? Alignment.bottomRight : Alignment.bottomCenter,
+              begin: begin,
+              end: finish,
               colors: [
                 start.withValues(alpha: .85),
                 start.withValues(alpha: 0),

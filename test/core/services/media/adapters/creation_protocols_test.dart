@@ -1,21 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/models/model_spec.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/utils/provider_url.dart';
-import 'package:Kelivo/core/services/media/media_adapter_resolver.dart';
-import 'package:Kelivo/core/services/media/media_models.dart';
-import 'package:Kelivo/core/services/media/media_request.dart';
-import 'package:Kelivo/core/services/media/tokendance_media_protocol.dart';
-import 'package:Kelivo/core/services/model_spec/model_spec_resolver.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/models/model_spec.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/utils/provider_url.dart';
+import 'package:ryan/core/services/media/media_adapter_resolver.dart';
+import 'package:ryan/core/services/media/media_models.dart';
+import 'package:ryan/core/services/media/media_request.dart';
+import 'package:ryan/core/services/media/tokendance_media_protocol.dart';
+import 'package:ryan/core/services/model_spec/model_spec_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'video_fixture.dart';
-import 'package:Kelivo/core/services/media/media_model_overrides.dart';
+import 'package:ryan/core/services/media/media_model_overrides.dart';
 
 const resolver = MediaAdapterResolver();
 

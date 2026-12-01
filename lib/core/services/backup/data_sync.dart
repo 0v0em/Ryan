@@ -1,5 +1,5 @@
 import 'package:uuid/uuid.dart';
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
 import 'package:sqlite3/sqlite3.dart' as composer_sqlite;
 import 'dart:async';
 import 'dart:convert';
@@ -36,7 +36,7 @@ import '../migration/legacy_message_content_decoder.dart';
 import '../migration/legacy_record_sanitizer.dart';
 import '../../utils/multimodal_input_utils.dart';
 import '../../../utils/app_directories.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../database/backup_portability.dart';
 import '../../database/media_repository.dart';
@@ -1301,7 +1301,7 @@ class DataSync {
         )) {
           if (name == 'generations' &&
               !publishedCreationFiles.contains(
-                KelivoFileUri.encodeFromAbsolute(
+                RyanFileUri.encodeFromAbsolute(
                   file.path,
                   root: p.dirname(root),
                 ),
@@ -2985,7 +2985,7 @@ class DataSync {
                   'restored-$nonce-${p.basename(target.path)}',
                 ),
               );
-              relocated[uri] = KelivoFileUri.encodeFromAbsolute(
+              relocated[uri] = RyanFileUri.encodeFromAbsolute(
                 target.path,
                 root: content.path,
               )!;
@@ -3035,7 +3035,7 @@ class DataSync {
   }
 
   static List<String>? _creationPathSegments(String uri) {
-    final parts = KelivoFileUri.decodeToSegments(uri);
+    final parts = RyanFileUri.decodeToSegments(uri);
     return parts != null && parts.length >= 3 && parts.first == 'generations'
         ? parts
         : null;

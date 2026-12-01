@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
-import '../../utils/kelivo_file_uri.dart';
+import '../../utils/ryan_file_uri.dart';
 
 import '../models/media_creation.dart';
 import '../models/image_context.dart' show ContextImageIdentity;
@@ -56,14 +56,20 @@ class MediaRepository {
     return [for (final row in rows) row.id];
   }
 
-  Future<List<String>> completedBatchIdsBefore(DateTime cutoff) async {
+  Future<List<String>> completedBatchIdsInRange(
+    DateTime start,
+    DateTime end,
+  ) async {
     final table = _db.generationBatchRows;
     final rows =
         await (_db.selectOnly(table)
               ..addColumns([table.id])
               ..where(
-                table.createdAt.isSmallerThanValue(
-                      cutoff.microsecondsSinceEpoch,
+                table.createdAt.isBiggerOrEqualValue(
+                      start.microsecondsSinceEpoch,
+                    ) &
+                    table.createdAt.isSmallerThanValue(
+                      end.microsecondsSinceEpoch,
                     ) &
                     table.status.isIn([
                       for (final status in GenerationStatus.values)
@@ -134,7 +140,7 @@ class MediaRepository {
   )..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<bool> ownsImage(String uri) async {
-    final id = KelivoFileUri.generationImageItemId(uri);
+    final id = RyanFileUri.generationImageItemId(uri);
     if (id == null) return false;
     final image = await item(id);
     return image != null &&
@@ -221,7 +227,10 @@ class MediaRepository {
         .write(GenerationItemRowsCompanion(favorite: Value(favorite)));
   }
 
-  Future<void> deleteBatch(String id) => _db.transaction(() async {
+  Future<void> deleteBatch(
+    String id, {
+    bool removeEmptyTopic = false,
+  }) => _db.transaction(() async {
     _requireWritable();
     final existing = await batch(id);
     if (existing == null) return;
@@ -244,6 +253,12 @@ class MediaRepository {
               ..orderBy([(row) => OrderingTerm.desc(row.createdAt)])
               ..limit(1))
             .getSingleOrNull();
+    if (newest == null && removeEmptyTopic) {
+      await (_db.delete(
+        _db.generationTopicRows,
+      )..where((row) => row.id.equals(topicId))).go();
+      return;
+    }
     final topic = await (_db.select(
       _db.generationTopicRows,
     )..where((row) => row.id.equals(topicId))).getSingleOrNull();
@@ -429,14 +444,14 @@ class MediaRepository {
   /// Request parameters and reference roles are interpreted when a job runs.
   static Set<String> referencePaths(String id, String referencesJson) {
     final refs = jsonDecode(referencesJson);
-    if (!KelivoFileUri.isGenerationId(id) || refs is! List) {
+    if (!RyanFileUri.isGenerationId(id) || refs is! List) {
       throw const FormatException('Invalid stored creation references');
     }
     final paths = <String>{};
     for (final ref in refs) {
       if (ref case {
         'path': final String path,
-      } when KelivoFileUri.isGenerationReference(path, id)) {
+      } when RyanFileUri.isGenerationReference(path, id)) {
         if (ref['unavailable'] != true) paths.add(path);
       } else {
         throw const FormatException('Invalid stored creation reference');
@@ -451,10 +466,10 @@ class MediaRepository {
     String path,
     String? thumbnail,
   ) {
-    if (!KelivoFileUri.isGenerationId(itemId) ||
-        !KelivoFileUri.isGenerationFile(path, batchId) ||
+    if (!RyanFileUri.isGenerationId(itemId) ||
+        !RyanFileUri.isGenerationFile(path, batchId) ||
         thumbnail != null &&
-            !KelivoFileUri.isGenerationFile(thumbnail, batchId)) {
+            !RyanFileUri.isGenerationFile(thumbnail, batchId)) {
       throw const FormatException('Invalid stored creation file');
     }
   }

@@ -6,19 +6,19 @@ Pub archive SHA-256: ff26caa79c37531cf9a930e14fa9a4f75adba417254198d23ff02fd74d8
 License: see LICENSE and source notices.
 
 Imported from the verified pub.dev archive without Git metadata or a submodule.
-Kelivo maintains this copy as an ordinary path dependency.
+Ryan maintains this copy as an ordinary path dependency.
 
 ## Local changes
 
 - Retain geometry across no-op layout and invalidate it on effective pixel-ratio
-  changes (including Kelivo desktop zoom).
-- Route package haptics through GlassHaptics host callbacks so Kelivo's master
+  changes (including Ryan desktop zoom).
+- Route package haptics through GlassHaptics host callbacks so Ryan's master
   switch and platform feedback implementation apply to every library control.
 - Expose `preloadPremiumGlass()` to prepare only the Premium geometry and
   render programs used by browser surfaces, without loading unused lightweight
   and interactive renderer programs on the browser's first presentation.
 - Reduce the progressive-edge Gaussian kernel from 49 to 25 samples per axis.
-  Kelivo's only application caller is `BrowserProgressiveEdge`, with sigma
+  Ryan's only application caller is `BrowserProgressiveEdge`, with sigma
   capped by its fixed 10 logical-pixel setting. The horizontal/vertical passes,
   gradient, device-pixel coordinates, and bounded clip remain unchanged. This
   lowers shader sampling work; it does not establish a real-device frame-rate
@@ -37,7 +37,7 @@ Kelivo maintains this copy as an ordinary path dependency.
 
 `test/composited_glass_transform_test.dart` checks same-scene translation and
 scale with retained child paint, plus local-versus-route geometry invalidation.
-Kelivo's explicit `integration_test/browser_glass_transform_probe.dart` compares
+Ryan's explicit `integration_test/browser_glass_transform_probe.dart` compares
 the first translated/stretched Impeller frame with a forced repaint at identical
 geometry, in light and dark scenes. Layer tests alone do not establish the GPU
 pixel result, physical-device smoothness, or temperature.
@@ -47,7 +47,7 @@ liquid_glass_renderer dependency is needed.
 
 ### Optional edge-warp lens
 
-Kelivo adds `GlassLensModel.edgeWarp` to the existing Premium renderer. The
+Ryan adds `GlassLensModel.edgeWarp` to the existing Premium renderer. The
 `spherical` default and `paraxial` calculations are unchanged. The new model is
 an independently written GLSL implementation of the distance profile and tuning
 parameters inspected in Telegram-iOS commit
@@ -83,7 +83,7 @@ at 30pt reach). This numerical comparison excludes GPU floating-point and matte
 quantization error; the 8-bit B channel alone has a half-step of about `0.059pt`.
 No new PSO, per-radius cache, image readback, or render pass is introduced.
 
-This Flutter model is separate from Kelivo's iOS passive native-glass adapter.
+This Flutter model is separate from Ryan's iOS passive native-glass adapter.
 The native adapter uses system glass on iOS 26 and public UIKit blur on earlier
 iOS versions. Android's texture WebView supplies the Flutter backdrop input
 normally.

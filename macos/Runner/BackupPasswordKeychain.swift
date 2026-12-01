@@ -89,7 +89,7 @@ struct BackupPasswordKeychain {
   }
 
   /// Called only from an explicit remember/change password action. macOS owns
-  /// the unlock dialog. Kelivo never requests the Mac login password itself.
+  /// the unlock dialog. Ryan never requests the Mac login password itself.
   func remember(_ password: String, account: String) throws {
     let item = try identity(account)
     let target = try keychain()

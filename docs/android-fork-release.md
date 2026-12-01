@@ -2,7 +2,7 @@
 
 ## 安装和升级
 
-从 GitHub Releases 下载 `Ryan-Android-<版本号>.apk`，在手机上打开安装。它在桌面显示为 **Ryan**，可和原版 Kelivo 同时安装。两者各有自己的数据。已安装 **vio** 或 **Kelivo 0v0em** 的用户可直接覆盖升级到 **Ryan**。要把原版的数据带到 Ryan，可以先导出备份，再在 Ryan 里导入。[GitHub Releases](https://github.com/0v0em/kelivo/releases)
+从 GitHub Releases 下载 `Ryan-Android-<版本号>.apk`，在手机上打开安装。它在桌面显示为 **Ryan**，可和原版 Ryan 同时安装。两者各有自己的数据。已安装 **vio** 或 **Ryan 0v0em** 的用户可直接覆盖升级到 **Ryan**。要把原版的数据带到 Ryan，可以先导出备份，再在 Ryan 里导入。[GitHub Releases](https://github.com/0v0em/kelivo/releases)
 
 后续版本使用同一 Android 包名和签名。升级时普通覆盖安装即可，聊天记录和设置继续保存在应用内。后续安装包会继续发布在这个仓库的 Releases 页面。
 

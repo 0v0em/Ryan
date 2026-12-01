@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:Kelivo/features/intelligent_ui/host/ui_web_controller.dart';
-import 'package:Kelivo/features/intelligent_ui/host/ui_web_document.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_web_controller.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_web_document.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';

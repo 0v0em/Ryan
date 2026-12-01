@@ -2,29 +2,29 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/scheduled_task.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/scheduled_tasks_service.dart';
-import 'package:Kelivo/core/services/scheduled_task_preparation.dart';
-import 'package:Kelivo/features/home/widgets/assistant_avatar.dart';
-import 'package:Kelivo/features/scheduled_tasks/pages/scheduled_task_editor_page.dart';
-import 'package:Kelivo/features/scheduled_tasks/pages/scheduled_tasks_page.dart';
-import 'package:Kelivo/features/settings/widgets/memory_ui.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_settings_rows.dart';
-import 'package:Kelivo/shared/widgets/ios_form_text_field.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/theme/palettes.dart';
-import 'package:Kelivo/theme/theme_factory.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/scheduled_task.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/scheduled_tasks_service.dart';
+import 'package:ryan/core/services/scheduled_task_preparation.dart';
+import 'package:ryan/features/home/widgets/assistant_avatar.dart';
+import 'package:ryan/features/scheduled_tasks/pages/scheduled_task_editor_page.dart';
+import 'package:ryan/features/scheduled_tasks/pages/scheduled_tasks_page.dart';
+import 'package:ryan/features/settings/widgets/memory_ui.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_settings_rows.dart';
+import 'package:ryan/shared/widgets/ios_form_text_field.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/theme/palettes.dart';
+import 'package:ryan/theme/theme_factory.dart';
 import 'package:flutter/material.dart';
-import 'package:Kelivo/desktop/widgets/desktop_scheduled_task_form.dart';
+import 'package:ryan/desktop/widgets/desktop_scheduled_task_form.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,12 +95,12 @@ void main() {
   late ScheduledTask initial;
   ScheduledTask? saved;
   final boundaryKey = GlobalKey();
-  final screenshots = Platform.environment['KELIVO_SCHEDULE_SCREENSHOTS'];
+  final screenshots = Platform.environment['RYAN_SCHEDULE_SCREENSHOTS'];
 
   setUpAll(() async {
     if (screenshots == null) return;
     final bytes = await File(
-      Platform.environment['KELIVO_PREVIEW_FONT']!,
+      Platform.environment['RYAN_PREVIEW_FONT']!,
     ).readAsBytes();
     await (FontLoader(
       'ScheduledPreview',
@@ -109,7 +109,7 @@ void main() {
           rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
         ))
         .load();
-    final emojiPath = Platform.environment['KELIVO_PREVIEW_EMOJI_FONT'];
+    final emojiPath = Platform.environment['RYAN_PREVIEW_EMOJI_FONT'];
     if (emojiPath != null) {
       final emoji = await File(emojiPath).readAsBytes();
       await (FontLoader(

@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/providers/settings_provider.dart' show ProviderKind;
-import 'package:Kelivo/core/utils/token_estimator.dart';
+import 'package:ryan/core/providers/settings_provider.dart' show ProviderKind;
+import 'package:ryan/core/utils/token_estimator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

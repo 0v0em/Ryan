@@ -1,4 +1,4 @@
-// Copyright 2026 Kelivo contributors. SPDX-License-Identifier: MIT
+// Copyright 2026 Ryan contributors. SPDX-License-Identifier: MIT
 // Independently written distance-based refraction using parameters documented
 // in Telegram-iOS LegacyGlassView / GenerateMesh, commit f1dd7a2d. This is not
 // a port of its private Core Animation mesh/backdrop implementation.

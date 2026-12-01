@@ -6,7 +6,7 @@ in `LICENSE`. No upstream behavior is changed.
 
 `InAppWebView.swift` exposes one read-only `browserNativeViewId` property. Its
 value is the existing concrete `id`, the same identity returned by Dart's
-`InAppWebViewController.getViewId()`. Kelivo's scroll bridge uses it to attach
+`InAppWebViewController.getViewId()`. Ryan's scroll bridge uses it to attach
 to exactly one existing native WebView. It survives the plugin's headless and
 keep-alive transfers and distinguishes popup views, which share their opener's
 WKUserContentController and do not install separate initial user scripts.

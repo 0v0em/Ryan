@@ -8,14 +8,14 @@ import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/features/chat/pages/image_viewer_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/shared/widgets/mermaid_bridge.dart';
-import 'package:Kelivo/shared/widgets/mermaid_image_cache.dart';
-import 'package:Kelivo/shared/widgets/export_capture_scope.dart';
-import 'package:Kelivo/shared/widgets/diagram_exporter.dart';
+import 'package:ryan/features/chat/pages/image_viewer_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/shared/widgets/mermaid_bridge.dart';
+import 'package:ryan/shared/widgets/mermaid_image_cache.dart';
+import 'package:ryan/shared/widgets/export_capture_scope.dart';
+import 'package:ryan/shared/widgets/diagram_exporter.dart';
 import 'highlight_adapter.dart';
 import 'diagram_chrome.dart';
 
@@ -55,13 +55,13 @@ typedef MermaidBitmapRenderOverride =
 @visibleForTesting
 MermaidBitmapRenderOverride? debugMermaidBitmapRenderOverride;
 
-class KelivoDiagramBlock extends StatefulWidget {
+class RyanDiagramBlock extends StatefulWidget {
   final CodeBlockNode node;
   final MarkstreamTheme theme;
   String get code => node.code;
   final bool streaming;
   final bool isSvg;
-  const KelivoDiagramBlock({
+  const RyanDiagramBlock({
     super.key,
     required this.node,
     required this.theme,
@@ -70,12 +70,12 @@ class KelivoDiagramBlock extends StatefulWidget {
   });
 
   @override
-  State<KelivoDiagramBlock> createState() => KelivoDiagramBlockState();
+  State<RyanDiagramBlock> createState() => RyanDiagramBlockState();
 }
 
 enum _MermaidTab { image, code }
 
-class KelivoDiagramBlockState extends State<KelivoDiagramBlock> {
+class RyanDiagramBlockState extends State<RyanDiagramBlock> {
   static const Duration _streamingBitmapRenderDelay = Duration(
     milliseconds: 360,
   );
@@ -150,7 +150,7 @@ class KelivoDiagramBlockState extends State<KelivoDiagramBlock> {
         extensions: const MarkstreamExtensions.empty(),
         options: const CodeBlockOptions(),
         labels: MarkstreamLabels(unnamedCode: l10n.markdownCodeLabel),
-        highlighter: KelivoCodeHighlighter.forTheme(widget.theme),
+        highlighter: RyanCodeHighlighter.forTheme(widget.theme),
         exporting: true,
       );
     }
@@ -298,7 +298,7 @@ class KelivoDiagramBlockState extends State<KelivoDiagramBlock> {
     final codeView = MarkstreamCodeContent(
       node: widget.node,
       theme: widget.theme,
-      highlighter: KelivoCodeHighlighter.forTheme(widget.theme),
+      highlighter: RyanCodeHighlighter.forTheme(widget.theme),
       streaming: widget.streaming,
       wrap: false,
     );
@@ -336,7 +336,7 @@ class KelivoDiagramBlockState extends State<KelivoDiagramBlock> {
   }
 
   @override
-  void didUpdateWidget(covariant KelivoDiagramBlock oldWidget) {
+  void didUpdateWidget(covariant RyanDiagramBlock oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.code != widget.code ||
         oldWidget.streaming != widget.streaming) {

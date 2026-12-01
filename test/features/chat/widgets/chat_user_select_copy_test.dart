@@ -1,8 +1,8 @@
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/user_provider.dart';
-import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/user_provider.dart';
+import 'package:ryan/features/chat/widgets/chat_message_widget.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

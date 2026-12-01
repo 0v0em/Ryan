@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:Kelivo/core/services/search/providers/kagi_search_service.dart';
-import 'package:Kelivo/core/services/search/search_service.dart';
+import 'package:ryan/core/services/search/providers/kagi_search_service.dart';
+import 'package:ryan/core/services/search/search_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -37,7 +37,7 @@ void main() {
               'data': {
                 'search': [
                   {
-                    'title': 'Kelivo',
+                    'title': 'Ryan',
                     'url': 'https://example.com/kelivo',
                     'snippet': 'A cross-platform LLM client.',
                   },
@@ -75,7 +75,7 @@ void main() {
         'limit': 8,
       });
       expect(result.items, hasLength(1));
-      expect(result.items.single.title, 'Kelivo');
+      expect(result.items.single.title, 'Ryan');
       expect(result.items.single.url, 'https://example.com/kelivo');
       expect(result.items.single.text, 'A cross-platform LLM client.');
     });

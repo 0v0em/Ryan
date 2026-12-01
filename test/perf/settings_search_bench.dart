@@ -1,5 +1,5 @@
-import 'package:Kelivo/features/settings/search/settings_search_index.dart';
-import 'package:Kelivo/l10n/app_localizations_zh.dart';
+import 'package:ryan/features/settings/search/settings_search_index.dart';
+import 'package:ryan/l10n/app_localizations_zh.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

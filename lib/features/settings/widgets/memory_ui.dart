@@ -1,11 +1,12 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 import '../../../core/models/assistant.dart';
 import '../../../core/models/memory_entry.dart';
@@ -964,7 +965,7 @@ Future<T?> _showMemoryPicker<T>(
     );
   }
 
-  return showModalBottomSheet<T>(
+  return showFloatingPanel<T>(
     context: context,
     backgroundColor: context.overlaySurface,
     isScrollControlled: true,
@@ -1193,7 +1194,7 @@ Future<void> showMemoryEntryEditor(
     );
   }
 
-  return showModalBottomSheet<void>(
+  return showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

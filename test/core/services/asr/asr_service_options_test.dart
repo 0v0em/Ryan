@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/services/asr/asr_service_options.dart';
+import 'package:ryan/core/services/asr/asr_service_options.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -307,7 +307,7 @@ void main() {
           websocketUrl: 'wss://example.test/realtime',
           model: 'gpt-4o-transcribe',
           language: 'zh',
-          prompt: 'Kelivo vocabulary',
+          prompt: 'Ryan vocabulary',
           sampleRate: 24000,
           vadThreshold: 0.4,
           prefixPaddingMs: 250,
@@ -353,7 +353,7 @@ void main() {
           segmentDurationSec: 60,
           enableItn: false,
           enableTimestamp: true,
-          hotwords: const ['Kelivo', '阶跃星辰'],
+          hotwords: const ['Ryan', '阶跃星辰'],
         ),
       ];
 

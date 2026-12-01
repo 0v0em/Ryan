@@ -1,6 +1,6 @@
-import 'package:Kelivo/core/database/chat_database_observer.dart';
-import 'package:Kelivo/core/models/compress_context_options.dart';
-import 'package:Kelivo/core/models/image_context.dart';
+import 'package:ryan/core/database/chat_database_observer.dart';
+import 'package:ryan/core/models/compress_context_options.dart';
+import 'package:ryan/core/models/image_context.dart';
 import 'dart:io';
 import 'dart:convert';
 
@@ -8,15 +8,15 @@ import 'package:drift/drift.dart'
     show QueryExecutor, QueryInterceptor, ApplyInterceptor;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/models/request_budget.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/context_operation.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/services/api/request_image_context.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/models/request_budget.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/context_operation.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/services/api/request_image_context.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
 
 class _AfterContextPayload extends QueryInterceptor {
   _AfterContextPayload(this.deleteAnchor);

@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -31,8 +32,8 @@ import '../../provider/widgets/provider_avatar.dart';
 import '../../provider/widgets/provider_balance_badge.dart';
 import '../../../core/services/model_spec/model_spec_resolver.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class ModelSelection {
   final String providerKey;
@@ -239,7 +240,7 @@ Future<ModelSelection?> showModelSelector(
         inheritLabel: inheritLabel,
       );
     }
-    return await showModalBottomSheet<ModelSelection>(
+    return await showFloatingPanel<ModelSelection>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

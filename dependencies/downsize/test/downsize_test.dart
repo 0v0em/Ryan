@@ -32,7 +32,7 @@ void main() {
         () async {
       final oriented = _patternImage(12, 6)
         ..exif.imageIfd.orientation = 6
-        ..exif.imageIfd.make = 'Kelivo test camera';
+        ..exif.imageIfd.make = 'Ryan test camera';
       final orientedInput = img.encodeJpg(oriented, quality: 100);
 
       final orientedOutput = await Downsize.downsize(

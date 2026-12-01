@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -16,26 +16,30 @@ import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_tile_button.dart';
 import '../../../shared/widgets/ios_settings_rows.dart';
+import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../theme/app_font_weights.dart';
 import '../../../utils/brand_assets.dart';
 import '../../../utils/platform_utils.dart';
 import 'voice_service_widgets.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 /// The speech-recognition half of the Voice Services screen.
 ///
 /// This widget deliberately owns only short-lived discovery/download helpers.
 /// The selected provider and provider definitions stay in [SettingsProvider].
 class AsrServicesSection extends StatefulWidget {
-  const AsrServicesSection({
-    super.key,
-    this.desktop = false,
-    this.modelManager,
-  });
+  const AsrServicesSection({super.key, this.desktop = false, this.modelManager})
+    : _standalone = false;
+
+  const AsrServicesSection.standalone({super.key})
+    : desktop = false,
+      modelManager = null,
+      _standalone = true;
 
   final bool desktop;
   final SherpaModelManager? modelManager;
+  final bool _standalone;
 
   @override
   State<AsrServicesSection> createState() => _AsrServicesSectionState();
@@ -89,7 +93,7 @@ class _AsrServicesSectionState extends State<AsrServicesSection> {
     if (settings.asrServices.any((service) => service is SystemAsrOptions)) {
       return;
     }
-    final system = SystemAsrOptions(id: 'ryan-system-asr');
+    final system = SystemAsrOptions(id: SystemAsrOptions.deviceDefaultId);
     await settings.setAsrServices([...settings.asrServices, system]);
     await settings.setSelectedAsrServiceId(system.id);
   }
@@ -151,19 +155,20 @@ class _AsrServicesSectionState extends State<AsrServicesSection> {
         PlatformUtils.isMobileTarget &&
         !services.any((service) => service is SystemAsrOptions);
 
-    return SliverMainAxisGroup(
+    final section = SliverMainAxisGroup(
       slivers: [
-        SliverPadding(
-          padding: EdgeInsets.only(top: widget.desktop ? 28 : 0),
-          sliver: SliverToBoxAdapter(
-            child: VoiceServiceSectionHeader(
-              title: l10n.asrServicesSectionTitle,
-              addTooltip: l10n.asrServicesAddTooltip,
-              onAdd: _addService,
-              desktop: widget.desktop,
+        if (!widget._standalone)
+          SliverPadding(
+            padding: EdgeInsets.only(top: widget.desktop ? 28 : 0),
+            sliver: SliverToBoxAdapter(
+              child: VoiceServiceSectionHeader(
+                title: l10n.asrServicesSectionTitle,
+                addTooltip: l10n.asrServicesAddTooltip,
+                onAdd: _addService,
+                desktop: widget.desktop,
+              ),
             ),
           ),
-        ),
         if (widget.desktop)
           const SliverToBoxAdapter(child: SizedBox(height: 16)),
         if (offerSystem)
@@ -251,6 +256,31 @@ class _AsrServicesSectionState extends State<AsrServicesSection> {
           ),
       ],
     );
+    if (!widget._standalone) return section;
+    return SettingsScaffold(
+      appBar: settingsAppBar(
+        title: Text(l10n.asrServicesSectionTitle),
+        actions: [
+          IosIconButton(
+            icon: Lucide.Plus,
+            minSize: 44,
+            tooltip: l10n.asrServicesAddTooltip,
+            onTap: _addService,
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              sliver: section,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -281,7 +311,9 @@ class _EmptyAsrState extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.asrServicesEmptySubtitle,
+            !desktop && AppBrand.isVio && PlatformUtils.isMobileTarget
+                ? l10n.asrServicesSectionDescription
+                : l10n.asrServicesEmptySubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
@@ -369,15 +401,17 @@ class _AsrServiceCardState extends State<_AsrServiceCard> {
             ),
             const SizedBox(width: 8),
             VoiceServiceSmallIconButton(
-              icon: Lucide.Settings2,
-              tooltip: l10n.asrServicesEditAction,
-              onTap: widget.onEdit,
-            ),
-            const SizedBox(width: 6),
-            VoiceServiceSmallIconButton(
               icon: Lucide.Trash2,
               tooltip: l10n.asrServicesDeleteAction,
               onTap: widget.onDelete,
+              extent: 30,
+            ),
+            const SizedBox(width: 6),
+            VoiceServiceSmallIconButton(
+              icon: Lucide.Settings2,
+              tooltip: l10n.asrServicesEditAction,
+              onTap: widget.onEdit,
+              extent: 30,
             ),
             const SizedBox(width: 8),
             widget.selected

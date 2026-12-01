@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
+
+import 'page_swipe_navigation.dart';
 
 /// Drawer placement side.
 enum DrawerSide { left, right }
@@ -12,6 +15,8 @@ class InteractiveDrawerController extends ChangeNotifier {
     : _valueOffline = initialValue.clamp(0.0, 1.0);
 
   AnimationController? _controller;
+  double _drawerWidth = 0;
+  DrawerOpenDrag? _openDrag;
   double _valueOffline;
 
   /// Current progress in [0.0, 1.0].
@@ -34,6 +39,7 @@ class InteractiveDrawerController extends ChangeNotifier {
     if (!identical(_controller, owner)) return;
     _valueOffline = owner.value;
     _controller = null;
+    _openDrag = null;
   }
 
   AnimationController _requireAttached() {
@@ -91,6 +97,14 @@ class InteractiveDrawerController extends ChangeNotifier {
     }
   }
 
+  bool get _canBeginOpenDrag =>
+      isClosed && _controller != null && _drawerWidth > 0 && _openDrag == null;
+
+  /// Lets content participate in opening the drawer with the same swipe policy.
+  DrawerOpenDrag? beginOpenDrag() => _canBeginOpenDrag
+      ? _openDrag = DrawerOpenDrag._(this, _drawerWidth)
+      : null;
+
   /// When this returns true, a system back is consumed by drawer content
   /// (e.g. leaving sidebar multi-select) and the drawer stays open.
   ///
@@ -98,6 +112,40 @@ class InteractiveDrawerController extends ChangeNotifier {
   /// [PopEntry]; without this, an inner [PopScope] cannot stop this
   /// controller from also closing the drawer.
   bool Function()? handleBack;
+}
+
+class DrawerOpenDrag {
+  DrawerOpenDrag._(this._drawer, this._width);
+
+  final InteractiveDrawerController _drawer;
+  final double _width;
+  double _travel = 0;
+
+  void update(double travel) {
+    if (_drawer._openDrag != this) return;
+    _travel = travel;
+    _drawer.jumpTo((travel / _width).clamp(0, 1));
+  }
+
+  void settle(double speed, {VoidCallback? onOpen}) {
+    if (_drawer._openDrag != this) return;
+    if (!PageSwipePolicy.commits(_travel, speed)) {
+      cancel();
+      return;
+    }
+    _drawer._openDrag = null;
+    if (onOpen != null) {
+      onOpen();
+    } else {
+      unawaited(_drawer.open());
+    }
+  }
+
+  void cancel() {
+    if (_drawer._openDrag != this) return;
+    _drawer._openDrag = null;
+    if (!_drawer.isClosed) unawaited(_drawer.close());
+  }
 }
 
 /// Interactive drawer where:
@@ -125,12 +173,6 @@ class InteractiveDrawer extends StatefulWidget {
     this.onClosedSwipeRight,
     this.edgeSwipeOnly = false,
   });
-
-  static double openingEdgeWidthOf(BuildContext context, DrawerSide side) {
-    final systemInsets = MediaQuery.systemGestureInsetsOf(context);
-    return 24 +
-        (side == DrawerSide.left ? systemInsets.left : systemInsets.right);
-  }
 
   /// The main content; it will translate horizontally with the drawer progress.
   final Widget child;
@@ -197,19 +239,52 @@ class InteractiveDrawer extends StatefulWidget {
         .dependOnInheritedWidgetOfExactType<_InteractiveDrawerScope>()
         ?.controller;
   }
+
+  /// Extends the drawer gesture over a single piece of content, in either
+  /// horizontal direction. Nested controls can still claim their own gestures.
+  static Widget openSwipeRegion(BuildContext context, Widget child) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<_InteractiveDrawerScope>();
+    if (scope == null || !scope.allowContentOpenSwipe) return child;
+    final drawer = scope.controller;
+    DrawerOpenDrag? drag;
+    var travel = 0.0;
+    var direction = 0.0;
+    return PageSwipeGesture(
+      canStart: (_) => drawer._canBeginOpenDrag,
+      onStart: (_) {
+        drag = drawer.beginOpenDrag();
+        travel = 0;
+        direction = 0;
+      },
+      onUpdate: (details) {
+        final delta = details.primaryDelta ?? 0;
+        if (direction == 0) direction = delta.sign;
+        travel += direction * delta;
+        drag?.update(travel);
+      },
+      onEnd: (details) =>
+          drag?.settle(direction * (details.primaryVelocity ?? 0)),
+      onCancel: () => drag?.cancel(),
+      child: child,
+    );
+  }
 }
 
 class _InteractiveDrawerScope extends InheritedWidget {
   const _InteractiveDrawerScope({
     required this.controller,
+    required this.allowContentOpenSwipe,
     required super.child,
   });
 
   final InteractiveDrawerController controller;
+  final bool allowContentOpenSwipe;
 
   @override
   bool updateShouldNotify(_InteractiveDrawerScope oldWidget) {
-    return controller != oldWidget.controller;
+    return controller != oldWidget.controller ||
+        allowContentOpenSwipe != oldWidget.allowContentOpenSwipe;
   }
 }
 
@@ -221,8 +296,8 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
   late InteractiveDrawerController _controllerProxy;
   double _drawerWidth = 0.0;
   double _closedSwipeDistance = 0;
-  bool _ignoreChildDrag = false;
-  bool _edgeOpening = false;
+  bool _opening = false;
+  double _dragDistance = 0;
 
   bool get _isLeft => widget.side == DrawerSide.left;
   double get _overlayProgress => Curves.easeInOutSine.transform(_anim.value);
@@ -265,20 +340,36 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
 
   void _onDragStart(DragStartDetails details) {
     _anim.stop();
+    _opening = _anim.value < .5;
+    _dragDistance = 0;
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
     if (_drawerWidth <= 0) return;
     final double deltaPx = details.primaryDelta ?? 0.0;
-    final double signedDelta =
-        (_isLeft ? deltaPx : -deltaPx) / _drawerWidth; // positive => opening
+    final signedDistance = _isLeft ? deltaPx : -deltaPx;
+    _dragDistance += signedDistance;
+    final signedDelta = signedDistance / _drawerWidth;
     _anim.value = (_anim.value + signedDelta).clamp(0.0, 1.0);
   }
 
   void _onDragEnd(DragEndDetails details) {
     if (_drawerWidth <= 0) return;
     final double vxPx = details.velocity.pixelsPerSecond.dx;
-    final double signedVxPx = _isLeft ? vxPx : -vxPx; // positive => opening
+    final signedVxPx = _isLeft ? vxPx : -vxPx;
+    if (widget.edgeSwipeOnly) {
+      final direction = _opening ? 1 : -1;
+      final commit = PageSwipePolicy.commits(
+        direction * _dragDistance,
+        direction * signedVxPx,
+      );
+      if (_opening == commit) {
+        _controllerProxy.open();
+      } else {
+        _controllerProxy.close();
+      }
+      return;
+    }
 
     // Velocity-based fling if fast enough.
     if (signedVxPx.abs() >= _kMinFlingVelocityPxPerSec) {
@@ -295,6 +386,14 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
       _controllerProxy.open();
     } else {
       _controllerProxy.close();
+    }
+  }
+
+  void _cancelDrag() {
+    if (_opening) {
+      _controllerProxy.close();
+    } else {
+      _controllerProxy.open();
     }
   }
 
@@ -320,57 +419,13 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
       ),
     );
     final blur = 23 * progress;
+    final width = MediaQuery.sizeOf(context).width;
+    final edge = PageSwipePolicy.edgeWidth(context, width, right: !_isLeft);
 
     return Transform.translate(
       offset: Offset(dx, 0),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        dragStartBehavior: widget.edgeSwipeOnly
-            ? DragStartBehavior.down
-            : DragStartBehavior.start,
-        onHorizontalDragStart: back == null
-            ? (details) {
-                final x = details.localPosition.dx;
-                final distance = _isLeft ? x : (context.size?.width ?? 0) - x;
-                _edgeOpening = widget.edgeSwipeOnly && _anim.isDismissed;
-                _ignoreChildDrag =
-                    _edgeOpening &&
-                    distance >
-                        InteractiveDrawer.openingEdgeWidthOf(
-                          context,
-                          widget.side,
-                        );
-                if (!_ignoreChildDrag) _onDragStart(details);
-              }
-            : (_) => _closedSwipeDistance = 0,
-        onHorizontalDragUpdate: back == null
-            ? (details) {
-                if (!_ignoreChildDrag) _onDragUpdate(details);
-              }
-            : (details) => _closedSwipeDistance += details.primaryDelta ?? 0,
-        onHorizontalDragEnd: back == null
-            ? (details) {
-                if (_ignoreChildDrag) return;
-                if (!_edgeOpening) {
-                  _onDragEnd(details);
-                  return;
-                }
-                final distance = _anim.value * _drawerWidth;
-                final velocity =
-                    (_isLeft ? 1 : -1) * (details.primaryVelocity ?? 0);
-                if (distance >= 64 || (distance >= 32 && velocity >= 500)) {
-                  _controllerProxy.open();
-                } else {
-                  _controllerProxy.close();
-                }
-              }
-            : (details) {
-                final velocity = details.primaryVelocity ?? 0;
-                if (_closedSwipeDistance >= 64 ||
-                    (_closedSwipeDistance >= 20 && velocity >= 500)) {
-                  back();
-                }
-              },
         onTap: widget.barrierDismissible && _controllerProxy.isOpen
             ? () {
                 // Haptic or other side effects can be hooked by parent.
@@ -378,33 +433,58 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
                 _controllerProxy.close();
               }
             : null,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (widget.overlaysContent)
-              ClipRect(
-                child: ImageFiltered(
-                  enabled: blur > 0,
-                  imageFilter: ui.ImageFilter.blur(
-                    sigmaX: blur,
-                    sigmaY: blur,
-                    tileMode: ui.TileMode.clamp,
+        child: PageSwipeGesture(
+          canStart: (x) =>
+              !widget.edgeSwipeOnly ||
+              !_anim.isDismissed ||
+              (_isLeft ? x <= edge : x >= width - edge),
+          dragStartBehavior: widget.edgeSwipeOnly
+              ? DragStartBehavior.down
+              : DragStartBehavior.start,
+          onStart: back == null
+              ? _onDragStart
+              : (_) => _closedSwipeDistance = 0,
+          onUpdate: back == null
+              ? _onDragUpdate
+              : (details) => _closedSwipeDistance += details.primaryDelta ?? 0,
+          onEnd: back == null
+              ? _onDragEnd
+              : (details) {
+                  final speed = details.primaryVelocity ?? 0;
+                  if (PageSwipePolicy.commits(_closedSwipeDistance, speed)) {
+                    back();
+                  }
+                },
+          onCancel: back == null ? _cancelDrag : null,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (widget.overlaysContent)
+                ClipRect(
+                  child: ImageFiltered(
+                    enabled: blur > 0,
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: blur,
+                      sigmaY: blur,
+                      tileMode: ui.TileMode.clamp,
+                    ),
+                    child: content,
                   ),
-                  child: content,
+                )
+              else
+                content,
+              if (_anim.value > 0.0)
+                IgnorePointer(
+                  ignoring: !widget.barrierDismissible,
+                  child: Container(
+                    color:
+                        (widget.scrimColor ??
+                                Theme.of(context).colorScheme.scrim)
+                            .withValues(alpha: scrimOpacity),
+                  ),
                 ),
-              )
-            else
-              content,
-            if (_anim.value > 0.0)
-              IgnorePointer(
-                ignoring: !widget.barrierDismissible,
-                child: Container(
-                  color:
-                      (widget.scrimColor ?? Theme.of(context).colorScheme.scrim)
-                          .withValues(alpha: scrimOpacity),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -473,15 +553,21 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
             width: _drawerWidth,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onHorizontalDragStart: _onDragStart,
-              onHorizontalDragUpdate: _onDragUpdate,
-              onHorizontalDragEnd: _onDragEnd,
               onTap: widget.enableDrawerTapToClose
                   ? (_controllerProxy.isOpen ? _controllerProxy.close : null)
                   : null,
-              child: widget.overlaysContent
-                  ? Opacity(opacity: _overlayProgress, child: drawerBody)
-                  : drawerBody,
+              child: PageSwipeGesture(
+                dragStartBehavior: widget.edgeSwipeOnly
+                    ? DragStartBehavior.down
+                    : DragStartBehavior.start,
+                onStart: _onDragStart,
+                onUpdate: _onDragUpdate,
+                onEnd: _onDragEnd,
+                onCancel: _cancelDrag,
+                child: widget.overlaysContent
+                    ? Opacity(opacity: _overlayProgress, child: drawerBody)
+                    : drawerBody,
+              ),
             ),
           ),
         ),
@@ -503,6 +589,7 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
                 widget.drawerWidth ??
                 math.max(300.0, constraints.maxWidth * 0.80);
           }
+          _controllerProxy._drawerWidth = _drawerWidth;
 
           return PopScope(
             canPop: !_controllerProxy.isOpen,
@@ -515,6 +602,10 @@ class _InteractiveDrawerState extends State<InteractiveDrawer>
             },
             child: _InteractiveDrawerScope(
               controller: _controllerProxy,
+              allowContentOpenSwipe:
+                  widget.edgeSwipeOnly &&
+                  !widget.tabletMode &&
+                  widget.onClosedSwipeRight == null,
               child: AnimatedBuilder(
                 animation: _anim,
                 builder: (context, _) {

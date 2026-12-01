@@ -1,10 +1,10 @@
-import 'package:Kelivo/core/models/quote_ref.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/chat/widgets/quote_chip.dart';
-import 'package:Kelivo/features/chat/widgets/quote_interaction_scope.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
-import 'package:Kelivo/shared/markdown/quote_syntax.dart';
+import 'package:ryan/core/models/quote_ref.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/chat/widgets/quote_chip.dart';
+import 'package:ryan/features/chat/widgets/quote_interaction_scope.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/shared/markdown/quote_syntax.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import 'package:lucide_icons_flutter/lucide_icons.dart';

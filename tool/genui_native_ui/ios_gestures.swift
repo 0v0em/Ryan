@@ -1,7 +1,7 @@
 import XCTest
 
 /// Only the isolated acceptance bundle; never launches or inspects the user's
-/// installed Kelivo. The Dart test independently verifies trusted activation.
+/// installed Ryan. The Dart test independently verifies trusted activation.
 final class GenUiGestureTests: XCTestCase {
   func testNativeWebGestures() {
     continueAfterFailure = false

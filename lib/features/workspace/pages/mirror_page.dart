@@ -1,23 +1,23 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/services/haptics.dart';
-import 'package:Kelivo/core/services/sandbox/mirror_service.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_chrome.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_keys.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_labels.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/services/haptics.dart';
+import 'package:ryan/core/services/sandbox/mirror_service.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_chrome.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_keys.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_labels.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/ios_tile_button.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 class MirrorPage extends StatelessWidget {
   const MirrorPage({super.key, required this.category});

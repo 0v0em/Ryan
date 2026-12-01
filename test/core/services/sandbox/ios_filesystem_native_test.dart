@@ -20,7 +20,7 @@ void main() {
       '-framework',
       'Foundation',
       '-Iios/Runner/Workspace',
-      'ios/Runner/Workspace/KelivoISHFilesystem.m',
+      'ios/Runner/Workspace/RyanISHFilesystem.m',
       'test/native/ios_filesystem_test.m',
       '-o',
       binary,

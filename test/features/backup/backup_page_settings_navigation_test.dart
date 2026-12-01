@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:Kelivo/core/models/backup.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
-import 'package:Kelivo/shared/widgets/ios_text_button.dart';
+import 'package:ryan/core/models/backup.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
+import 'package:ryan/shared/widgets/ios_text_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -395,7 +395,7 @@ void main() {
 
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), ' https://dav.example.com/root ');
-      await tester.enterText(fields.at(4), ' KelivoTest/1.0 ');
+      await tester.enterText(fields.at(4), ' RyanTest/1.0 ');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -404,7 +404,7 @@ void main() {
         findsNothing,
       );
       expect(settings.webDavConfig.url, 'https://dav.example.com/root');
-      expect(settings.webDavConfig.userAgent, 'KelivoTest/1.0');
+      expect(settings.webDavConfig.userAgent, 'RyanTest/1.0');
     });
 
     testWidgets('shows local backup before WebDAV and S3 backup sections', (
@@ -454,7 +454,7 @@ void main() {
 
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), ' https://s3.example.com ');
-      await tester.enterText(fields.at(7), ' KelivoS3/1.0 ');
+      await tester.enterText(fields.at(7), ' RyanS3/1.0 ');
       final gate = Completer<void>();
       unawaited(business.preferences.runExclusiveMutation(() => gate.future));
       try {
@@ -469,7 +469,7 @@ void main() {
 
       expect(find.widgetWithText(AppBar, 'S3 Settings'), findsNothing);
       expect(settings.s3Config.endpoint, 'https://s3.example.com');
-      expect(settings.s3Config.userAgent, 'KelivoS3/1.0');
+      expect(settings.s3Config.userAgent, 'RyanS3/1.0');
     });
 
     testWidgets('desktop shows local backup before WebDAV and S3 sections', (

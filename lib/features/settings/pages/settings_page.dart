@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import '../widgets/theme_mode_picker.dart';
 import 'ryan_language_page.dart';
 import 'ryan_personalization_page.dart';
@@ -39,13 +39,15 @@ import '../../../shared/widgets/section_card.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import 'network_proxy_page.dart';
 import 'phone_control_settings_page.dart';
+import 'sidebar_settings_page.dart';
+import '../../../utils/platform_utils.dart';
 import '../../home/services/local_tools_service.dart';
 import 'storage_space_page.dart';
 import '../../stats/pages/stats_page.dart';
 import '../../../core/services/storage/storage_usage_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/haptics.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -422,6 +424,17 @@ class SettingsPage extends StatelessWidget {
           l10n.settingsPageDefaultModel,
           const DefaultModelPage(),
         ),
+        link(
+          Lucide.Earth,
+          l10n.automaticToolsTitle,
+          const SearchServicesPage(),
+        ),
+        if (PlatformUtils.isMobileTarget)
+          link(
+            Lucide.ListTree,
+            l10n.sidebarSettingsTitle,
+            const SidebarSettingsPage(),
+          ),
       ]),
       heading(l10n.settingsPageDataSection),
       group([
@@ -460,11 +473,6 @@ class SettingsPage extends StatelessWidget {
                 Lucide.BookOpen,
                 l10n.settingsPageWorldBook,
                 const WorldBookPage(),
-              ),
-              link(
-                Lucide.Earth,
-                l10n.settingsPageSearch,
-                const SearchServicesPage(),
               ),
               link(
                 Lucide.EthernetPort,

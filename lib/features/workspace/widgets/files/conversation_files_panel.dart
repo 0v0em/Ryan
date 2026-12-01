@@ -1,33 +1,33 @@
-import 'package:Kelivo/core/models/workspace_file_owner.dart';
-import 'package:Kelivo/core/providers/external_mounts_provider.dart';
+import 'package:ryan/core/models/workspace_file_owner.dart';
+import 'package:ryan/core/providers/external_mounts_provider.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:path/path.dart' as p;
 import '../../workspace_file_navigation.dart';
 import '../../../../core/services/workspace/file_link_resolver.dart';
 
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/workspace/workspace_binding_actions.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
-import 'package:Kelivo/core/services/haptics.dart';
-import 'package:Kelivo/features/settings/widgets/custom_theme_widgets.dart';
-import 'package:Kelivo/features/workspace/widgets/files/file_browser.dart';
-import 'package:Kelivo/features/workspace/widgets/files/file_browser_ops.dart';
-import 'package:Kelivo/features/workspace/widgets/workspace_picker.dart';
-import 'package:Kelivo/features/workspace/widgets/workspace_default_notice.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/features/workspace/workspace_layout.dart';
-import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
-import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
-import 'package:Kelivo/shared/widgets/segmented_tabs.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/utils/app_directories.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/workspace/workspace_binding_actions.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/core/services/haptics.dart';
+import 'package:ryan/features/settings/widgets/custom_theme_widgets.dart';
+import 'package:ryan/features/workspace/widgets/files/file_browser.dart';
+import 'package:ryan/features/workspace/widgets/files/file_browser_ops.dart';
+import 'package:ryan/features/workspace/widgets/workspace_picker.dart';
+import 'package:ryan/features/workspace/widgets/workspace_default_notice.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/features/workspace/workspace_layout.dart';
+import 'package:ryan/shared/widgets/custom_bottom_sheet.dart';
+import 'package:ryan/shared/widgets/ios_tile_button.dart';
+import 'package:ryan/shared/widgets/segmented_tabs.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/utils/app_directories.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -410,7 +410,7 @@ class ConversationFilesPanelState extends State<ConversationFilesPanel> {
         if (leaveFileSheet && navigator.canPop()) navigator.pop();
         await openWorkspaceLinkedFile(
           targetContext,
-          'kelivo://workspace/${KelivoLink.encodePath(p.relative(file.path, from: root.path))}',
+          'kelivo://workspace/${RyanLink.encodePath(p.relative(file.path, from: root.path))}',
           conversationId: widget.conversationId,
         );
       },

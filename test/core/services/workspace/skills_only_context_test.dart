@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
 
 void main() {
   late Directory tmp;

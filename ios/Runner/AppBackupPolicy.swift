@@ -1,7 +1,7 @@
 import Foundation
 
 /// Keep persistent app data out of system backups. Users transfer data with
-/// Kelivo's exported backup files; changing these attributes never moves data.
+/// Ryan's exported backup files; changing these attributes never moves data.
 enum AppBackupPolicy {
   static func apply(in container: URL) throws {
     var firstError: Error?

@@ -14,7 +14,7 @@ import '../models/browser_models.dart';
 import 'native_browser_glass.dart';
 
 /// A page-local material choice, captured with the browser's overlay routes.
-/// This deliberately does not alter the rest of Kelivo's theme.
+/// This deliberately does not alter the rest of Ryan's theme.
 class BrowserGlassScope extends InheritedTheme {
   const BrowserGlassScope({
     super.key,

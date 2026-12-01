@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/model_spec.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/model/widgets/model_spec_form/model_spec_form_controller.dart';
-import 'package:Kelivo/features/model/widgets/model_spec_form/request_quirks_section.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:ryan/core/models/model_spec.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/model/widgets/model_spec_form/model_spec_form_controller.dart';
+import 'package:ryan/features/model/widgets/model_spec_form/request_quirks_section.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
 
 ProviderConfig _cfg({
   required String id,

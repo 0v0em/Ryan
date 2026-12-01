@@ -10,7 +10,7 @@ import '../../../utils/source_text_map.dart';
 import '../../../utils/unicode_case_fold.dart';
 import '../../../utils/unicode_sanitizer.dart';
 import '../../../utils/utf16_safe_cut.dart';
-import '../../../shared/markdown/kelivo_markdown_extensions.dart';
+import '../../../shared/markdown/ryan_markdown_extensions.dart';
 import '../../../shared/markdown/citation_syntax.dart';
 import '../../intelligent_ui/host/ui_presented_fences.dart';
 import '../../intelligent_ui/catalog/ui_budgets.dart';

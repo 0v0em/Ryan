@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/text_input/message_editing_controller.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/text_input/message_editing_controller.dart';
 import 'package:flutter/material.dart';
 import '../../../core/models/chat_message.dart';
 import '../models/message_edit_result.dart';
@@ -7,13 +8,13 @@ import '../../../shared/widgets/ios_tactile.dart';
 import '../../../core/services/haptics.dart';
 import '../../../theme/app_font_weights.dart';
 import '../../../shared/widgets/long_message_editor.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 Future<MessageEditResult?> showMessageEditSheet(
   BuildContext context, {
   required ChatMessage message,
 }) async {
-  return showModalBottomSheet<MessageEditResult?>(
+  return showFloatingPanel<MessageEditResult?>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

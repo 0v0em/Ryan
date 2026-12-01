@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/features/home/services/local_tools_service.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/features/home/services/local_tools_service.dart';
 
-// Run on an unlocked Android test device with Kelivo's accessibility service
+// Run on an unlocked Android test device with Ryan's accessibility service
 // enabled. Uses a local fixture and Android Settings; no model or account needed.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +27,7 @@ void main() {
       ready,
       isTrue,
       reason:
-          'Enable Kelivo phone control in Android Accessibility settings on this test device.',
+          'Enable Ryan phone control in Android Accessibility settings on this test device.',
     );
     await Future<void>.delayed(const Duration(milliseconds: 500));
   });

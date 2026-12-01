@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/home/utils/model_display_helper.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/home/utils/model_display_helper.dart';
 
 import '../../../support/business_test_harness.dart';
 

@@ -1,9 +1,9 @@
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 import 'dart:ui' as ui;
 
-import 'package:Kelivo/features/browser/models/browser_models.dart';
-import 'package:Kelivo/features/browser/widgets/browser_controls.dart';
-import 'package:Kelivo/features/browser/widgets/browser_glass.dart';
+import 'package:ryan/features/browser/models/browser_models.dart';
+import 'package:ryan/features/browser/widgets/browser_controls.dart';
+import 'package:ryan/features/browser/widgets/browser_glass.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';

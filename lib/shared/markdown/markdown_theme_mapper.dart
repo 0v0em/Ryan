@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:markstream/markstream.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/models/ryan_chat_fonts.dart';
-import 'package:Kelivo/features/chat/widgets/frosted/chat_frosted_backdrop.dart';
-import 'package:Kelivo/shared/widgets/export_capture_scope.dart';
+import 'package:ryan/core/models/ryan_chat_fonts.dart';
+import 'package:ryan/features/chat/widgets/frosted/chat_frosted_backdrop.dart';
+import 'package:ryan/shared/widgets/export_capture_scope.dart';
 import 'markdown_surface_scope.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/surface_ladder.dart' show atTone, surfaceTone;
-import 'package:Kelivo/theme/theme_factory.dart' show getPlatformFontFallback;
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/surface_ladder.dart' show atTone, surfaceTone;
+import 'package:ryan/theme/theme_factory.dart' show getPlatformFontFallback;
 
 MarkstreamTheme mapMarkdownTheme(
   BuildContext context,

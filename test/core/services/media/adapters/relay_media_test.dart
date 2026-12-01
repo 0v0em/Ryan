@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/models/model_spec.dart';
-import 'package:Kelivo/core/services/media/media_adapter.dart';
-import 'package:Kelivo/core/services/media/media_adapter_resolver.dart';
-import 'package:Kelivo/core/services/media/media_models.dart';
-import 'package:Kelivo/core/services/media/media_request.dart';
-import 'package:Kelivo/core/services/media/openrouter_media_catalog.dart';
-import 'package:Kelivo/core/services/model_spec/model_list_metadata_cache.dart';
-import 'package:Kelivo/core/services/model_spec/model_spec_resolver.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/models/model_spec.dart';
+import 'package:ryan/core/services/media/media_adapter.dart';
+import 'package:ryan/core/services/media/media_adapter_resolver.dart';
+import 'package:ryan/core/services/media/media_models.dart';
+import 'package:ryan/core/services/media/media_request.dart';
+import 'package:ryan/core/services/media/openrouter_media_catalog.dart';
+import 'package:ryan/core/services/model_spec/model_list_metadata_cache.dart';
+import 'package:ryan/core/services/model_spec/model_spec_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 import 'package:http/http.dart' as http;

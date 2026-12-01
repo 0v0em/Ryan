@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/services/sandbox/android_proot_runtime.dart';
-import 'package:Kelivo/core/services/sandbox/environment_installer.dart';
-import 'package:Kelivo/core/services/sandbox/workspace_channel.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/services/sandbox/android_proot_runtime.dart';
+import 'package:ryan/core/services/sandbox/environment_installer.dart';
+import 'package:ryan/core/services/sandbox/workspace_channel.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
 
 import '../../../support/business_test_harness.dart';
 import 'sandbox_channel_harness.dart';
@@ -126,7 +126,7 @@ void main() {
         workspace.probeResult['abi'] = abi;
         await env.setState(EnvironmentState(phase: phase));
         final marker = await File(
-          '${rootfsDir.path}/$kKelivoVersionFile',
+          '${rootfsDir.path}/$kRyanVersionFile',
         ).writeAsString('ubuntu 24.04.3 $installedArch noble\n');
         final userFile = await File(
           '${rootfsDir.path}/keep.txt',
@@ -175,7 +175,7 @@ void main() {
       ),
     );
     await File(
-      '${rootfsDir.path}/$kKelivoVersionFile',
+      '${rootfsDir.path}/$kRyanVersionFile',
     ).writeAsString('ubuntu 24.04.3 armhf noble\n');
     expect((await runtime.status()).ready, isTrue);
     expect(env.state.arch, 'armhf');

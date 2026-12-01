@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -13,7 +14,7 @@ import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../core/services/haptics.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class AssistantRegexTab extends StatefulWidget {
   const AssistantRegexTab({super.key, required this.assistantId});
@@ -692,7 +693,7 @@ Future<_RegexFormData?> _showRegexBottomSheet(
   bool visualOnly = rule?.visualOnly ?? false;
   bool replaceOnly = rule?.replaceOnly ?? false;
 
-  final result = await showModalBottomSheet<_RegexFormData>(
+  final result = await showFloatingPanel<_RegexFormData>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

@@ -1,7 +1,7 @@
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
 import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

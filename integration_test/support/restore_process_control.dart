@@ -4,9 +4,9 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
-import 'package:Kelivo/core/services/backup/restore_durability.dart';
+import 'package:ryan/core/services/backup/restore_durability.dart';
 
-const restoreHarnessControlDefine = 'KELIVO_RESTORE_HARNESS_CONTROL';
+const restoreHarnessControlDefine = 'RYAN_RESTORE_HARNESS_CONTROL';
 const restoreHarnessFormat = 'kelivo.restore-process-harness';
 
 enum RestoreProcessHarnessPhase { setup, interrupt, resume, verify }

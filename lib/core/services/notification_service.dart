@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/core/app_brand.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;

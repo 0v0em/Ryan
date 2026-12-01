@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:Kelivo/core/services/asr/asr_service_options.dart';
-import 'package:Kelivo/core/services/asr/cloud_asr_service.dart';
+import 'package:ryan/core/services/asr/asr_service_options.dart';
+import 'package:ryan/core/services/asr/cloud_asr_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -27,7 +27,7 @@ void main() {
           apiKey: 'openai-secret',
           websocketUrl: 'wss://api.example.test/realtime',
           language: 'zh-cn',
-          prompt: 'Kelivo',
+          prompt: 'Ryan',
           vadThreshold: 0,
         ),
       );
@@ -43,7 +43,7 @@ void main() {
       expect(input['transcription'], {
         'model': 'gpt-live-transcribe',
         'languages': ['zh-cn'],
-        'prompt': 'Kelivo',
+        'prompt': 'Ryan',
       });
 
       final partials = <String>[];
@@ -697,7 +697,7 @@ void main() {
           sampleRate: 16000,
           enableItn: false,
           enableTimestamp: true,
-          hotwords: const ['Kelivo', '阶跃星辰'],
+          hotwords: const ['Ryan', '阶跃星辰'],
         ),
       );
       final partialFuture = session.partialTranscripts.first;
@@ -721,7 +721,7 @@ void main() {
         'enable_itn': false,
         'enable_timestamp': true,
         'language': 'zh',
-        'hotwords': ['Kelivo', '阶跃星辰'],
+        'hotwords': ['Ryan', '阶跃星辰'],
       });
       expect(input['format'], {
         'type': 'pcm',

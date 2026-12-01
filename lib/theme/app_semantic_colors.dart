@@ -1,6 +1,6 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
-import 'package:Kelivo/theme/surface_ladder.dart';
+import 'package:ryan/theme/surface_ladder.dart';
 
 /// Semantic colors that have no dedicated role in [ColorScheme].
 ///
@@ -193,14 +193,17 @@ class AppSurfaceColorsScope extends InheritedWidget {
   const AppSurfaceColorsScope({
     super.key,
     required this.colors,
+    this.sectionGradient,
     required super.child,
   });
 
   final AppSemanticColors colors;
+  final Gradient? sectionGradient;
 
   @override
   bool updateShouldNotify(AppSurfaceColorsScope oldWidget) =>
-      colors != oldWidget.colors;
+      colors != oldWidget.colors ||
+      sectionGradient != oldWidget.sectionGradient;
 }
 
 extension AppSemanticColorsX on BuildContext {

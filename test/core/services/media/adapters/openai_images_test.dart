@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/models/provider_oauth.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/media/adapters/openai_images.dart';
-import 'package:Kelivo/core/services/media/media_adapter.dart';
-import 'package:Kelivo/core/services/media/media_request.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/models/provider_oauth.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/media/adapters/openai_images.dart';
+import 'package:ryan/core/services/media/media_adapter.dart';
+import 'package:ryan/core/services/media/media_request.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -44,6 +44,75 @@ MediaContext _context(
 );
 
 void main() {
+  test('GPT Image 2 sends supported 2K and 4K pixel sizes', () async {
+    final sizes = <Object?>[];
+    final client = MockClient((request) async {
+      sizes.add((jsonDecode(request.body) as Map)['size']);
+      return http.Response('{"data":[{"b64_json":"cGl4ZWxz"}]}', 200);
+    });
+    final context = _context('https://images.example.test/v1', client);
+    for (final id in [
+      _model,
+      'gpt-image-2.6-flare',
+      'gpt-image-2-2026-04-21',
+    ]) {
+      expect(_adapter.capabilities(context.provider, id).resolutions, [
+        '1K',
+        '2K',
+        '4K',
+      ]);
+    }
+    for (final id in ['gpt-image-1.5', 'dall-e-3', 'other-image-model']) {
+      expect(_adapter.capabilities(context.provider, id).resolutions, isEmpty);
+    }
+    for (final (tier, ratio) in [
+      ('2K', '1:1'),
+      ('2K', '3:4'),
+      ('4K', 'auto'),
+      ('4K', '9:16'),
+      ('4K', '21:9'),
+    ]) {
+      await _adapter
+          .generate(
+            context,
+            MediaRequest(
+              modelId: _model,
+              mode: MediaMode.image,
+              prompt: 'A tree',
+              aspectRatio: ratio,
+              resolution: tier,
+            ),
+          )
+          .drain<void>();
+    }
+    expect(sizes, [
+      '2048x2048',
+      '1536x2048',
+      '3840x2160',
+      '2160x3840',
+      '3840x1648',
+    ]);
+    await expectLater(
+      _adapter.generate(
+        context,
+        const MediaRequest(
+          modelId: _model,
+          mode: MediaMode.image,
+          prompt: 'A tree',
+          aspectRatio: '1:1',
+          resolution: '4K',
+        ),
+      ),
+      emitsError(
+        isA<MediaFailure>().having(
+          (error) => error.kind,
+          'kind',
+          MediaFailureKind.parameters,
+        ),
+      ),
+    );
+  });
+
   test('Ryan image models send their own sizes and quality values', () async {
     final bodies = <Map<String, dynamic>>[];
     final client = MockClient((request) async {

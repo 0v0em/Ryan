@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/database/usage_ledger_repository.dart';
-import 'package:Kelivo/core/models/usage_event.dart';
-import 'package:Kelivo/core/utils/model_cost.dart';
-import 'package:Kelivo/features/stats/models/stats_models.dart';
-import 'package:Kelivo/features/stats/services/stats_aggregation_service.dart';
+import 'package:ryan/core/database/usage_ledger_repository.dart';
+import 'package:ryan/core/models/usage_event.dart';
+import 'package:ryan/core/utils/model_cost.dart';
+import 'package:ryan/features/stats/models/stats_models.dart';
+import 'package:ryan/features/stats/services/stats_aggregation_service.dart';
 
 UsageDayTotal day(
   int localDay, {

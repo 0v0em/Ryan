@@ -1,4 +1,4 @@
-import 'package:Kelivo/utils/utf16_safe_cut.dart';
+import 'package:ryan/utils/utf16_safe_cut.dart';
 import '../models/carried_original.dart';
 import '../models/attachment_retention.dart';
 import 'compression_repository.dart';
@@ -12,9 +12,9 @@ import '../utils/conversation_fork_title.dart';
 import '../models/quote_ref.dart';
 import '../../features/chat/models/conversation_find_candidate.dart';
 import '../../features/chat/services/conversation_find_worker.dart';
-import 'package:Kelivo/features/search/utils/searchable_text.dart';
-import 'package:Kelivo/features/intelligent_ui/storage/ui_search_index.dart';
-import 'package:Kelivo/features/intelligent_ui/text/ui_search_text.dart';
+import 'package:ryan/features/search/utils/searchable_text.dart';
+import 'package:ryan/features/intelligent_ui/storage/ui_search_index.dart';
+import 'package:ryan/features/intelligent_ui/text/ui_search_text.dart';
 import '../../features/intelligent_ui/host/ui_context_submission.dart';
 import '../../features/intelligent_ui/models/ui_context_attachment.dart';
 import 'dart:async';
@@ -22,7 +22,7 @@ import 'dart:collection';
 import '../../features/intelligent_ui/storage/ui_state_repository.dart';
 import '../../features/intelligent_ui/storage/ui_state_transfer.dart';
 import '../../features/intelligent_ui/host/ui_source_map.dart';
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
 import '../models/composer_draft.dart';
 import 'composer_draft_store.dart';
 import 'dart:convert';
@@ -51,7 +51,7 @@ import '../models/message_part_snapshot.dart';
 import '../models/tool_event_snapshot.dart';
 import '../utils/multimodal_input_utils.dart';
 import '../../utils/sandbox_path_resolver.dart';
-import '../../utils/kelivo_file_uri.dart';
+import '../../utils/ryan_file_uri.dart';
 import '../models/memory_entry.dart';
 import '../models/user_profile_field.dart';
 import 'app_database.dart';
@@ -6693,16 +6693,16 @@ ORDER BY m.message_order DESC LIMIT 20
         }
         raw = parsed.toFilePath();
       }
-      final logical = KelivoFileUri.isKelivoFileUri(uri)
+      final logical = RyanFileUri.isRyanFileUri(uri)
           ? uri
-          : KelivoFileUri.encodeFromAbsolute(raw, root: appDataPath) ??
-                KelivoFileUri.tryEncodeLegacyAbsolutePath(
+          : RyanFileUri.encodeFromAbsolute(raw, root: appDataPath) ??
+                RyanFileUri.tryEncodeLegacyAbsolutePath(
                   raw,
                   allowGenericFallback: false,
                 );
       final path = logical == null
           ? raw
-          : KelivoFileUri.resolveToAbsolute(logical, root: appDataPath);
+          : RyanFileUri.resolveToAbsolute(logical, root: appDataPath);
       if (path == null || !p.isWithin(appDataPath, path)) return missing;
       final relative = p.split(p.relative(path, from: appDataPath));
       if (relative.length < 2 ||
@@ -6975,7 +6975,7 @@ ORDER BY m.message_order DESC LIMIT 20
       if (decoded is! Map) return jsonEncode({'kind': kind, 'raw': payload});
       final map = Map<String, Object?>.from(decoded);
       final id = map['generationItemId'];
-      if (kind == 'image' && id is String && KelivoFileUri.isGenerationId(id)) {
+      if (kind == 'image' && id is String && RyanFileUri.isGenerationId(id)) {
         return jsonEncode({
           'kind': kind,
           'generationItemId': id,
@@ -9766,7 +9766,7 @@ final class AssetGcCandidate {
 }
 
 String _alternateAssetPathForm(String path) {
-  if (KelivoFileUri.isKelivoFileUri(path)) {
+  if (RyanFileUri.isRyanFileUri(path)) {
     final resolved = SandboxPathResolver.fix(path);
     return resolved.isEmpty ? path : resolved;
   }

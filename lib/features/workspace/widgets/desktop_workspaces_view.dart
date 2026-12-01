@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/utils/platform_utils.dart';
-import 'package:Kelivo/features/workspace/pages/workspace_files_desktop_layout.dart';
-import 'package:Kelivo/features/workspace/pages/workspaces_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/utils/platform_utils.dart';
+import 'package:ryan/features/workspace/pages/workspace_files_desktop_layout.dart';
+import 'package:ryan/features/workspace/pages/workspaces_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'desktop_workspace_text_field.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 import 'desktop_workspace_button.dart';
-import 'package:Kelivo/features/workspace/workspace_navigation.dart';
+import 'package:ryan/features/workspace/workspace_navigation.dart';
 
 class DesktopWorkspacesView extends StatefulWidget {
   const DesktopWorkspacesView({

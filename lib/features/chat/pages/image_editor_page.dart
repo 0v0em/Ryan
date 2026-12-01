@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import '../../../utils/platform_utils.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -356,7 +357,7 @@ class _ImageEditorPageState extends State<ImageEditorPage> {
                 child: _discardCard(ctx, false),
               ),
             )
-          : await showModalBottomSheet<bool>(
+          : await showFloatingPanel<bool>(
               context: context,
               backgroundColor: Colors.transparent,
               showDragHandle: false,

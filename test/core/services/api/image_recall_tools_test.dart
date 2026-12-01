@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/models/image_context.dart';
-import 'package:Kelivo/core/services/api/request_image_context.dart';
-import 'package:Kelivo/core/services/tools/view_image_tool.dart';
-import 'package:Kelivo/core/services/tools/tool_schema_overrides.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
-import 'package:Kelivo/core/models/tool_schema_override.dart';
-import 'package:Kelivo/features/home/services/context_assembly.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
+import 'package:ryan/core/models/image_context.dart';
+import 'package:ryan/core/services/api/request_image_context.dart';
+import 'package:ryan/core/services/tools/view_image_tool.dart';
+import 'package:ryan/core/services/tools/tool_schema_overrides.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/core/models/tool_schema_override.dart';
+import 'package:ryan/features/home/services/context_assembly.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
 
 const _recall = {
   'type': 'function',

@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/database/usage_ledger_repository.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/token_usage.dart';
-import 'package:Kelivo/core/models/usage_event.dart';
-import 'package:Kelivo/core/utils/model_cost.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/usage_ledger_repository.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/token_usage.dart';
+import 'package:ryan/core/models/usage_event.dart';
+import 'package:ryan/core/utils/model_cost.dart';
 
 void main() {
   late Directory root;
@@ -92,6 +92,7 @@ void main() {
         event(purpose: UsagePurpose.title, input: 50, output: 5, cost: 10),
         event(at: day.add(const Duration(days: 1)), cost: null),
       ]);
+      expect(await ledger.recordedDays(), {20260712, 20260713});
 
       final all = await stats();
       expect(all.days, hasLength(3));

@@ -1,5 +1,5 @@
-import 'package:Kelivo/core/models/chat_input_data.dart';
-import 'package:Kelivo/core/models/composer_draft.dart';
+import 'package:ryan/core/models/chat_input_data.dart';
+import 'package:ryan/core/models/composer_draft.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
@@ -17,39 +17,39 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/database/database_installation_gate.dart';
-import 'package:Kelivo/core/database/startup_recovery_service.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/database/business_restore_service.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/database/schema_migrations.dart';
-import 'package:Kelivo/core/models/backup.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/utils/kelivo_file_uri.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
-import 'package:Kelivo/core/providers/backup_provider.dart';
-import 'package:Kelivo/core/providers/s3_backup_provider.dart';
-import 'package:Kelivo/core/services/backup/backup_encryption.dart';
-import 'package:Kelivo/core/services/backup/backup_archive_limits.dart';
-import 'package:Kelivo/core/services/backup/backup_file_export.dart';
-import 'package:Kelivo/core/services/backup/backup_cancel_token.dart';
-import 'package:Kelivo/core/services/backup/backup_task_progress.dart';
-import 'package:Kelivo/core/services/backup/backup_staging.dart';
-import 'package:Kelivo/core/services/backup/data_sync.dart';
-import 'package:Kelivo/core/services/backup/restore_business_lease.dart';
-import 'package:Kelivo/core/services/backup/restore_workspace_lock.dart';
-import 'package:Kelivo/core/services/backup/restore_previous_plan.dart';
-import 'package:Kelivo/core/services/backup/restore_receipt.dart';
-import 'package:Kelivo/core/services/backup/restore_startup_gate.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/storage/storage_usage_service.dart';
-import 'package:Kelivo/core/services/workspace/workspace_file_coordinator.dart';
-import 'package:Kelivo/core/services/instruction_injection_store.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/database/database_installation_gate.dart';
+import 'package:ryan/core/database/startup_recovery_service.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/database/business_restore_service.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/schema_migrations.dart';
+import 'package:ryan/core/models/backup.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/utils/ryan_file_uri.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/providers/backup_provider.dart';
+import 'package:ryan/core/providers/s3_backup_provider.dart';
+import 'package:ryan/core/services/backup/backup_encryption.dart';
+import 'package:ryan/core/services/backup/backup_archive_limits.dart';
+import 'package:ryan/core/services/backup/backup_file_export.dart';
+import 'package:ryan/core/services/backup/backup_cancel_token.dart';
+import 'package:ryan/core/services/backup/backup_task_progress.dart';
+import 'package:ryan/core/services/backup/backup_staging.dart';
+import 'package:ryan/core/services/backup/data_sync.dart';
+import 'package:ryan/core/services/backup/restore_business_lease.dart';
+import 'package:ryan/core/services/backup/restore_workspace_lock.dart';
+import 'package:ryan/core/services/backup/restore_previous_plan.dart';
+import 'package:ryan/core/services/backup/restore_receipt.dart';
+import 'package:ryan/core/services/backup/restore_startup_gate.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/storage/storage_usage_service.dart';
+import 'package:ryan/core/services/workspace/workspace_file_coordinator.dart';
+import 'package:ryan/core/services/instruction_injection_store.dart';
 
 const _withoutAssets = WebDavConfig(
   scope: BackupScope(
@@ -565,8 +565,8 @@ void main() {
       PathProviderPlatform.instance = _FakePathProviderPlatform(root.path);
       stagingDirectory = await BackupStaging.resolveRoot();
       PackageInfo.setMockInitialValues(
-        appName: 'Kelivo',
-        packageName: 'Kelivo',
+        appName: 'Ryan',
+        packageName: 'Ryan',
         version: '1.0.0-test',
         buildNumber: '1',
         buildSignature: 'test',
@@ -6948,7 +6948,7 @@ void main() {
       final result = await restoredRepo.migrateSandboxPaths(
         targetVersion: 1,
         targetRoot: rootB.path,
-        rewriteUri: (value) => KelivoFileUri.isKelivoFileUri(value)
+        rewriteUri: (value) => RyanFileUri.isRyanFileUri(value)
             ? value
             : SandboxPathResolver.fix(value),
       );

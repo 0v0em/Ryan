@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
 import 'support/business_test_harness.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/features/chat/widgets/message_more_sheet.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/features/chat/widgets/message_more_sheet.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 
 ChatMessage _message() {
   return ChatMessage(
@@ -31,6 +31,7 @@ Future<void> _openMoreSheet(
   bool canCreateBranch = true,
   bool canSetContextStart = false,
   bool isContextStart = false,
+  bool canSaveArticle = false,
   double textScale = 1,
   Locale? locale,
   ValueChanged<MessageMoreAction?>? onSelected,
@@ -65,6 +66,8 @@ Future<void> _openMoreSheet(
                     canCreateBranch: canCreateBranch,
                     canSetContextStart: canSetContextStart,
                     isContextStart: isContextStart,
+                    canSaveArticle: canSaveArticle,
+                    anchor: Offset(40, 76),
                   ).then((action) => onSelected?.call(action));
                 },
                 child: const Text('open'),
@@ -88,6 +91,32 @@ void main() {
     TargetPlatform.windows,
     TargetPlatform.linux,
   });
+  testWidgets(
+    'Ryan shows Save to Works first in the floating menu',
+    (tester) async {
+      MessageMoreAction? selected;
+      await _openMoreSheet(
+        tester,
+        hasMultipleVersions: false,
+        canSaveArticle: true,
+        locale: const Locale('zh'),
+        onSelected: (value) => selected = value,
+      );
+      final trigger = find.text('收录到作品');
+      final source = find.text('复制源码 / Markdown');
+      expect(trigger, findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(
+        tester.getTopLeft(trigger).dy,
+        lessThan(tester.getTopLeft(source).dy),
+      );
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      expect(selected, MessageMoreAction.saveArticle);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+    skip: !AppBrand.isVio,
+  );
   testWidgets(
     'compact message menu keeps every action with accessible click targets',
     (tester) async {

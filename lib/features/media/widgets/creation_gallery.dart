@@ -6,17 +6,22 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_brand.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/message_search_index.dart';
+import '../../../core/database/extension_entity_store.dart';
+import '../../../core/database/saved_article_store.dart';
+import '../../../shared/markdown/markdown_with_code_highlight.dart';
 import '../../../core/models/media_creation.dart';
 import '../../../core/services/chat/chat_service.dart';
 import '../../../desktop/hotkeys/chat_action_bus.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/ios_date_picker.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../shared/widgets/sliding_segmented_tabs.dart';
@@ -30,21 +35,25 @@ class CreationGallery extends StatefulWidget {
   const CreationGallery({
     super.key,
     required this.desktop,
-    required this.onOpenTopic,
+    this.onOpenTopic,
     this.onToggleRail,
+    this.onClose,
     this.mobileQuery = '',
-    this.favoritesOnly = false,
     this.artworkRequest,
     this.onArtworkOpened,
+    this.onPickReference,
+    this.selectedReferencePaths = const {},
   });
 
   final bool desktop;
   final String mobileQuery;
-  final bool favoritesOnly;
-  final OpenCreationTopic onOpenTopic;
+  final OpenCreationTopic? onOpenTopic;
   final VoidCallback? onToggleRail;
+  final VoidCallback? onClose;
   final OpenCreationArtwork? artworkRequest;
   final VoidCallback? onArtworkOpened;
+  final ValueChanged<GenerationItemRow>? onPickReference;
+  final Set<String> selectedReferencePaths;
 
   @override
   CreationGalleryState createState() => CreationGalleryState();
@@ -59,6 +68,9 @@ class CreationGalleryState extends State<CreationGallery> {
   int _pinchStartColumns = 3;
   int _mobileColumns = 3;
   bool _showArticles = false;
+  bool _oldestFirst = false;
+  bool _movingSelection = false;
+  _DatedGalleryGrid? _datedGrid;
   Future<List<ChatArticleAttachment>>? _articles;
   final _gridKey = GlobalKey();
   final _gridScroll = ScrollController();
@@ -89,10 +101,6 @@ class CreationGalleryState extends State<CreationGallery> {
   @override
   void didUpdateWidget(covariant CreationGallery oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.favoritesOnly != oldWidget.favoritesOnly) {
-      _finishGesture();
-      _setSelecting(false);
-    }
     if (widget.artworkRequest != null &&
         widget.artworkRequest != oldWidget.artworkRequest) {
       _filter = CreationGalleryFilter.all;
@@ -145,39 +153,210 @@ class CreationGalleryState extends State<CreationGallery> {
     );
   }
 
+  Widget _buildWorksToolbar(
+    AppLocalizations labels,
+    MediaCreationController media,
+    List<GenerationItemRow> items,
+    List<GenerationItemRow> selected,
+  ) {
+    final material = MaterialLocalizations.of(context);
+    final widgets = WidgetsLocalizations.of(context);
+    final item = selected.singleOrNull;
+    final ordered = _oldestFirst ? items.reversed : items;
+    final sameDay = item == null
+        ? const <GenerationItemRow>[]
+        : ordered
+              .where((entry) => _artworkDay(entry) == _artworkDay(item))
+              .toList();
+    final index = sameDay.indexWhere((entry) => entry.id == item?.id);
+    final canMove = !_deleting && !_movingSelection;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: SizedBox(
+        height: CreationMobileBar.rowHeight,
+        child: Row(
+          children: [
+            if (_selecting)
+              IosIconButton(
+                icon: Lucide.X,
+                minSize: 44,
+                tooltip: material.closeButtonTooltip,
+                onTap: _deleting ? null : dismissSelection,
+              )
+            else
+              AppBackButton(onTap: widget.onClose),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                _selecting
+                    ? labels.sideDrawerSelectionTitle(selected.length)
+                    : labels.creationWorksPage,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: AppFontWeights.semibold),
+              ),
+            ),
+            if (item != null) ...[
+              IosIconButton(
+                icon: Lucide.ArrowUp,
+                minSize: 44,
+                tooltip: widgets.reorderItemUp,
+                onTap: canMove && index > 0
+                    ? () => _moveArtwork(media, item, sameDay[index - 1])
+                    : null,
+              ),
+              IosIconButton(
+                icon: Lucide.ArrowDown,
+                minSize: 44,
+                tooltip: widgets.reorderItemDown,
+                onTap: canMove && index + 1 < sameDay.length
+                    ? () => _moveArtwork(media, item, sameDay[index + 1])
+                    : null,
+              ),
+            ] else
+              IosIconButton(
+                icon: Lucide.ArrowDownUp,
+                minSize: 44,
+                tooltip: _oldestFirst
+                    ? labels.storageSpaceSortNewest
+                    : labels.storageSpaceSortOldest,
+                onTap: _deleting || items.isEmpty
+                    ? null
+                    : () {
+                        if (_gridScroll.hasClients) _gridScroll.jumpTo(0);
+                        setState(() => _oldestFirst = !_oldestFirst);
+                      },
+              ),
+            if (_selecting)
+              _buildSelectAllButton(labels, items, selected.length),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _moveArtwork(
+    MediaCreationController media,
+    GenerationItemRow item,
+    GenerationItemRow neighbor,
+  ) async {
+    if (_movingSelection) return;
+    setState(() => _movingSelection = true);
+    try {
+      await media.reorderGalleryItem(item.id, neighbor.id);
+    } catch (_) {
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        message: AppLocalizations.of(context)!.creationActionFailed,
+        type: NotificationType.error,
+      );
+    } finally {
+      if (mounted) setState(() => _movingSelection = false);
+    }
+  }
+
+  Future<void> _chooseGalleryDay(DateTime date) async {
+    final dates = _datedGrid?.dates;
+    if (dates == null || dates.isEmpty) return;
+    final chosen = await showIosDatePicker(
+      context,
+      firstDate: dates.first,
+      lastDate: dates.last,
+      initialDate: date,
+      selectableDay: dates.toSet().contains,
+    );
+    if (!mounted || chosen == null || !_gridScroll.hasClients) return;
+    final offset = _datedGrid?.offsetForDate(chosen);
+    if (offset == null) return;
+    final target = offset.clamp(0.0, _gridScroll.position.maxScrollExtent);
+    final duration = handoffDuration(context, 220);
+    if (duration == Duration.zero) {
+      _gridScroll.jumpTo(target);
+      return;
+    }
+    await _gridScroll.animateTo(
+      target,
+      duration: duration,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  Widget _buildGalleryDate(DateTime date, AppLocalizations labels) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final yesterday = DateUtils.addDaysToDate(today, -1);
+    final prefix = date == today
+        ? labels.sideDrawerDateToday
+        : date == yesterday
+        ? labels.sideDrawerDateYesterday
+        : null;
+    final text = DateFormat.yMMMMd(
+      Localizations.localeOf(context).toString(),
+    ).format(date);
+    return IosCardPress(
+      key: ValueKey(date),
+      onTap: () => _chooseGalleryDay(date),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              prefix == null ? text : '$prefix · $text',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: AppFontWeights.semibold),
+            ),
+          ),
+          const Icon(Lucide.ChevronDown, size: 16),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSelectionActions(
     AppLocalizations labels,
     MediaCreationController media,
     List<GenerationItemRow> selected,
   ) {
+    final colors = Theme.of(context).colorScheme;
+    Widget action(
+      IconData icon,
+      String label,
+      Color color,
+      VoidCallback? onTap,
+    ) => Material(
+      color: colors.surface.withValues(alpha: .92),
+      shape: const CircleBorder(),
+      child: IosIconButton(
+        icon: icon,
+        size: 22,
+        minSize: 44,
+        shape: BoxShape.circle,
+        color: color,
+        tooltip: label,
+        onTap: onTap,
+      ),
+    );
+    final enabled = !_deleting && selected.isNotEmpty;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Row(
         children: [
-          IosIconButton(
-            icon: LucideIcons.share2400,
-            minSize: 44,
-            tooltip: labels.creationShare,
-            onTap: _deleting || selected.isEmpty
-                ? null
-                : () => shareCreationArtworks(context, selected),
-          ),
-          Expanded(
-            child: Text(
-              labels.sideDrawerSelectionTitle(selected.length),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          Builder(
+            builder: (anchor) => action(
+              Lucide.Share2,
+              labels.creationShare,
+              colors.primary,
+              enabled ? () => shareCreationArtworks(anchor, selected) : null,
             ),
           ),
-          IosIconButton(
-            icon: LucideIcons.trash2400,
-            minSize: 44,
-            tooltip: labels.chatHistoryPageDelete,
-            onTap: _deleting || selected.isEmpty
-                ? null
-                : () => _deleteSelection(media, selected),
+          const Spacer(),
+          action(
+            LucideIcons.trash2400,
+            labels.chatHistoryPageDelete,
+            colors.error,
+            enabled ? () => _deleteSelection(media, selected) : null,
           ),
         ],
       ),
@@ -229,7 +408,7 @@ class CreationGalleryState extends State<CreationGallery> {
     }
   }
 
-  int? _gridIndex(Offset position, int itemCount) {
+  int? _gridSlot(Offset position, int itemCount) {
     final box = _gridKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !_gridScroll.hasClients || itemCount == 0) {
       return null;
@@ -240,17 +419,22 @@ class CreationGalleryState extends State<CreationGallery> {
     final fromLeft = Directionality.of(context) == TextDirection.ltr
         ? point.dx
         : box.size.width - point.dx;
-    final row = ((point.dy + _gridScroll.offset) / stride).floor();
+    final offset = point.dy + _gridScroll.offset;
     final column = ((fromLeft - 10) / stride).floor().clamp(
       0,
       _mobileColumns - 1,
     );
+    if (_datedGrid case final grid?) return grid.slotAt(offset, column);
+    final row = (offset / stride).floor();
     return (row * _mobileColumns + column).clamp(0, itemCount - 1);
   }
 
+  int? _itemAtSlot(int slot) =>
+      _datedGrid == null ? slot : _datedGrid!.itemAt(slot);
+
   void _updateRectangle(List<GenerationItemRow> items, Offset position) {
     final start = _rectangleAnchor;
-    final end = _gridIndex(position, items.length);
+    final end = _gridSlot(position, items.length);
     if (start == null || end == null) return;
     _dragPosition = position;
     final firstRow = math.min(start ~/ _mobileColumns, end ~/ _mobileColumns);
@@ -263,8 +447,8 @@ class CreationGalleryState extends State<CreationGallery> {
         ..addAll(_beforeRectangle);
       for (var row = firstRow; row <= lastRow; row++) {
         for (var column = firstColumn; column <= lastColumn; column++) {
-          final index = row * _mobileColumns + column;
-          if (index >= items.length) continue;
+          final index = _itemAtSlot(row * _mobileColumns + column);
+          if (index == null || index >= items.length) continue;
           final id = items[index].id;
           if (_rectangleAdds) {
             _selected.add(id);
@@ -285,7 +469,7 @@ class CreationGalleryState extends State<CreationGallery> {
     _selectionSwipe = null;
     _beforeRectangle = Set.of(_selected);
     _rectangleAdds = !_selected.contains(items[index].id);
-    _rectangleAnchor = index;
+    _rectangleAnchor = _datedGrid?.slotFor(index) ?? index;
     _setSelecting(true);
     _updateRectangle(items, position);
   }
@@ -333,10 +517,18 @@ class CreationGalleryState extends State<CreationGallery> {
   }
 
   void _updateReorder(List<GenerationItemRow> items, Offset position) {
-    final index = _gridIndex(position, items.length);
+    final slot = _gridSlot(position, items.length);
+    final index = slot == null ? null : _itemAtSlot(slot);
+    final target = index == null || index >= items.length ? null : items[index];
+    final source = items.where((item) => item.id == _reorderId).firstOrNull;
     setState(() {
       _dragPosition = position;
-      _reorderTarget = index == null ? null : items[index].id;
+      _reorderTarget =
+          target != null &&
+              source != null &&
+              _artworkDay(target) == _artworkDay(source)
+          ? target.id
+          : null;
     });
   }
 
@@ -447,12 +639,13 @@ class CreationGalleryState extends State<CreationGallery> {
     final l10n = AppLocalizations.of(context)!;
     final query = widget.desktop ? _search.text : widget.mobileQuery;
     final chat = context.read<ChatService?>();
+    final pickReference = widget.onPickReference;
+    final picking = pickReference != null;
     String? conversationTitle(String id) => chat?.getConversation(id)?.title;
     final items = media.galleryItems(
-      _filter,
+      picking ? CreationGalleryFilter.images : _filter,
       query,
       conversationTitle: conversationTitle,
-      favoritesOnly: widget.favoritesOnly,
     );
     if (widget.artworkRequest case final request? when request != _opened) {
       final item = media.item(request.itemId);
@@ -473,6 +666,7 @@ class CreationGalleryState extends State<CreationGallery> {
     }
     final colors = Theme.of(context).colorScheme;
     final mobileRecords = AppBrand.isVio && !widget.desktop;
+    final manageMobileWorks = mobileRecords && !picking;
     final selectedItems = items
         .where((item) => _selected.contains(item.id))
         .toList();
@@ -481,15 +675,20 @@ class CreationGalleryState extends State<CreationGallery> {
       l10n.creationFilterImages,
       l10n.creationFilterVideos,
       l10n.creationFilterFavorites,
+      if (widget.desktop && AppBrand.isVio) l10n.creationFilterArticles,
     ];
     void setFilter(int index) => setState(() {
-      _showArticles = false;
-      _filter = CreationGalleryFilter.values[index];
+      _showArticles = index == CreationGalleryFilter.values.length;
+      _filter = _showArticles
+          ? CreationGalleryFilter.all
+          : CreationGalleryFilter.values[index];
     });
     final tabs = SlidingSegmentedTabs(
       height: 28,
       compact: true,
-      index: _filter.index,
+      index: _showArticles
+          ? CreationGalleryFilter.values.length
+          : _filter.index,
       tabs: [for (final label in labels) SegmentedTab(label: label)],
       onChanged: setFilter,
     );
@@ -499,6 +698,25 @@ class CreationGalleryState extends State<CreationGallery> {
       hint: l10n.creationSearchGallery,
       onChanged: (_) => setState(() {}),
     );
+    const mobileFilterInset = 12.0;
+    final mobileFilters = [
+      (
+        CreationGalleryFilter.all,
+        LucideIcons.copyMinus400,
+        l10n.creationFilterAll,
+      ),
+      (
+        CreationGalleryFilter.images,
+        LucideIcons.image400,
+        l10n.creationFilterImages,
+      ),
+      (
+        CreationGalleryFilter.videos,
+        LucideIcons.video400,
+        l10n.creationFilterVideos,
+      ),
+      (null, LucideIcons.fileText400, l10n.creationFilterArticles),
+    ];
     Widget mobileFilter(
       CreationGalleryFilter? filter,
       IconData icon,
@@ -540,22 +758,18 @@ class CreationGalleryState extends State<CreationGallery> {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(fontSize: 15, fontWeight: AppFontWeights.semibold),
     );
-    final favoritesOnly =
-        widget.favoritesOnly || _filter == CreationGalleryFilter.favorites;
+    final favoritesOnly = _filter == CreationGalleryFilter.favorites;
     final includeArticles =
-        mobileRecords &&
-        !favoritesOnly &&
+        manageMobileWorks &&
         !_showArticles &&
         _filter == CreationGalleryFilter.all;
     final articleAttachments =
-        (includeArticles || (_showArticles && !favoritesOnly)) && chat != null
+        (includeArticles || _showArticles) && chat != null
         ? _articles ??= chat.listArticleAttachments()
         : null;
-    Widget galleryContent(List<ChatArticleAttachment> articles) =>
-        _showArticles && !favoritesOnly
+    Widget galleryContent(List<ChatArticleAttachment> articles) => _showArticles
         ? _CreationArticles(articles: articleAttachments, query: query)
-        : (_showArticles && favoritesOnly) ||
-              (items.isEmpty && articles.isEmpty)
+        : items.isEmpty && articles.isEmpty
         ? SingleChildScrollView(
             padding: EdgeInsets.only(
               top: widget.desktop ? 96 : 48,
@@ -579,7 +793,7 @@ class CreationGalleryState extends State<CreationGallery> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    query.trim().isNotEmpty || _showArticles
+                    query.trim().isNotEmpty
                         ? l10n.creationGalleryNoResults
                         : favoritesOnly
                         ? l10n.creationFavoritesEmpty
@@ -600,8 +814,23 @@ class CreationGalleryState extends State<CreationGallery> {
               final columns = widget.desktop
                   ? ((constraints.maxWidth - 48) ~/ 170).clamp(2, 4)
                   : _mobileColumns;
+              final dated = manageMobileWorks
+                  ? _DatedGalleryGrid(
+                      crossAxisCount: columns,
+                      items: items,
+                      articleCount: articles.length,
+                      oldestFirst: _oldestFirst,
+                    )
+                  : null;
+              _datedGrid = dated;
+              final visibleItems = dated == null
+                  ? items
+                  : [
+                      for (final cell in dated.cells)
+                        if (cell is int && cell < items.length) items[cell],
+                    ];
               final grid = GridView.builder(
-                key: ValueKey((_filter, query, widget.favoritesOnly)),
+                key: ValueKey((_filter, query)),
                 controller: mobileRecords ? _gridScroll : null,
                 physics:
                     _touchPositions.length >= 2 ||
@@ -613,20 +842,40 @@ class CreationGalleryState extends State<CreationGallery> {
                   widget.desktop ? 24 : 10,
                   widget.desktop ? 8 : 0,
                   widget.desktop ? 24 : 10,
-                  mobileRecords ? 8 : CreationDockInset.bottomOf(context, 168),
+                  manageMobileWorks
+                      ? 60
+                      : mobileRecords
+                      ? 8
+                      : CreationDockInset.bottomOf(context, 168),
                 ),
-                gridDelegate: !widget.desktop
-                    ? SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        mainAxisSpacing: 6,
-                        crossAxisSpacing: 6,
-                      )
-                    : _MasonryDelegate(
-                        columns: columns,
-                        ratios: [for (final item in items) _galleryRatio(item)],
-                      ),
-                itemCount: items.length + articles.length,
-                itemBuilder: (context, index) {
+                gridDelegate:
+                    dated ??
+                    (!widget.desktop
+                        ? SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            mainAxisSpacing: 6,
+                            crossAxisSpacing: 6,
+                          )
+                        : _MasonryDelegate(
+                            columns: columns,
+                            ratios: [
+                              for (final item in items) _galleryRatio(item),
+                            ],
+                          )),
+                itemCount:
+                    dated?.cells.length ?? items.length + articles.length,
+                itemBuilder: (context, cellIndex) {
+                  final cell = dated == null
+                      ? cellIndex
+                      : dated.cells[cellIndex];
+                  if (cell is DateTime) return _buildGalleryDate(cell, l10n);
+                  if (cell is! int) {
+                    return Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(l10n.creationFilterArticles),
+                    );
+                  }
+                  final index = cell;
                   if (index >= items.length) {
                     return _CreationArticleTile(
                       article: articles[index - items.length],
@@ -644,30 +893,35 @@ class CreationGalleryState extends State<CreationGallery> {
                     item: item,
                     galleryTile: true,
                     desktop: widget.desktop,
-                    marked: _selecting ? _selected.contains(item.id) : null,
+                    marked: picking
+                        ? widget.selectedReferencePaths.contains(item.path)
+                        : _selecting
+                        ? _selected.contains(item.id)
+                        : null,
+                    allowMenu: !picking,
                     dragTarget: _reorderTarget == item.id,
-                    onSelectStart: mobileRecords && !_deleting
+                    onSelectStart: manageMobileWorks && !_deleting
                         ? (details) => _startRectangle(
                             index,
                             items,
                             details.globalPosition,
                           )
                         : null,
-                    onSelectUpdate: mobileRecords && !_deleting
+                    onSelectUpdate: manageMobileWorks && !_deleting
                         ? (details) {
                             if (_rectangleAnchor == null) return;
                             _updateRectangle(items, details.globalPosition);
                             _scrollAtDragEdge(items);
                           }
                         : null,
-                    onSelectEnd: mobileRecords && !_deleting
+                    onSelectEnd: manageMobileWorks && !_deleting
                         ? (_) {
                             if (_rectangleAnchor != null) {
                               _finishGesture();
                             }
                           }
                         : null,
-                    onReorderStart: mobileRecords && !_selecting
+                    onReorderStart: manageMobileWorks && !_selecting
                         ? (details) => setState(() {
                             _reorderId = item.id;
                             _reorderPointer = _touchPositions.keys.firstOrNull;
@@ -686,11 +940,15 @@ class CreationGalleryState extends State<CreationGallery> {
                       galleryContext,
                       item,
                       desktop: widget.desktop,
-                      gallery: items,
+                      gallery: visibleItems,
                       onOpenTopic: widget.onOpenTopic,
                       anchor: anchor,
                     ),
                     onOpen: () {
+                      if (pickReference != null) {
+                        pickReference(item);
+                        return;
+                      }
                       if (_deleting || _suppressPreview) return;
                       if (_reorderId != null) {
                         if (_reorderPointer == null) _finishGesture();
@@ -705,7 +963,7 @@ class CreationGalleryState extends State<CreationGallery> {
                           galleryContext,
                           item,
                           desktop: widget.desktop,
-                          gallery: items,
+                          gallery: visibleItems,
                           onOpenTopic: widget.onOpenTopic,
                         );
                       }
@@ -714,7 +972,7 @@ class CreationGalleryState extends State<CreationGallery> {
                       galleryContext,
                       item,
                       desktop: widget.desktop,
-                      gallery: items,
+                      gallery: visibleItems,
                       onOpenTopic: widget.onOpenTopic,
                       startEditing: true,
                     ),
@@ -779,7 +1037,7 @@ class CreationGalleryState extends State<CreationGallery> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.desktop)
+          if (!picking && widget.desktop)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 16, 0),
               child: LayoutBuilder(
@@ -854,44 +1112,25 @@ class CreationGalleryState extends State<CreationGallery> {
                 },
               ),
             )
-          else if (AppBrand.isVio)
+          else if (manageMobileWorks) ...[
+            _buildWorksToolbar(l10n, media, items, selectedItems),
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 7),
-              child: Row(
-                children: [
-                  for (final (filter, icon, label) in [
-                    (
-                      CreationGalleryFilter.all,
-                      LucideIcons.layoutGrid,
-                      l10n.creationFilterAll,
-                    ),
-                    (
-                      CreationGalleryFilter.images,
-                      LucideIcons.image400,
-                      l10n.creationFilterImages,
-                    ),
-                    (
-                      CreationGalleryFilter.videos,
-                      LucideIcons.video400,
-                      l10n.creationFilterVideos,
-                    ),
-                    (
-                      null,
-                      LucideIcons.fileText400,
-                      l10n.creationFilterArticles,
-                    ),
-                  ])
-                    Expanded(
-                      child: Center(child: mobileFilter(filter, icon, label)),
-                    ),
-                  if (_selecting) ...[
-                    const SizedBox(width: 8),
-                    _buildSelectAllButton(l10n, items, selectedItems.length),
-                  ],
-                ],
+              padding: const EdgeInsets.symmetric(
+                horizontal: mobileFilterInset,
               ),
-            )
-          else
+              child: SizedBox(
+                height: CreationMobileBar.rowHeight,
+                child: Row(
+                  children: [
+                    for (final (filter, icon, label) in mobileFilters)
+                      Expanded(
+                        child: Center(child: mobileFilter(filter, icon, label)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ] else if (!picking)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -946,16 +1185,28 @@ class CreationGalleryState extends State<CreationGallery> {
               ),
             ),
           Expanded(
-            child: includeArticles && articleAttachments != null
-                ? FutureBuilder<List<ChatArticleAttachment>>(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (includeArticles && articleAttachments != null)
+                  FutureBuilder<List<ChatArticleAttachment>>(
                     future: articleAttachments,
                     builder: (context, snapshot) => galleryContent(
                       _matchingArticles(snapshot.data ?? const [], query),
                     ),
                   )
-                : galleryContent(const []),
+                else
+                  galleryContent(const []),
+                if (_selecting)
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: _buildSelectionActions(l10n, media, selectedItems),
+                  ),
+              ],
+            ),
           ),
-          if (_selecting) _buildSelectionActions(l10n, media, selectedItems),
         ],
       ),
     );
@@ -1017,58 +1268,121 @@ class _CreationArticleTile extends StatelessWidget {
   }
 }
 
-class _CreationArticles extends StatelessWidget {
+class _CreationArticles extends StatefulWidget {
   const _CreationArticles({required this.articles, required this.query});
 
   final Future<List<ChatArticleAttachment>>? articles;
   final String query;
 
   @override
+  State<_CreationArticles> createState() => _CreationArticlesState();
+}
+
+class _CreationArticlesState extends State<_CreationArticles> {
+  ExtensionEntityStore? _store;
+  Stream<List<SavedArticle>>? _savedArticles;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final store = context.watch<ExtensionEntityStore?>();
+    if (identical(store, _store)) return;
+    _store = store;
+    _savedArticles = store == null ? null : SavedArticleStore(store).watch();
+  }
+
+  void _read(SavedArticle article) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: Text(article.title)),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 740),
+                  child: SelectionArea(
+                    child: MarkdownWithCodeHighlight(text: article.markdown),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return FutureBuilder<List<ChatArticleAttachment>>(
-      future: articles,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final files = _matchingArticles(snapshot.data ?? const [], query);
-        if (snapshot.hasError || files.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              snapshot.hasError
-                  ? l10n.creationActionFailed
-                  : l10n.creationGalleryNoResults,
-              textAlign: TextAlign.center,
+    return StreamBuilder<List<SavedArticle>>(
+      stream: _savedArticles,
+      builder: (context, saved) => FutureBuilder<List<ChatArticleAttachment>>(
+        future: widget.articles,
+        builder: (context, attachments) {
+          final term = widget.query.trim().toLowerCase();
+          final articles = [
+            for (final article in saved.data ?? const <SavedArticle>[])
+              if (article.title.toLowerCase().contains(term) ||
+                  article.markdown.toLowerCase().contains(term))
+                article,
+          ];
+          final files = _matchingArticles(
+            attachments.data ?? const [],
+            widget.query,
+          );
+          if (articles.isEmpty && files.isEmpty) {
+            if (saved.connectionState == ConnectionState.waiting ||
+                attachments.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                saved.hasError || attachments.hasError
+                    ? l10n.creationActionFailed
+                    : l10n.creationGalleryNoResults,
+                textAlign: TextAlign.center,
+              ),
+            );
+          }
+          return Material(
+            type: MaterialType.transparency,
+            child: ListView.builder(
+              padding: const EdgeInsets.only(bottom: 8),
+              itemCount: articles.length + files.length,
+              itemBuilder: (context, index) {
+                if (index < articles.length) {
+                  final article = articles[index];
+                  return ListTile(
+                    key: ValueKey(article.id),
+                    leading: const Icon(LucideIcons.bookOpen),
+                    title: Text(article.title, maxLines: 2),
+                    onTap: () => _read(article),
+                  );
+                }
+                final file = files[index - articles.length];
+                return ListTile(
+                  leading: const Icon(LucideIcons.fileText400),
+                  title: Text(
+                    file.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    file.conversationTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () => _openArticle(file),
+                );
+              },
             ),
           );
-        }
-        return Material(
-          type: MaterialType.transparency,
-          child: ListView.builder(
-            padding: const EdgeInsets.only(bottom: 8),
-            itemCount: files.length,
-            itemBuilder: (context, index) {
-              final file = files[index];
-              return ListTile(
-                leading: const Icon(LucideIcons.fileText400),
-                title: Text(
-                  file.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  file.conversationTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () => _openArticle(file),
-              );
-            },
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 }
@@ -1097,6 +1411,7 @@ class CreationArtworkTile extends StatefulWidget {
     this.showSource = false,
     this.marked,
     this.dragTarget = false,
+    this.allowMenu = true,
     this.onSelectStart,
     this.onSelectUpdate,
     this.onSelectEnd,
@@ -1113,6 +1428,7 @@ class CreationArtworkTile extends StatefulWidget {
   final bool showSource;
   final bool? marked;
   final bool dragTarget;
+  final bool allowMenu;
   final GestureLongPressStartCallback? onSelectStart;
   final GestureLongPressMoveUpdateCallback? onSelectUpdate;
   final GestureLongPressEndCallback? onSelectEnd;
@@ -1168,10 +1484,11 @@ class _CreationArtworkTileState extends State<CreationArtworkTile> {
           onSecondaryTapDown: widget.desktop
               ? (details) => openMenu(details.globalPosition & Size.zero)
               : null,
-          onLongPress: widget.desktop || widget.onSelectStart != null
-              ? null
-              : openMenu,
-          onLongPressStart: widget.onSelectStart,
+          onLongPressStart:
+              widget.onSelectStart ??
+              (widget.allowMenu && !widget.desktop
+                  ? (details) => openMenu(details.globalPosition & Size.zero)
+                  : null),
           onLongPressMoveUpdate: widget.onSelectUpdate,
           onLongPressEnd: widget.onSelectEnd,
           child: ClipRRect(
@@ -1412,6 +1729,129 @@ class _CreationArtworkTileState extends State<CreationArtworkTile> {
   }
 }
 
+DateTime _artworkDay(GenerationItemRow item) =>
+    DateUtils.dateOnly(item.createdAt.toLocal());
+
+class _DatedGalleryGrid extends SliverGridDelegateWithFixedCrossAxisCount {
+  _DatedGalleryGrid({
+    required super.crossAxisCount,
+    required List<GenerationItemRow> items,
+    required int articleCount,
+    required bool oldestFirst,
+  }) : super(mainAxisSpacing: 6, crossAxisSpacing: 6) {
+    final byDay = <DateTime, List<int>>{};
+    for (var index = 0; index < items.length; index++) {
+      (byDay[_artworkDay(items[index])] ??= []).add(index);
+    }
+    dates = byDay.keys.toList()..sort();
+    for (final date in oldestFirst ? dates : dates.reversed) {
+      _dateHeaders[date] = cells.length;
+      _addHeader(date);
+      final items = byDay[date]!;
+      _addTiles(oldestFirst ? items.reversed : items);
+    }
+    if (articleCount > 0) {
+      _addHeader(null);
+      _addTiles([
+        for (var index = 0; index < articleCount; index++) items.length + index,
+      ]);
+    }
+  }
+
+  static const headerHeight = 40.0;
+  final cells = <Object?>[];
+  late final List<DateTime> dates;
+  final _dateHeaders = <DateTime, int>{};
+  final _cellSlots = <int>[];
+  final _slots = <int?>[];
+  final _itemSlots = <int, int>{};
+  _GalleryGridLayout? _layout;
+
+  void _addHeader(DateTime? date) {
+    cells.add(date);
+    _cellSlots.add(_slots.length);
+  }
+
+  void _addTiles(Iterable<int> items) {
+    for (final item in items) {
+      cells.add(item);
+      _itemSlots[item] = _slots.length;
+      _cellSlots.add(_slots.length);
+      _slots.add(item);
+    }
+    // The next group starts on a fresh row. Drag selection still uses columns.
+    final padding =
+        (crossAxisCount - _slots.length % crossAxisCount) % crossAxisCount;
+    _slots.addAll(List.filled(padding, null));
+  }
+
+  int slotFor(int itemIndex) => _itemSlots[itemIndex]!;
+  int? itemAt(int slot) => _slots.elementAtOrNull(slot);
+
+  int slotAt(double offset, int column) {
+    final index = _layout?.getMaxChildIndexForScrollOffset(offset) ?? 0;
+    return (_cellSlots[index] ~/ crossAxisCount) * crossAxisCount + column;
+  }
+
+  double? offsetForDate(DateTime date) {
+    final index = _dateHeaders[date];
+    return index == null
+        ? null
+        : _layout?.getGeometryForChildIndex(index).scrollOffset;
+  }
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final grid = super.getLayout(constraints) as SliverGridRegularTileLayout;
+    final positions = <SliverGridGeometry>[];
+    final bottoms = <double>[];
+    var top = 0.0;
+    var column = 0;
+    for (final cell in cells) {
+      if (cell is int) {
+        final tile = grid.getGeometryForChildIndex(column);
+        positions.add(
+          SliverGridGeometry(
+            scrollOffset: top,
+            crossAxisOffset: tile.crossAxisOffset,
+            mainAxisExtent: tile.mainAxisExtent,
+            crossAxisExtent: tile.crossAxisExtent,
+          ),
+        );
+        bottoms.add(top + tile.mainAxisExtent);
+        column++;
+        if (column == crossAxisCount) {
+          column = 0;
+          top += grid.mainAxisStride;
+        }
+      } else {
+        if (column != 0) top += grid.mainAxisStride;
+        column = 0;
+        positions.add(
+          SliverGridGeometry(
+            scrollOffset: top,
+            crossAxisOffset: 0,
+            mainAxisExtent: headerHeight,
+            crossAxisExtent: constraints.crossAxisExtent,
+          ),
+        );
+        top += headerHeight;
+        bottoms.add(top);
+      }
+    }
+    return _layout = _GalleryGridLayout(positions, bottoms);
+  }
+
+  @override
+  bool shouldRelayout(_DatedGalleryGrid oldDelegate) {
+    final changed =
+        super.shouldRelayout(oldDelegate) ||
+        !listEquals(cells, oldDelegate.cells);
+    if (!changed) _layout = oldDelegate._layout;
+    return changed;
+  }
+}
+
 class _MasonryDelegate extends SliverGridDelegate {
   _MasonryDelegate({required this.columns, required this.ratios});
 
@@ -1419,7 +1859,7 @@ class _MasonryDelegate extends SliverGridDelegate {
   final List<double> ratios;
   double? _width;
   bool? _reverse;
-  _MasonryLayout? _cached;
+  _GalleryGridLayout? _cached;
 
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
@@ -1455,7 +1895,7 @@ class _MasonryDelegate extends SliverGridDelegate {
     }
     _width = width;
     _reverse = reverse;
-    return _cached = _MasonryLayout(positions, bottoms);
+    return _cached = _GalleryGridLayout(positions, bottoms);
   }
 
   @override
@@ -1463,8 +1903,8 @@ class _MasonryDelegate extends SliverGridDelegate {
       columns != oldDelegate.columns || !listEquals(ratios, oldDelegate.ratios);
 }
 
-class _MasonryLayout extends SliverGridLayout {
-  const _MasonryLayout(this.positions, this.bottoms);
+class _GalleryGridLayout extends SliverGridLayout {
+  const _GalleryGridLayout(this.positions, this.bottoms);
 
   final List<SliverGridGeometry> positions;
   final List<double> bottoms;

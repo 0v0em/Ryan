@@ -29,7 +29,7 @@ class UpdatePlatform {
   final String? appImagePath;
 
   static Future<UpdatePlatform> detect() async {
-    const skia = bool.fromEnvironment('KELIVO_NO_IMPELLER');
+    const skia = bool.fromEnvironment('RYAN_NO_IMPELLER');
     if (Platform.isIOS) return const UpdatePlatform(UpdateTarget.appStore);
     if (Platform.isMacOS) {
       return const UpdatePlatform(UpdateTarget.macos, noImpeller: skia);

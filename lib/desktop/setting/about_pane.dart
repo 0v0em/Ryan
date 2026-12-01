@@ -18,7 +18,7 @@ import '../../features/dev/pages/markdown_playground_page.dart';
 import '../../shared/widgets/qq_group_join_sheet.dart';
 import '../../shared/widgets/snackbar.dart';
 import '../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class DesktopAboutPane extends StatefulWidget {
   const DesktopAboutPane({super.key});
@@ -97,14 +97,14 @@ class _DesktopAboutPaneState extends State<DesktopAboutPane> {
 
     _appNameTapCount = 0;
     Haptics.medium();
-    final added = await context.read<SettingsProvider>().unlockKelivoSearch();
+    final added = await context.read<SettingsProvider>().unlockRyanSearch();
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     showAppSnackBar(
       context,
       message: added
-          ? l10n.aboutPageKelivoSearchUnlocked
-          : l10n.aboutPageKelivoSearchAlreadyUnlocked,
+          ? l10n.aboutPageRyanSearchUnlocked
+          : l10n.aboutPageRyanSearchAlreadyUnlocked,
       type: NotificationType.success,
     );
   }
@@ -213,14 +213,14 @@ class _DesktopAboutPaneState extends State<DesktopAboutPane> {
                     svgAsset: 'assets/icons/github.svg',
                     label: l10n.aboutPageGithub,
                     onTap: () =>
-                        _openUrl('https://github.com/Chevey339/kelivo'),
+                        _openUrl('https://github.com/0v0em/Ryan'),
                   ),
                   const _DeskRowDivider(),
                   _DeskNavRow(
                     icon: lucide.Lucide.FileText,
                     label: l10n.aboutPageLicense,
                     onTap: () => _openUrl(
-                      'https://github.com/Chevey339/kelivo/blob/master/LICENSE',
+                      'https://github.com/0v0em/Ryan/blob/master/LICENSE',
                     ),
                   ),
                   const _DeskRowDivider(),

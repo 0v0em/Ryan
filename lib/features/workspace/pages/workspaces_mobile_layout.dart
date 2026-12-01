@@ -1,9 +1,9 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
-import 'package:Kelivo/features/workspace/pages/workspaces_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/feature_help_button.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/features/workspace/pages/workspaces_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/feature_help_button.dart';
 import 'package:flutter/material.dart';
 
 class WorkspacesMobileLayout extends StatelessWidget {

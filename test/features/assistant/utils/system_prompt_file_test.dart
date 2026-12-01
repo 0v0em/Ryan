@@ -5,11 +5,11 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/services/chat/text_file_decoder.dart';
-import 'package:Kelivo/features/assistant/utils/system_prompt_file.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/services/chat/text_file_decoder.dart';
+import 'package:ryan/features/assistant/utils/system_prompt_file.dart';
 import '../../../support/business_test_harness.dart';
 
 void main() {

@@ -494,7 +494,7 @@ class _BasicSettingsTabState extends State<_BasicSettingsTab> {
   Future<void> _showAvatarPicker(BuildContext context, Assistant a) async {
     final l10n = AppLocalizations.of(context)!;
     final galleryOnly = AppBrand.isVio && PlatformUtils.isMobileTarget;
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -624,7 +624,7 @@ class _BasicSettingsTabState extends State<_BasicSettingsTab> {
 
   Future<void> _showTemperatureSheet(BuildContext context, Assistant a) async {
     final l10n = AppLocalizations.of(context)!;
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       backgroundColor: context.overlaySurface,
       shape: const RoundedRectangleBorder(
@@ -738,7 +738,7 @@ class _BasicSettingsTabState extends State<_BasicSettingsTab> {
 
   Future<void> _showTopPSheet(BuildContext context, Assistant a) async {
     final l10n = AppLocalizations.of(context)!;
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       backgroundColor: context.overlaySurface,
       shape: const RoundedRectangleBorder(
@@ -853,7 +853,7 @@ class _BasicSettingsTabState extends State<_BasicSettingsTab> {
     Assistant a,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       backgroundColor: context.overlaySurface,
       shape: const RoundedRectangleBorder(
@@ -993,7 +993,7 @@ class _BasicSettingsTabState extends State<_BasicSettingsTab> {
     final controller = TextEditingController(
       text: a.maxTokens?.toString() ?? '',
     );
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

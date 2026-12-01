@@ -1,11 +1,11 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
-import 'package:Kelivo/core/services/haptics.dart';
-import 'package:Kelivo/features/workspace/widgets/skills/skill_import.dart';
-import 'package:Kelivo/features/workspace/widgets/skills/skill_labels.dart';
-import 'package:Kelivo/features/workspace/widgets/skills/skills_pane.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/core/services/haptics.dart';
+import 'package:ryan/features/workspace/widgets/skills/skill_import.dart';
+import 'package:ryan/features/workspace/widgets/skills/skill_labels.dart';
+import 'package:ryan/features/workspace/widgets/skills/skills_pane.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
 import 'package:flutter/material.dart';
 
 class SkillsPageMobileLayout extends StatelessWidget {

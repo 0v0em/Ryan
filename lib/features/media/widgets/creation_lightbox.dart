@@ -39,7 +39,6 @@ import '../../../theme/app_font_weights.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../../utils/safe_resize_image.dart';
 import '../providers/media_creation_controller.dart';
-import '../../home/widgets/conversation_rename_dialog.dart';
 import '../../home/widgets/model_icon.dart';
 import 'creation_video_player.dart';
 
@@ -544,6 +543,8 @@ class _CreationLightboxState extends State<_CreationLightbox>
     VoidCallback favorite,
     double availableWidth,
   ) {
+    if (_compactMobile) return _mobileHeader(context, item);
+
     final l10n = AppLocalizations.of(context)!;
     final topicId = batch?.topicId;
     final jump = widget.canOpenTopic && topicId != null;
@@ -562,23 +563,6 @@ class _CreationLightboxState extends State<_CreationLightbox>
           messageId!,
           selectVersion: true,
         ),
-      );
-    }
-
-    if (_compactMobile) {
-      return _mobileHeader(
-        context,
-        item,
-        batch,
-        favorite,
-        openSource: jump
-            ? () => _jump(topicId, item.batchId)
-            : jumpToChat
-            ? openChat
-            : null,
-        sourceLabel: jump
-            ? l10n.creationShowInTopic
-            : l10n.creationShowInConversation,
       );
     }
 
@@ -1284,16 +1268,7 @@ class _CreationLightboxState extends State<_CreationLightbox>
     );
   }
 
-  Widget _mobileHeader(
-    BuildContext context,
-    GenerationItemRow item,
-    GenerationBatchRow? batch,
-    VoidCallback onFavorite, {
-    required VoidCallback? openSource,
-    required String sourceLabel,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    final image = item.mode == MediaMode.image;
+  Widget _mobileHeader(BuildContext context, GenerationItemRow item) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       child: Row(
@@ -1311,64 +1286,16 @@ class _CreationLightboxState extends State<_CreationLightbox>
           Expanded(child: Center(child: _counter())),
           Builder(
             builder: (anchor) => IosIconButton(
-              icon: Lucide.Ellipsis,
+              icon: Lucide.Share,
               size: 22,
               minSize: 46,
-              shape: BoxShape.circle,
               color: Colors.white,
-              tooltip: l10n.chatMessageWidgetMoreTooltip,
-              onTap: () => showCreationMenu(
-                anchor,
-                dark: true,
-                items: [
-                  DesktopContextMenuItem(
-                    icon: Lucide.Pencil,
-                    label: l10n.sideDrawerMenuRename,
-                    onTap: () => _renameArtwork(item, batch),
-                  ),
-                  if (image)
-                    DesktopContextMenuItem(
-                      icon: Lucide.MessageCircle,
-                      label: l10n.creationSendToChat,
-                      onTap: () => _sendToChat(item),
-                    ),
-                  DesktopContextMenuItem(
-                    icon: Lucide.Heart,
-                    label: item.favorite
-                        ? l10n.creationUnfavorite
-                        : l10n.creationFavorite,
-                    checked: item.favorite,
-                    onTap: onFavorite,
-                  ),
-                  if (openSource != null)
-                    DesktopContextMenuItem(
-                      icon: LucideIcons.externalLink,
-                      label: sourceLabel,
-                      onTap: openSource,
-                    ),
-                ],
-              ),
+              tooltip: AppLocalizations.of(context)!.creationShare,
+              onTap: () => shareCreationArtwork(anchor, item),
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Future<void> _renameArtwork(
-    GenerationItemRow item,
-    GenerationBatchRow? batch,
-  ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final title = await showRenameDialog(
-      context,
-      initial: _media.artworkTitle(item.id) ?? batch?.prompt.trim() ?? '',
-      hint: l10n.sideDrawerMenuRename,
-    );
-    if (title == null || !mounted) return;
-    await _runArtworkAction(
-      context,
-      () => _media.renameArtwork(item.id, title),
     );
   }
 
@@ -1510,13 +1437,11 @@ class _CreationLightboxState extends State<_CreationLightbox>
                   MaterialLocalizations.of(context).saveButtonLabel,
                   save,
                 ),
-                _mobileAction(Lucide.Share, l10n.creationShare, share),
-                if (canEdit)
-                  _mobileAction(
-                    LucideIcons.squarePen400,
-                    l10n.imageViewerPageEditButton,
-                    _toggleEdit,
-                  ),
+                _mobileAction(
+                  LucideIcons.squarePen400,
+                  l10n.imageViewerPageEditButton,
+                  canEdit ? _toggleEdit : null,
+                ),
                 _mobileAction(
                   Lucide.Trash2,
                   l10n.chatHistoryPageDelete,
@@ -1554,7 +1479,7 @@ class _CreationLightboxState extends State<_CreationLightbox>
   Widget _mobileAction(
     IconData icon,
     String label,
-    VoidCallback onTap, {
+    VoidCallback? onTap, {
     Color color = Colors.white,
   }) => Expanded(
     child: _compactMobile
@@ -1565,6 +1490,7 @@ class _CreationLightboxState extends State<_CreationLightbox>
             size: 22,
             color: color,
             tooltip: label,
+            enabled: onTap != null,
             onTap: onTap,
           )
         : IosCardPress(
@@ -1921,6 +1847,22 @@ Future<void> _showArtworkMenu(
   Rect? anchor,
 }) {
   if (!desktop) {
+    if (AppBrand.isVio) {
+      final box = context.findRenderObject() as RenderBox?;
+      final position =
+          anchor?.center ??
+          (box != null && box.hasSize
+              ? box.localToGlobal(box.size.bottomLeft(Offset.zero))
+              : null);
+      if (position != null) {
+        return showMobileActionSheet(
+          context,
+          anchor: position,
+          title: title,
+          items: items,
+        );
+      }
+    }
     return showCreationActions(
       context,
       title: title,

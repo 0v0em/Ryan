@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/services/backup/import_toolbox.dart';
+import 'package:ryan/core/services/backup/import_toolbox.dart';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,7 +31,7 @@ void main() {
       final file = File('${temp.path}/kelivo-import-downloads/1234');
       for (final name in [
         'kelivo-import-deepseek-sql-v5-20261117T080000Z.zip',
-        'KELIVO-IMPORT-deepseek-sql-v5-20261117T080000Z (1).ZIP',
+        'RYAN-IMPORT-deepseek-sql-v5-20261117T080000Z (1).ZIP',
         'kelivo-import-deepseek-sql-v5-20261117T080000Z 2.zip',
         'kelivo-import-chatbox.kbackup',
       ]) {
@@ -49,7 +49,7 @@ void main() {
       });
       for (final name in [
         'kelivo_backup_2026-01-01T00-00-00.000000.zip',
-        'KELIVO-BACKUP-sql-v5-20261117T080000Z.zip',
+        'RYAN-BACKUP-sql-v5-20261117T080000Z.zip',
         'private.kbackup',
       ]) {
         expect(await isToolboxChatImport(file, fileName: name), isFalse);

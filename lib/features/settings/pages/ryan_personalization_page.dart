@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -26,7 +26,6 @@ import '../../../utils/platform_utils.dart';
 import '../../chat/widgets/chat_assistant_background.dart';
 import '../../home/widgets/conversation_system_prompt_editor.dart';
 import '../../home/widgets/user_avatar_picker.dart';
-import '../widgets/custom_theme_widgets.dart';
 import '../widgets/settings_search_target.dart';
 import 'message_style_settings_page.dart';
 import 'ryan_chat_background_page.dart';
@@ -44,53 +43,35 @@ Widget _chatFontsRow(BuildContext context, {String? conversationId}) =>
       ),
     );
 
-Widget _chatTextColorRow(
-  BuildContext context, {
-  required int? color,
-  int? inheritedColor,
-  required Future<void> Function(int?) onChanged,
-}) {
-  final l10n = AppLocalizations.of(context)!;
-  final label = l10n.messageStyleSettingsPageTextColor;
-  final initial = color ?? inheritedColor;
-  return IosNavRow(
-    icon: Lucide.Palette,
-    label: label,
-    labelWeight: AppFontWeights.semibold,
-    trailing: color == null
-        ? null
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(radius: 10, backgroundColor: Color(color)),
-              IosIconButton(
-                icon: Lucide.RotateCcw,
-                size: 18,
-                minSize: 44,
-                tooltip: l10n.assistantEditClearButton,
-                onTap: () => onChanged(null),
-              ),
-            ],
-          ),
-    onTap: () async {
-      final picked = await showAppColorPicker(
-        context,
-        title: label,
-        initial: initial == null
-            ? Theme.of(context).colorScheme.onSurface
-            : Color(initial),
-      );
-      if (context.mounted && picked != null) {
-        await onChanged(picked.withValues(alpha: 1).toARGB32());
-      }
-    },
-  );
-}
-
 class RyanPersonalizationPage extends StatelessWidget {
   const RyanPersonalizationPage({super.key, this.conversationId});
 
   final String? conversationId;
+
+  Future<void> _resetGlobal(BuildContext context) async {
+    final settings = context.read<SettingsProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.ryanPersonalizationReset),
+        content: Text(l10n.ryanPersonalizationResetDescription),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.customThemeCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.messageStyleSettingsPageReset),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true && context.mounted) {
+      await settings.resetRyanPersonalization();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +81,17 @@ class RyanPersonalizationPage extends StatelessWidget {
         l10n.ryanPersonalization,
         style: appHeadingStyle(const TextStyle()),
       ),
+      actions: conversationId != null
+          ? null
+          : [
+              IosIconButton(
+                icon: Lucide.RotateCcw,
+                size: 20,
+                minSize: 44,
+                tooltip: l10n.ryanPersonalizationReset,
+                onTap: () => _resetGlobal(context),
+              ),
+            ],
     );
     if (conversationId case final id?) {
       return SettingsScaffold(
@@ -107,15 +99,18 @@ class RyanPersonalizationPage extends StatelessWidget {
         body: _ConversationPersonalization(conversationId: id),
       );
     }
-    final assistants = context.watch<AssistantProvider>();
+    final settings = context.watch<SettingsProvider>();
     final showUserAvatar = context.select<SettingsProvider, bool>(
       (settings) => settings.showUserAvatar,
     );
     final avatarLabel = l10n.displaySettingsPageShowUserAvatarTitle;
-    final assistant = assistants.currentAssistant;
-    final wallpaper = ConversationAppearance.resolveWallpaper(assistant);
+    final wallpaper = ConversationAppearance.resolveWallpaper(
+      context.watch<AssistantProvider>().currentAssistant,
+      null,
+      settings.ryanGlobalChatWallpaper,
+    );
     final hasWallpaper =
-        (assistant?.background?.trim().isNotEmpty ?? false) ||
+        (wallpaper.image?.trim().isNotEmpty ?? false) ||
         wallpaper.animatedTheme ||
         wallpaper.settings.themed;
     return SettingsScaffold(
@@ -125,52 +120,41 @@ class RyanPersonalizationPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            if (assistant != null) ...[
-              SectionCard(
-                children: [
-                  IosNavRow(
-                    icon: Lucide.Image,
-                    label: l10n.assistantEditChatBackgroundTitle,
-                    labelWeight: AppFontWeights.semibold,
-                    subtitle: assistant.name.trim().isEmpty
-                        ? null
-                        : assistant.name,
-                    onTap: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            RyanChatBackgroundPage(assistantId: assistant.id),
+            SectionCard(
+              children: [
+                IosNavRow(
+                  icon: Lucide.Image,
+                  label: l10n.assistantEditChatBackgroundTitle,
+                  labelWeight: AppFontWeights.semibold,
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => const RyanChatBackgroundPage(),
+                    ),
+                  ),
+                ),
+                if (hasWallpaper) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        height: 136,
+                        child: ChatAssistantBackground(preview: wallpaper),
                       ),
                     ),
                   ),
-                  if (hasWallpaper) ...[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
-                          height: 136,
-                          child: ChatAssistantBackground(preview: wallpaper),
-                        ),
-                      ),
+                  const IosRowDivider(),
+                  IosNavRow(
+                    icon: Lucide.RotateCcw,
+                    label: l10n.assistantEditClearButton,
+                    onTap: () => settings.setRyanGlobalChatWallpaper(
+                      defaultChatWallpaper,
                     ),
-                    const IosRowDivider(),
-                    IosNavRow(
-                      icon: Lucide.RotateCcw,
-                      label: l10n.assistantEditClearButton,
-                      onTap: () => assistants.updateAssistant(
-                        assistant.copyWith(
-                          clearBackground: true,
-                          useGradientBackground: false,
-                          wallpaperSettings: assistant.wallpaperSettings
-                              .copyWith(style: ChatWallpaperStyle.automatic),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
-              ),
-              const SizedBox(height: 12),
-            ],
+              ],
+            ),
+            const SizedBox(height: 12),
             SectionCard(
               children: [
                 IosNavRow(
@@ -186,28 +170,6 @@ class RyanPersonalizationPage extends StatelessWidget {
                 ),
                 const IosRowDivider(),
                 _chatFontsRow(context),
-                const IosRowDivider(),
-                IosNavRow(
-                  icon: Lucide.Type,
-                  label: l10n.ryanInterfaceFonts,
-                  labelWeight: AppFontWeights.semibold,
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          const RyanChatFontsPage(appInterface: true),
-                    ),
-                  ),
-                ),
-                const IosRowDivider(),
-                _chatTextColorRow(
-                  context,
-                  color: context.select<SettingsProvider, int?>(
-                    (settings) => settings.ryanChatTextColor,
-                  ),
-                  onChanged: context
-                      .read<SettingsProvider>()
-                      .setRyanChatTextColor,
-                ),
                 const IosRowDivider(),
                 SettingsSearchTarget.wrap(
                   context,
@@ -239,13 +201,26 @@ class RyanPersonalizationPage extends StatelessWidget {
 }
 
 class _UserAvatarPreview extends StatelessWidget {
-  const _UserAvatarPreview();
+  const _UserAvatarPreview({this.conversationId});
+
+  final String? conversationId;
 
   @override
   Widget build(BuildContext context) {
-    final avatar = context.select<UserProvider, AvatarConfig?>(
+    final global = context.select<UserProvider, AvatarConfig?>(
       (user) => user.avatar,
     );
+    final id = conversationId;
+    final local = id == null
+        ? null
+        : context.select<ChatService, AvatarConfig?>(
+            (chat) => AvatarConfig.fromJson(
+              chat
+                  .getConversation(id)
+                  ?.extras[ConversationAppearance.userAvatarKey],
+            ),
+          );
+    final avatar = local ?? global;
     final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.only(top: 3, bottom: 14),
@@ -308,10 +283,12 @@ class _UserAvatarPreview extends StatelessWidget {
     if (!context.mounted) return;
     switch (action) {
       case _AvatarAction.upload:
-        await pickUserAvatarImage(context);
+        await pickUserAvatarImage(context, conversationId: conversationId);
       case _AvatarAction.history:
         await Navigator.of(context).push<void>(
-          MaterialPageRoute(builder: (_) => const _AvatarHistoryPage()),
+          MaterialPageRoute(
+            builder: (_) => _AvatarHistoryPage(conversationId: conversationId),
+          ),
         );
       case null:
         break;
@@ -359,12 +336,27 @@ class _AvatarCircle extends StatelessWidget {
 }
 
 class _AvatarHistoryPage extends StatelessWidget {
-  const _AvatarHistoryPage();
+  const _AvatarHistoryPage({this.conversationId});
+
+  final String? conversationId;
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<UserProvider>();
-    final history = user.avatarHistory.toList();
+    final id = conversationId;
+    final extras = id == null
+        ? null
+        : context.select<ChatService, Map<String, dynamic>>(
+            (chat) => chat.getConversation(id)?.extras ?? const {},
+          );
+    final current =
+        AvatarConfig.fromJson(extras?[ConversationAppearance.userAvatarKey]) ??
+        user.avatar;
+    final history = <AvatarConfig>{
+      if (extras != null) ...ConversationAppearance.avatarHistory(extras),
+      if (id != null && user.avatar != null) user.avatar!,
+      ...user.avatarHistory,
+    }.where((avatar) => avatar != current).toList();
     final l10n = AppLocalizations.of(context)!;
     return SettingsScaffold(
       appBar: settingsAppBar(title: Text(l10n.ryanAvatarHistory)),
@@ -384,7 +376,15 @@ class _AvatarHistoryPage extends StatelessWidget {
                   baseColor: Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
                   onTap: () async {
-                    await user.selectPreviousAvatar(history[index]);
+                    if (id == null) {
+                      await user.selectPreviousAvatar(history[index]);
+                    } else {
+                      await setConversationUserAvatar(
+                        context.read<ChatService>(),
+                        id,
+                        history[index],
+                      );
+                    }
                     if (context.mounted) Navigator.of(context).pop();
                   },
                   child: FittedBox(
@@ -436,46 +436,16 @@ class _ConversationPersonalization extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     final chat = context.read<ChatService>();
     final extras = context.select<ChatService, Map<String, dynamic>>(
       (chat) => chat.getConversation(conversationId)?.extras ?? const {},
     );
-    final appearance = ConversationAppearance.fromExtras(extras);
     final persona = ConversationPromptSettings.fromExtras(extras).persona;
-
-    Widget reset(String key) => IosIconButton(
-      icon: Lucide.RotateCcw,
-      minSize: 44,
-      size: 18,
-      tooltip: l10n.assistantEditClearButton,
-      onTap: () => _update(chat, key, null),
-    );
-
-    Widget bubble(String label, String key, int? value, Color fallback) {
-      final color = value == null ? fallback : Color(value);
-      return IosNavRow(
-        icon: Lucide.MessageSquare,
-        label: label,
-        labelWeight: AppFontWeights.semibold,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(radius: 10, backgroundColor: color),
-            if (value != null) reset(key),
-          ],
-        ),
-        onTap: () async {
-          final picked = await showAppColorPicker(
-            context,
-            title: label,
-            initial: color,
-          );
-          if (picked == null) return;
-          await _update(chat, key, picked.withValues(alpha: 1).toARGB32());
-        },
-      );
-    }
+    final showAvatar =
+        ConversationAppearance.fromExtras(extras).showUserAvatar ??
+        context.select<SettingsProvider, bool>(
+          (settings) => settings.showUserAvatar,
+        );
 
     return SafeArea(
       top: false,
@@ -484,6 +454,14 @@ class _ConversationPersonalization extends StatelessWidget {
         children: [
           SectionCard(
             children: [
+              IosNavRow(
+                icon: Lucide.Bot,
+                label: l10n.ryanConversationPersona,
+                labelWeight: AppFontWeights.semibold,
+                subtitle: persona.isEmpty ? null : persona,
+                onTap: () => _editPersona(context, chat, persona),
+              ),
+              const IosRowDivider(),
               IosNavRow(
                 icon: Lucide.Image,
                 label: l10n.assistantEditChatBackgroundTitle,
@@ -496,38 +474,39 @@ class _ConversationPersonalization extends StatelessWidget {
                 ),
               ),
               const IosRowDivider(),
-              bubble(
-                l10n.ryanConversationMyBubble,
-                ConversationAppearance.userBubbleKey,
-                appearance.userBubble,
-                colors.primaryContainer,
-              ),
-              const IosRowDivider(),
-              bubble(
-                l10n.ryanConversationAssistantBubble,
-                ConversationAppearance.assistantBubbleKey,
-                appearance.assistantBubble,
-                colors.surfaceContainerHighest,
+              IosNavRow(
+                icon: Lucide.MessageSquare,
+                label: l10n.ryanBubbleBackground,
+                labelWeight: AppFontWeights.semibold,
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => MessageStyleSettingsPage(
+                      backgroundOnly: true,
+                      conversationId: conversationId,
+                    ),
+                  ),
+                ),
               ),
               const IosRowDivider(),
               _chatFontsRow(context, conversationId: conversationId),
               const IosRowDivider(),
-              _chatTextColorRow(
-                context,
-                color: appearance.textColor,
-                inheritedColor: context.select<SettingsProvider, int?>(
-                  (settings) => settings.ryanChatTextColor,
+              IosSwitchRow(
+                icon: Lucide.User,
+                label: l10n.displaySettingsPageShowUserAvatarTitle,
+                value: showAvatar,
+                onChanged: (value) => _update(
+                  chat,
+                  ConversationAppearance.showUserAvatarKey,
+                  value,
                 ),
-                onChanged: (color) =>
-                    _update(chat, ConversationAppearance.textColorKey, color),
               ),
-              const IosRowDivider(),
-              IosNavRow(
-                icon: Lucide.Bot,
-                label: l10n.ryanConversationPersona,
-                labelWeight: AppFontWeights.semibold,
-                subtitle: persona.isEmpty ? null : persona,
-                onTap: () => _editPersona(context, chat, persona),
+              AnimatedSize(
+                duration: handoffDuration(context, 200),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: showAvatar
+                    ? _UserAvatarPreview(conversationId: conversationId)
+                    : const SizedBox.shrink(),
               ),
             ],
           ),

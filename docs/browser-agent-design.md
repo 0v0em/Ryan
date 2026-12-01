@@ -24,12 +24,12 @@ bounded native waits and password redaction. No OpenMinis code is vendored.
 Primary upstream references inspected on 2026-10-14:
 
 - [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp): structured
-  snapshots and optional vision. Kelivo uses compact visible DOM snapshots to
+  snapshots and optional vision. Ryan uses compact visible DOM snapshots to
   avoid requiring a vision model for routine navigation. This is not a complete
   native accessibility tree.
 - [Vercel agent-browser](https://github.com/vercel-labs/agent-browser): snapshot
   refs, unique selectors, content provenance and explicit unknown outcomes.
-  Kelivo binds refs to one document snapshot and rejects them after DOM mutation.
+  Ryan binds refs to one document snapshot and rejects them after DOM mutation.
 - [browser-use](https://github.com/browser-use/browser-use): a mature browser
   agent implementation inspected as an alternative. Its Python/CDP runtime is
   not embedded into the mobile app; mobile WebViews remain the browser engine.
@@ -56,7 +56,7 @@ Validation entry points:
 
 ```sh
 flutter test test/core/services/browser/browser_tools_service_test.dart
-KELIVO_PLAYWRIGHT_MODULE=/path/to/playwright node tool/browser_dom_smoke.mjs
+RYAN_PLAYWRIGHT_MODULE=/path/to/playwright node tool/browser_dom_smoke.mjs
 ```
 
 The latter runs the exact embedded JavaScript in real Chromium against a local

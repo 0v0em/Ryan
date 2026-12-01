@@ -1,4 +1,4 @@
-// Local SVG resource budget for Kelivo.
+// Local SVG resource budget for Ryan.
 // Distributed under the BSD-style license in this package's LICENSE file.
 
 /// Shared by all resolution paths of one SVG, including referenced clip paths.

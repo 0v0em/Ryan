@@ -32,14 +32,14 @@ Keep the normal Dart formatting, analysis, and affected tests in the root
 
 ## API credentials and batching
 
-Supply `KELIVO_L10N_API_KEY` in the process environment. Otherwise the tool reads
-`~/.config/kelivo/l10n-api-key` (or `KELIVO_L10N_API_KEY_FILE`) and finally offers a
+Supply `RYAN_L10N_API_KEY` in the process environment. Otherwise the tool reads
+`~/.config/kelivo/l10n-api-key` (or `RYAN_L10N_API_KEY_FILE`) and finally offers a
 hidden terminal prompt. Keep a local credential file outside the repository with
 owner-only permissions (`0600`). Never store the key in source files.
 Optional environment variables:
 
-- `KELIVO_L10N_API_URL`: complete Chat Completions URL; no suffix is appended.
-- `KELIVO_L10N_MODEL`: model ID; default `deepseek-v4.1-flash-1017`.
+- `RYAN_L10N_API_URL`: complete Chat Completions URL; no suffix is appended.
+- `RYAN_L10N_MODEL`: model ID; default `deepseek-v4.1-flash-1017`.
 
 The default endpoint is `https://tokendance.space/gateway/v1/chat/completions`.
 Requests disable thinking and require JSON. The tool retries transient errors,

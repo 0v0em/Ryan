@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import '../../../core/models/carried_original.dart';
 import 'dart:async';
 import 'dart:isolate';
@@ -867,7 +868,7 @@ Future<void> _showContextContent(
           ContextDialog(maxWidth: maxWidth, child: builder(dialogContext)),
     );
   } else {
-    await showModalBottomSheet<void>(
+    await showFloatingPanel<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

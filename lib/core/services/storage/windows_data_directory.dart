@@ -216,7 +216,7 @@ final class WindowsDataDirectory {
       p.join(target.path, '.kelivo-write-${const Uuid().v4()}'),
     );
     try {
-      await probe.writeAsString('Kelivo', flush: true);
+      await probe.writeAsString('Ryan', flush: true);
     } finally {
       if (await probe.exists()) await probe.delete();
     }

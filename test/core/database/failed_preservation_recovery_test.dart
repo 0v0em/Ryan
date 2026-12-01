@@ -8,15 +8,15 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
-import 'package:Kelivo/core/database/database_family_preserver.dart';
-import 'package:Kelivo/core/database/database_installation_gate.dart';
-import 'package:Kelivo/core/database/empty_database_recovery_guard.dart';
-import 'package:Kelivo/core/database/startup_recovery_service.dart';
-import 'package:Kelivo/core/services/backup/data_sync.dart';
-import 'package:Kelivo/core/services/backup/restore_durability.dart';
-import 'package:Kelivo/core/services/backup/restore_receipt.dart';
-import 'package:Kelivo/core/services/backup/restore_startup_gate.dart';
-import 'package:Kelivo/core/services/backup/restore_workspace_lock.dart';
+import 'package:ryan/core/database/database_family_preserver.dart';
+import 'package:ryan/core/database/database_installation_gate.dart';
+import 'package:ryan/core/database/empty_database_recovery_guard.dart';
+import 'package:ryan/core/database/startup_recovery_service.dart';
+import 'package:ryan/core/services/backup/data_sync.dart';
+import 'package:ryan/core/services/backup/restore_durability.dart';
+import 'package:ryan/core/services/backup/restore_receipt.dart';
+import 'package:ryan/core/services/backup/restore_startup_gate.dart';
+import 'package:ryan/core/services/backup/restore_workspace_lock.dart';
 
 import '../../support/recovery_snapshot_fixture.dart';
 
@@ -187,8 +187,8 @@ void main() {
     previousPaths = PathProviderPlatform.instance;
     PathProviderPlatform.instance = _Paths(root);
     PackageInfo.setMockInitialValues(
-      appName: 'Kelivo',
-      packageName: 'Kelivo',
+      appName: 'Ryan',
+      packageName: 'Ryan',
       version: '1.3.1',
       buildNumber: '80',
       buildSignature: 'test',

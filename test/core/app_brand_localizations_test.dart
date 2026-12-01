@@ -1,6 +1,6 @@
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/l10n/app_brand_localizations.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/l10n/app_brand_localizations.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

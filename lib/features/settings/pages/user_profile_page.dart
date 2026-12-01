@@ -1,7 +1,8 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 import '../../../core/models/memory_entry.dart';
 import '../../../core/models/user_profile_field.dart';
@@ -15,7 +16,7 @@ import '../../../shared/widgets/ios_tile_button.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../utils/platform_utils.dart';
 import '../widgets/memory_ui.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 /// Structured user profile fields (§14.4 / §5.7).
 class UserProfilePage extends StatelessWidget {
@@ -129,7 +130,7 @@ class _UserProfileContentState extends State<UserProfileContent> {
         },
       );
     } else {
-      resultFuture = showModalBottomSheet<_ProfileFieldResult>(
+      resultFuture = showFloatingPanel<_ProfileFieldResult>(
         context: context,
         isScrollControlled: true,
         backgroundColor: context.overlaySurface,

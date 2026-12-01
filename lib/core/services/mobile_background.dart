@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/core/app_brand.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -349,6 +349,17 @@ class MobileBackgroundCoordinator extends ChangeNotifier
 
   Future<void> openSettings(String destination) =>
       _settingsAction('openSettings', destination);
+
+  Future<bool> openAutostartSettings() async {
+    if (!supported || platform != TargetPlatform.android) return false;
+    try {
+      return await _channel.invokeMethod<bool>('openSettings', 'autostart') ??
+          false;
+    } catch (error) {
+      _recordError(error);
+      return false;
+    }
+  }
 
   Future<void> _settingsAction(String method, String argument) async {
     if (!supported) return;

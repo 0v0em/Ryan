@@ -2,26 +2,26 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/tts_provider.dart';
-import 'package:Kelivo/core/providers/user_provider.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/workspace/file_link_resolver.dart';
-import 'package:Kelivo/features/home/controllers/scroll_controller.dart';
-import 'package:Kelivo/features/chat/widgets/timeline_projection.dart';
-import 'package:Kelivo/features/home/services/ask_user_interaction_service.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/features/home/widgets/message_list_view.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
-import 'package:Kelivo/utils/safe_resize_image.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/tts_provider.dart';
+import 'package:ryan/core/providers/user_provider.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/workspace/file_link_resolver.dart';
+import 'package:ryan/features/home/controllers/scroll_controller.dart';
+import 'package:ryan/features/chat/widgets/timeline_projection.dart';
+import 'package:ryan/features/home/services/ask_user_interaction_service.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/features/home/widgets/message_list_view.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
+import 'package:ryan/utils/safe_resize_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +56,7 @@ class _DelayedImageResolver extends FileLinkResolver {
 
   @override
   Future<FileSystemEntity?> resolveToHostEntry(
-    KelivoLink link, {
+    RyanLink link, {
     required String conversationId,
     required WorkspaceBinding binding,
   }) async {

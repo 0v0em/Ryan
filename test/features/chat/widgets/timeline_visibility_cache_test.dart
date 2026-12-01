@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/message_part_snapshot.dart';
-import 'package:Kelivo/features/chat/widgets/incremental_timeline_projection.dart';
-import 'package:Kelivo/features/chat/widgets/timeline_projection.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/message_part_snapshot.dart';
+import 'package:ryan/features/chat/widgets/incremental_timeline_projection.dart';
+import 'package:ryan/features/chat/widgets/timeline_projection.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

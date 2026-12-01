@@ -1,5 +1,5 @@
-import 'package:Kelivo/core/database/business_settings_router.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
+import 'package:ryan/core/database/business_settings_router.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

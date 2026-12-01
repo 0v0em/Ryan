@@ -26,7 +26,7 @@ import '../../models/mcp_presentation.dart';
 import '../../../shared/markdown/markdown_image_sources.dart';
 import '../../../theme/chat_bubble_style.dart';
 import '../../../utils/app_directories.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 
 part 'storage_chat_image_removal.dart';
@@ -185,8 +185,8 @@ class StorageAttachmentUsage {
         final snapshots = <String>{
           if (requireDatabase)
             for (final uri in creationReferenceCopies)
-              if (KelivoFileUri.isGenerationReferenceSnapshot(uri))
-                KelivoFileUri.resolveToAbsolute(uri, root: root)!,
+              if (RyanFileUri.isGenerationReferenceSnapshot(uri))
+                RyanFileUri.resolveToAbsolute(uri, root: root)!,
         };
         if (snapshots.isNotEmpty) {
           // A newer edit may have acquired this reference between maintenance passes.
@@ -200,7 +200,7 @@ class StorageAttachmentUsage {
           );
           for (final row in retained) {
             snapshots.remove(
-              KelivoFileUri.resolveToAbsolute(
+              RyanFileUri.resolveToAbsolute(
                 row['path'] as String,
                 root: root,
               ),
@@ -428,13 +428,13 @@ String resolveStorageSessionReference(
   String conversationId,
   String root,
 ) {
-  final link = KelivoLink.tryParse(uri);
+  final link = RyanLink.tryParse(uri);
   if (link != null) {
     final folder = switch (link.kind) {
-      KelivoLinkKind.chatFile => '',
-      KelivoLinkKind.chatAttachment => 'attachments',
-      KelivoLinkKind.chatOutput => 'outputs',
-      KelivoLinkKind.temporaryFile => 'tmp',
+      RyanLinkKind.chatFile => '',
+      RyanLinkKind.chatAttachment => 'attachments',
+      RyanLinkKind.chatOutput => 'outputs',
+      RyanLinkKind.temporaryFile => 'tmp',
       _ => null,
     };
     if (folder != null) {
@@ -465,14 +465,14 @@ Iterable<String> _paths(String uri, String root) sync* {
       uri.startsWith('data:')) {
     return;
   }
-  final canonical = KelivoFileUri.isKelivoFileUri(uri)
+  final canonical = RyanFileUri.isRyanFileUri(uri)
       ? uri
-      : KelivoFileUri.tryEncodeLegacyAbsolutePath(
+      : RyanFileUri.tryEncodeLegacyAbsolutePath(
           uri,
           allowGenericFallback: false,
         );
   final path = canonical != null
-      ? KelivoFileUri.resolveToAbsolute(canonical, root: root)
+      ? RyanFileUri.resolveToAbsolute(canonical, root: root)
       : uri.toLowerCase().startsWith('file:')
       ? SandboxPathResolver.tryDecodeLocalFileUri(uri)
       : uri;
@@ -601,12 +601,31 @@ _AttachmentReferences _readReferences(
   }
 
   for (final row in database.select(
-    'SELECT extras_json FROM conversation_rows WHERE instr(extras_json, ?) > 0',
-    [ConversationAppearance.wallpaperKey],
+    '''SELECT extras_json FROM conversation_rows
+       WHERE instr(extras_json, ?) > 0 OR instr(extras_json, ?) > 0
+          OR instr(extras_json, ?) > 0 OR instr(extras_json, ?) > 0''',
+    [
+      ConversationAppearance.wallpaperKey,
+      ConversationAppearance.userBubbleKey,
+      ConversationAppearance.assistantBubbleKey,
+      ConversationAppearance.userAvatarKey,
+    ],
   )) {
     final extras = jsonDecode(row['extras_json'] as String);
-    if (extras is Map) {
-      add(appearance, extras[ConversationAppearance.wallpaperKey]);
+    if (extras is Map<String, dynamic>) {
+      final style = ConversationAppearance.fromExtras(extras);
+      add(appearance, style.wallpaper);
+      add(appearance, style.userBubble?.customBackground?.imagePath);
+      add(appearance, style.assistantBubble?.customBackground?.imagePath);
+      if (style.userAvatar case AvatarConfig(
+        type: AvatarType.file,
+        :final value,
+      )) {
+        add(appearance, value);
+      }
+      for (final avatar in ConversationAppearance.avatarHistory(extras)) {
+        if (avatar.type == AvatarType.file) add(appearance, avatar.value);
+      }
     }
   }
   for (final row in database.select('SELECT payload FROM assistant_rows')) {
@@ -667,6 +686,22 @@ _AttachmentReferences _readReferences(
           );
         }
       }
+    }
+  }
+  for (final row in database.select(
+    'SELECT value FROM preference_rows WHERE key IN (?, ?)',
+    [
+      BusinessKeyRegistry.ryanInterfaceWallpaperKey,
+      BusinessKeyRegistry.ryanGlobalChatWallpaperKey,
+    ],
+  )) {
+    final value = jsonDecode(row['value'] as String);
+    if (value is! String) continue;
+    try {
+      final wallpaper = jsonDecode(value);
+      if (wallpaper is Map) add(appearance, wallpaper['image']);
+    } on FormatException {
+      // The settings loader ignores malformed wallpapers as well.
     }
   }
   for (final row in database.select(

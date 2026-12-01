@@ -1,6 +1,7 @@
 import 'chat_image_routing.dart';
 import '../../../core/services/tools/view_image_tool.dart';
 import '../../../core/services/tools/generate_image_tool.dart';
+import '../../../core/services/tools/generate_video_tool.dart';
 import '../../../core/models/native_compaction.dart';
 import '../../../core/models/compression_config.dart';
 import '../../../core/models/carried_original.dart';
@@ -10,7 +11,7 @@ import '../../../core/models/context_operation.dart';
 import '../../../core/models/image_context.dart';
 import '../../../core/services/api/request_image_context.dart';
 import '../../intelligent_ui/host/ui_context_submission.dart';
-import 'package:Kelivo/core/providers/external_mounts_provider.dart';
+import 'package:ryan/core/providers/external_mounts_provider.dart';
 import 'dart:async';
 import '../../../core/models/quote_ref.dart';
 import 'package:flutter/widgets.dart';
@@ -47,7 +48,7 @@ import '../../../core/services/mcp/mcp_tool_service.dart';
 import '../../../core/services/workspace/workspace_tools_service.dart';
 import '../../../core/utils/multimodal_input_utils.dart';
 import '../../../utils/sandbox_path_resolver.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../utils/assistant_regex.dart';
 import '../../../core/models/assistant_regex.dart';
@@ -417,7 +418,10 @@ class MessageGenerationService {
         lastUser != null &&
         parseChatCreation(lastUser.content).mode == ChatCreationMode.text) {
       toolDefs.removeWhere(
-        (tool) => (tool['function'] as Map?)?['name'] == GenerateImageTool.name,
+        (tool) => switch ((tool['function'] as Map?)?['name']) {
+          GenerateImageTool.name || GenerateVideoTool.name => true,
+          _ => false,
+        },
       );
     }
     return UnprocessedRequestContext(
@@ -1194,7 +1198,7 @@ class MessageGenerationService {
       parts.add(
         ImagePart(
           uri: uri,
-          generationItemId: KelivoFileUri.generationImageItemId(uri),
+          generationItemId: RyanFileUri.generationImageItemId(uri),
           mime: await inferAttachmentMime(uri: path),
         ),
       );

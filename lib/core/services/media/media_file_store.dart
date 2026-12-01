@@ -12,7 +12,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../../utils/app_directories.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../database/app_database.dart';
 import '../../models/media_creation.dart';
@@ -36,14 +36,14 @@ class MediaFileStore {
   static const _referenceBudget = RequestBudget();
 
   Future<Directory> _batchDirectory(String id) async {
-    if (!KelivoFileUri.isGenerationId(id)) {
+    if (!RyanFileUri.isGenerationId(id)) {
       throw const FormatException('Invalid batch identifier');
     }
     return Directory(p.join((await directory()).path, id));
   }
 
   String _portable(Directory batch, String path) =>
-      KelivoFileUri.encodeFromAbsolute(path, root: batch.parent.parent.path)!;
+      RyanFileUri.encodeFromAbsolute(path, root: batch.parent.parent.path)!;
 
   Future<List<MediaReference>> snapshotReferences(
     String id,
@@ -57,12 +57,12 @@ class MediaFileStore {
     final stored = <MediaReference>[];
     for (var index = 0; index < originals.length; index++) {
       final file = originals[index];
-      final original = KelivoFileUri.encodeFromAbsolute(
+      final original = RyanFileUri.encodeFromAbsolute(
         file.path,
         root: batch.parent.parent.path,
       );
       if (original != null &&
-          KelivoFileUri.generationImageItemId(original) != null) {
+          RyanFileUri.generationImageItemId(original) != null) {
         if (!await ownsImage(original)) {
           throw const MediaFailure(
             MediaFailureKind.parameters,
@@ -105,7 +105,7 @@ class MediaFileStore {
       final source = SandboxPathResolver.resolveForIo(ref.path);
       final file = source == null
           ? null
-          : KelivoFileUri.generationImageItemId(ref.path) != null
+          : RyanFileUri.generationImageItemId(ref.path) != null
           ? await SandboxPathResolver.managedFile(
               ref.path,
               contentRoot: (await directory()).parent.path,
@@ -606,12 +606,12 @@ class MediaFileStore {
         FileSystemEntityType.directory) {
       await for (final batch in itemTrash.list(followLinks: false)) {
         if (batch is! Directory ||
-            !KelivoFileUri.isGenerationId(p.basename(batch.path))) {
+            !RyanFileUri.isGenerationId(p.basename(batch.path))) {
           continue;
         }
         await for (final item in batch.list(followLinks: false)) {
           if (item is! Directory ||
-              !KelivoFileUri.isGenerationId(p.basename(item.path))) {
+              !RyanFileUri.isGenerationId(p.basename(item.path))) {
             continue;
           }
           if (await hasItem(p.basename(item.path))) {
@@ -629,7 +629,7 @@ class MediaFileStore {
     if (pending == null) return;
     await for (final staged in pending.list(followLinks: false)) {
       final id = p.basename(staged.path);
-      if (staged is! Directory || !KelivoFileUri.isGenerationId(id)) continue;
+      if (staged is! Directory || !RyanFileUri.isGenerationId(id)) continue;
       if (await hasRecord(id)) {
         await staged.rename(p.join(root.path, id));
       } else {
@@ -643,7 +643,7 @@ class MediaFileStore {
     Future<void> Function() deleteRecord,
   ) async {
     final batch = await _batchDirectory(item.batchId);
-    if (!KelivoFileUri.isGenerationId(item.id)) {
+    if (!RyanFileUri.isGenerationId(item.id)) {
       throw const FormatException('Invalid artwork identifier');
     }
     final staged = Directory(
@@ -651,8 +651,8 @@ class MediaFileStore {
     );
     try {
       for (final raw in {item.path, ?item.thumbnailPath}) {
-        if (!KelivoFileUri.isGenerationFile(raw, item.batchId)) continue;
-        final parts = KelivoFileUri.decodeToSegments(raw)!.skip(2);
+        if (!RyanFileUri.isGenerationFile(raw, item.batchId)) continue;
+        final parts = RyanFileUri.decodeToSegments(raw)!.skip(2);
         final file = File(p.joinAll([batch.path, ...parts]));
         if (!await file.exists()) continue;
         final target = File(p.joinAll([staged.path, ...parts]));

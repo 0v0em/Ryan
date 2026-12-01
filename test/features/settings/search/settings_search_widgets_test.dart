@@ -1,24 +1,25 @@
 import 'dart:async';
 import 'dart:ui' show SemanticsAction;
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/update_provider.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/tts_provider.dart';
+import 'package:ryan/core/providers/update_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:Kelivo/desktop/desktop_settings_page.dart';
-import 'package:Kelivo/features/scheduled_tasks/pages/scheduled_tasks_page.dart';
-import 'package:Kelivo/features/settings/pages/settings_search_page.dart';
-import 'package:Kelivo/features/settings/pages/settings_page.dart';
-import 'package:Kelivo/features/settings/pages/display_settings_page.dart';
-import 'package:Kelivo/features/settings/search/settings_search_index.dart';
-import 'package:Kelivo/features/settings/search/settings_search_navigation.dart';
-import 'package:Kelivo/features/settings/widgets/settings_search_entry.dart';
-import 'package:Kelivo/features/settings/widgets/settings_search_field.dart';
-import 'package:Kelivo/features/settings/widgets/settings_search_view.dart';
-import 'package:Kelivo/l10n/app_language.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/l10n/app_localizations_en.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
+import 'package:ryan/desktop/desktop_settings_page.dart';
+import 'package:ryan/features/scheduled_tasks/pages/scheduled_tasks_page.dart';
+import 'package:ryan/features/settings/pages/settings_search_page.dart';
+import 'package:ryan/features/settings/pages/settings_page.dart';
+import 'package:ryan/features/settings/pages/ryan_chat_background_page.dart';
+import 'package:ryan/features/settings/search/settings_search_index.dart';
+import 'package:ryan/features/settings/search/settings_search_navigation.dart';
+import 'package:ryan/features/settings/widgets/settings_search_entry.dart';
+import 'package:ryan/features/settings/widgets/settings_search_field.dart';
+import 'package:ryan/features/settings/widgets/settings_search_view.dart';
+import 'package:ryan/l10n/app_language.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/l10n/app_localizations_en.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
@@ -43,13 +44,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     PackageInfo.setMockInitialValues(
-      appName: "Kelivo",
+      appName: "Ryan",
       packageName: "kelivo",
       version: "1.0.0",
       buildNumber: "1",
       buildSignature: "",
     );
-    final settings = SettingsProvider(createBusinessTestPreferences());
+    final preferences = createBusinessTestPreferences();
+    final settings = SettingsProvider(preferences);
     await settings.loaded;
     addTearDown(settings.dispose);
     await tester.pumpWidget(
@@ -57,6 +59,10 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: settings),
           ChangeNotifierProvider(create: (_) => UpdateProvider()),
+          if (AppBrand.isVio)
+            ChangeNotifierProvider(
+              create: (_) => TtsProvider(preferences: preferences),
+            ),
         ],
         child: Consumer<SettingsProvider>(
           builder: (context, settings, _) => MaterialApp(
@@ -419,21 +425,34 @@ void main() {
       expect(find.byType(SettingsSearchView), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'Color Mode');
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('colorMode')));
+      await tester.tap(
+        find.byKey(ValueKey(AppBrand.isVio ? 'theme' : 'colorMode')),
+      );
       await tester.pumpAndSettle();
       if (AppBrand.isVio) {
-        final interface = find.byType(DisplaySettingsPage);
-        expect(interface, findsOneWidget);
-        await tester.tap(
-          find.descendant(of: interface, matching: find.text('Color Mode')),
-        );
-        await tester.pumpAndSettle();
+        expect(find.byType(RyanChatBackgroundPage), findsOneWidget);
+        expect(find.byKey(const ValueKey('colorMode')), findsNothing);
       }
       await tester.tap(find.text('Night'));
       await tester.pumpAndSettle();
       expect(settings.themeMode, ThemeMode.dark);
       if (AppBrand.isVio) {
-        await tester.dragFrom(const Offset(386, 260), const Offset(-145, 0));
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(RyanChatBackgroundPage)),
+        )!;
+        final day = find.text(l10n.settingsPageLightMode);
+        final night = find.text(l10n.settingsPageDarkMode);
+        expect(tester.getCenter(day).dy, tester.getCenter(night).dy);
+        await tester.longPress(night);
+        await tester.pumpAndSettle();
+        expect(settings.themeMode, ThemeMode.light);
+        await tester.longPress(day);
+        await tester.pumpAndSettle();
+        expect(settings.themeMode, ThemeMode.dark);
+        await tester.tap(day);
+        await tester.pumpAndSettle();
+        expect(settings.themeMode, ThemeMode.light);
+        await tester.dragFrom(const Offset(54, 260), const Offset(145, 0));
         await tester.pumpAndSettle();
       }
       expect(find.byType(SettingsSearchView), findsOneWidget);
@@ -609,38 +628,57 @@ void main() {
       await tester.enterText(find.byType(TextField), 'language');
       await tester.pumpAndSettle();
       await tester.tap(
-        find.byKey(const ValueKey('displaySettingsPageLanguageTitle')),
+        find.byKey(
+          ValueKey(
+            AppBrand.isVio
+                ? 'ryanLanguages'
+                : 'displaySettingsPageLanguageTitle',
+          ),
+        ),
       );
       await tester.pumpAndSettle();
+      if (!AppBrand.isVio) {
+        await tester.tap(
+          find
+              .text(AppLocalizationsEn().displaySettingsPageLanguageTitle)
+              .hitTestable(),
+        );
+        await tester.pumpAndSettle();
+      }
       await tester.tap(
-        find
-            .text(AppLocalizationsEn().displaySettingsPageLanguageTitle)
-            .hitTestable(),
+        find.text(AppLanguage.simplifiedChinese.nativeName).first,
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(AppLanguage.simplifiedChinese.nativeName));
       await tester.pumpAndSettle();
       expect(settings.appLocale.languageCode, 'zh');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'color mode');
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('colorMode')));
-      await tester.pumpAndSettle();
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(BottomSheet)),
-      )!;
-      Finder option(String label) => find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text(label),
+      await tester.tap(
+        find.byKey(ValueKey(AppBrand.isVio ? 'theme' : 'colorMode')),
       );
-      expect(option(l10n.settingsPageSystemMode), findsOneWidget);
+      await tester.pumpAndSettle();
+      final picker = AppBrand.isVio
+          ? find.byType(RyanChatBackgroundPage)
+          : find.byType(BottomSheet);
+      final l10n = AppLocalizations.of(tester.element(picker))!;
+      Finder option(String label) =>
+          find.descendant(of: picker, matching: find.text(label));
+      if (AppBrand.isVio) {
+        expect(option(l10n.settingsPageSystemMode), findsNothing);
+      } else {
+        expect(option(l10n.settingsPageSystemMode), findsOneWidget);
+      }
       expect(option(l10n.settingsPageLightMode), findsOneWidget);
       expect(option(l10n.settingsPageDarkMode), findsOneWidget);
       expect(option('Dark'), findsNothing);
       await tester.tap(option(l10n.settingsPageDarkMode));
       await tester.pumpAndSettle();
       expect(settings.themeMode, ThemeMode.dark);
+      if (AppBrand.isVio) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text(l10n.settingsSearchCancel));
       await tester.pumpAndSettle();
       expect(find.byType(SettingsSearchEntry).hitTestable(), findsOneWidget);

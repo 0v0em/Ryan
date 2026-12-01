@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/features/media/models/creation_waiting_games.dart';
-import 'package:Kelivo/features/media/widgets/creation_waiting_card.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/utils/safe_resize_image.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/features/media/models/creation_waiting_games.dart';
+import 'package:ryan/features/media/widgets/creation_waiting_card.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/utils/safe_resize_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:flutter/services.dart';

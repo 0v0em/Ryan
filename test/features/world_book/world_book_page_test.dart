@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -11,21 +11,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/models/world_book.dart';
-import 'package:Kelivo/core/providers/world_book_provider.dart';
-import 'package:Kelivo/desktop/setting/world_book_pane.dart';
-import 'package:Kelivo/features/world_book/pages/world_book_page.dart';
-import 'package:Kelivo/features/world_book/widgets/world_book_entry_widgets.dart';
-import 'package:Kelivo/features/world_book/widgets/world_book_card_header.dart';
-import 'package:Kelivo/features/world_book/widgets/world_book_library.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_form_text_field.dart';
-import 'package:Kelivo/shared/widgets/ios_checkbox.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
-import 'package:Kelivo/shared/widgets/adaptive_form.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/shared/widgets/text_input_dialog.dart';
-import 'package:Kelivo/theme/theme_factory.dart';
+import 'package:ryan/core/models/world_book.dart';
+import 'package:ryan/core/providers/world_book_provider.dart';
+import 'package:ryan/desktop/setting/world_book_pane.dart';
+import 'package:ryan/features/world_book/pages/world_book_page.dart';
+import 'package:ryan/features/world_book/widgets/world_book_entry_widgets.dart';
+import 'package:ryan/features/world_book/widgets/world_book_card_header.dart';
+import 'package:ryan/features/world_book/widgets/world_book_library.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_form_text_field.dart';
+import 'package:ryan/shared/widgets/ios_checkbox.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
+import 'package:ryan/shared/widgets/adaptive_form.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/shared/widgets/text_input_dialog.dart';
+import 'package:ryan/theme/theme_factory.dart';
 
 import '../../support/business_test_harness.dart';
 
@@ -65,7 +65,7 @@ class _WorldBookFilePicker extends FilePicker {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final harnesses = Expando<BusinessTestHarness>();
-  final screenshotDir = Platform.environment['KELIVO_WORLD_BOOK_SCREENSHOTS'];
+  final screenshotDir = Platform.environment['RYAN_WORLD_BOOK_SCREENSHOTS'];
   setUpAll(() async {
     if (screenshotDir == null) return;
     final font = File('/System/Library/Fonts/Supplemental/Arial.ttf');

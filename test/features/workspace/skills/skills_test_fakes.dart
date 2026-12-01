@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/skill_record.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/skills/skills_service.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/skill_record.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/skills/skills_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 

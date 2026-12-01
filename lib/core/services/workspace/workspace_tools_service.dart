@@ -634,7 +634,7 @@ class WorkspaceToolsService {
           resolved.hostPath,
         );
         if (rel == null) return null;
-        return 'kelivo://workspace/${KelivoLink.encodePath(rel)}';
+        return 'kelivo://workspace/${RyanLink.encodePath(rel)}';
       case WorkspaceZone.chat:
         final rel = WorkspacePaths.relativeToHostRoot(
           paths.sessionHostDir,
@@ -645,16 +645,16 @@ class WorkspaceToolsService {
             rel == 'outputs' ||
             rel.startsWith('attachments/') ||
             rel.startsWith('outputs/')) {
-          return 'kelivo://chat/${KelivoLink.encodePath(rel)}';
+          return 'kelivo://chat/${RyanLink.encodePath(rel)}';
         }
-        return 'kelivo://session/${KelivoLink.encodePath(rel)}';
+        return 'kelivo://session/${RyanLink.encodePath(rel)}';
       case WorkspaceZone.skills:
         final rel = WorkspacePaths.relativeToHostRoot(
           paths.skillsHostDir,
           resolved.hostPath,
         );
         if (rel == null) return null;
-        return 'kelivo://skills/${KelivoLink.encodePath(rel)}';
+        return 'kelivo://skills/${RyanLink.encodePath(rel)}';
       case WorkspaceZone.tmp:
         final rel = WorkspacePaths.relativeToHostRoot(
           paths.tmpHostRoot,
@@ -662,7 +662,7 @@ class WorkspaceToolsService {
         );
         return rel == null
             ? null
-            : 'kelivo://tmp/${KelivoLink.encodePath(rel)}';
+            : 'kelivo://tmp/${RyanLink.encodePath(rel)}';
       case WorkspaceZone.external:
         for (final mount in paths.externalMounts) {
           final rel = WorkspacePaths.relativeToHostRoot(
@@ -670,7 +670,7 @@ class WorkspaceToolsService {
             resolved.hostPath,
           );
           if (rel != null && mount.externalId != null) {
-            return 'kelivo://mounts/${Uri.encodeComponent(mount.externalId!)}${rel.isEmpty ? '' : '/${KelivoLink.encodePath(rel)}'}';
+            return 'kelivo://mounts/${Uri.encodeComponent(mount.externalId!)}${rel.isEmpty ? '' : '/${RyanLink.encodePath(rel)}'}';
           }
         }
         return null;

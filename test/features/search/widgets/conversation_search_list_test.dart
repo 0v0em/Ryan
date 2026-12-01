@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/database/message_search_index.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/features/search/controllers/conversation_search_controller.dart';
-import 'package:Kelivo/features/search/widgets/conversation_search_list.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/animated_progress_bar.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/core/database/message_search_index.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/features/search/controllers/conversation_search_controller.dart';
+import 'package:ryan/features/search/widgets/conversation_search_list.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/animated_progress_bar.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 import '../../../support/business_test_harness.dart';
 

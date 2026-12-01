@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/shared/widgets/action_sheet.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/shared/widgets/action_sheet.dart';
 
 import '../../support/business_test_harness.dart';
 

@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/services/sandbox/mirror_service.dart';
-import 'package:Kelivo/core/services/sandbox/mirror_speed_test.dart';
-import 'package:Kelivo/core/services/sandbox/rootfs_catalog.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/utils/format_bytes.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/services/sandbox/mirror_service.dart';
+import 'package:ryan/core/services/sandbox/mirror_speed_test.dart';
+import 'package:ryan/core/services/sandbox/rootfs_catalog.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/utils/format_bytes.dart';
 
 bool workspaceEnvIsDesktopTarget() {
   return defaultTargetPlatform == TargetPlatform.macOS ||

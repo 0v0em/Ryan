@@ -1,11 +1,11 @@
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/mobile_background.dart';
-import 'package:Kelivo/features/settings/pages/mobile_background_settings_page.dart';
-import 'package:Kelivo/features/settings/pages/background_overlay_settings_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/shared/widgets/form_sheet.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/mobile_background.dart';
+import 'package:ryan/features/settings/pages/mobile_background_settings_page.dart';
+import 'package:ryan/features/settings/pages/background_overlay_settings_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/shared/widgets/form_sheet.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,15 +18,20 @@ void main() {
   const channel = MethodChannel('test.background.settings');
   final calls = <MethodCall>[];
   var grants = <String, Object>{};
+  var opensAutostart = false;
   late SettingsProvider settings;
   late MobileBackgroundCoordinator coordinator;
 
   setUp(() async {
     calls.clear();
+    opensAutostart = false;
     grants = {'notificationsAuthorized': false, 'overlayAuthorized': false};
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           calls.add(call);
+          if (call.method == 'openSettings' && call.arguments == 'autostart') {
+            return opensAutostart;
+          }
           return call.method == 'sync' || call.method == 'getStatus'
               ? grants
               : null;
@@ -93,6 +98,38 @@ void main() {
       expect(settings.mobileBackground.notificationsEnabled, isFalse);
       expect(settings.mobileBackground.overlayEnabled, isFalse);
       expect(calls.where((c) => c.method == 'requestPermission'), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'autostart gives a settings search fallback only when direct launch fails',
+    (tester) async {
+      await show(tester, TargetPlatform.android);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(MobileBackgroundSettingsPage)),
+      )!;
+      final autostart = find.text(l10n.backgroundAutostart);
+      final instructions = find.text(l10n.backgroundAutostartManual);
+      Iterable<Object?> openedSettings() => calls
+          .where((call) => call.method == 'openSettings')
+          .map((call) => call.arguments);
+      await tester.scrollUntilVisible(autostart.hitTestable(), 220);
+      await tester.pumpAndSettle();
+      await tester.tap(autostart);
+      await tester.pumpAndSettle();
+      expect(instructions, findsOneWidget);
+      expect(openedSettings(), ['autostart']);
+      await tester.tap(find.widgetWithText(TextButton, l10n.settingsPageTitle));
+      await tester.pumpAndSettle();
+      expect(instructions, findsNothing);
+      expect(openedSettings(), ['autostart', 'system']);
+
+      calls.clear();
+      opensAutostart = true;
+      await tester.tap(autostart);
+      await tester.pumpAndSettle();
+      expect(instructions, findsNothing);
+      expect(openedSettings(), ['autostart']);
     },
   );
 

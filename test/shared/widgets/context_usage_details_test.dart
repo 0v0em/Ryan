@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/features/home/services/context_usage_service.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/context_usage_details.dart';
+import 'package:ryan/features/home/services/context_usage_service.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/context_usage_details.dart';
 
 ContextUsageSnapshot usageSnap({
   ContextUsageState state = ContextUsageState.estimated,

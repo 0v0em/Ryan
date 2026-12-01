@@ -458,7 +458,7 @@ class RunnerTests: XCTestCase {
     let one = await backgroundCall(handler, "sync", backgroundSnapshot(4, ["second"], live: true)) as! [String: Any]
     XCTAssertEqual(one["liveActivityActive"] as? Bool, true)
     _ = await backgroundCall(handler, "sync", backgroundSnapshot(5, []))
-    XCTAssertFalse(Activity<KelivoGenerationActivityAttributes>.activities.contains { $0.activityState == .active })
+    XCTAssertFalse(Activity<RyanGenerationActivityAttributes>.activities.contains { $0.activityState == .active })
     handler.prepareForTermination()
   }
 
@@ -468,10 +468,10 @@ class RunnerTests: XCTestCase {
           ActivityAuthorizationInfo().areActivitiesEnabled else {
       throw XCTSkip("ActivityKit is not authorized on this test device")
     }
-    let state = KelivoGenerationActivityAttributes.ContentState(
+    let state = RyanGenerationActivityAttributes.ContentState(
       displayTitle: "Orphan", detail: "Generating", tokenCount: 0, startedAt: Date(),
       finishedAt: nil, activeTaskCount: 1, conversationId: "orphan", outcome: "", staleMessage: "Stale")
-    let orphan = try Activity.request(attributes: KelivoGenerationActivityAttributes(groupId: UUID().uuidString),
+    let orphan = try Activity.request(attributes: RyanGenerationActivityAttributes(groupId: UUID().uuidString),
       content: ActivityContent(state: state, staleDate: Date().addingTimeInterval(60)), pushType: nil)
     let handler = MobileBackgroundHandler()
     _ = await backgroundCall(handler, "sync", backgroundSnapshot(1, []))
@@ -487,7 +487,7 @@ class RunnerTests: XCTestCase {
     }
     let handler = MobileBackgroundHandler()
     _ = await backgroundCall(handler, "sync", backgroundSnapshot(1, ["removed"], live: true))
-    let activity = try XCTUnwrap(Activity<KelivoGenerationActivityAttributes>.activities.first {
+    let activity = try XCTUnwrap(Activity<RyanGenerationActivityAttributes>.activities.first {
       $0.content.state.conversationId == "chat-removed"
     })
     await activity.end(nil, dismissalPolicy: .immediate)

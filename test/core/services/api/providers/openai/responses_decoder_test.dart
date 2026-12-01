@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:Kelivo/core/services/api/providers/openai/openai_tool_transcript.dart';
-import 'package:Kelivo/core/services/api/providers/openai/responses_api.dart';
-import 'package:Kelivo/core/services/api/providers/openai/responses_decoder.dart';
-import 'package:Kelivo/core/services/api/stream/sse_event.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk_decoder.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk_handler.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
+import 'package:ryan/core/services/api/providers/openai/openai_tool_transcript.dart';
+import 'package:ryan/core/services/api/providers/openai/responses_api.dart';
+import 'package:ryan/core/services/api/providers/openai/responses_decoder.dart';
+import 'package:ryan/core/services/api/stream/sse_event.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk_decoder.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk_handler.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 SseEvent _event(Map<String, dynamic> data) => SseEvent(data: jsonEncode(data));

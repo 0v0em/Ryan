@@ -2,22 +2,22 @@ import 'dart:convert';
 
 import "../../../support/business_test_harness.dart";
 
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/message_part_snapshot.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/tts_provider.dart';
-import 'package:Kelivo/core/providers/user_provider.dart';
-import 'package:Kelivo/features/browser/widgets/browser_page_card.dart';
-import 'package:Kelivo/features/home/controllers/scroll_controller.dart'
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/message_part_snapshot.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/tts_provider.dart';
+import 'package:ryan/core/providers/user_provider.dart';
+import 'package:ryan/features/browser/widgets/browser_page_card.dart';
+import 'package:ryan/features/home/controllers/scroll_controller.dart'
     as scroll_ctrl;
-import 'package:Kelivo/features/home/controllers/streaming_content_notifier.dart';
-import 'package:Kelivo/features/home/services/ask_user_interaction_service.dart';
-import 'package:Kelivo/features/home/services/local_tools_service.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/features/home/widgets/message_list_view.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/features/home/controllers/streaming_content_notifier.dart';
+import 'package:ryan/features/home/services/ask_user_interaction_service.dart';
+import 'package:ryan/features/home/services/local_tools_service.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/features/home/widgets/message_list_view.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:markstream/markstream.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

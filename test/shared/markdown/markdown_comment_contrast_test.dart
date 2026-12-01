@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/shared/markdown/highlight_adapter.dart';
-import 'package:Kelivo/theme/palettes.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/shared/markdown/highlight_adapter.dart';
+import 'package:ryan/theme/palettes.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 Iterable<TextSpan> spans(TextSpan root) sync* {
   yield root;
@@ -19,7 +19,7 @@ double contrast(Color foreground, Color background) {
 }
 
 Future<Color> commentColor(MarkstreamTheme theme) async {
-  final span = await KelivoCodeHighlighter.forTheme(theme).highlight(
+  final span = await RyanCodeHighlighter.forTheme(theme).highlight(
     '// comment',
     language: 'dart',
     style: theme.code.text,
@@ -102,7 +102,7 @@ void main() async {
         'muted classes retain emphasis and source: ${source.$1}, dark=$dark',
         () async {
           final theme = MarkstreamTheme.fromColorScheme(scheme);
-          final result = await KelivoCodeHighlighter.forTheme(theme).highlight(
+          final result = await RyanCodeHighlighter.forTheme(theme).highlight(
             source.$2,
             language: source.$1,
             style: theme.code.text,
@@ -135,11 +135,11 @@ void main() async {
           ThemePalettes.defaultPalette.light,
           backdrop: backdrop,
         );
-        final highlighter = KelivoCodeHighlighter.forTheme(theme);
+        final highlighter = RyanCodeHighlighter.forTheme(theme);
         expect(
           identical(
             highlighter,
-            KelivoCodeHighlighter.forTheme(theme.copyWith()),
+            RyanCodeHighlighter.forTheme(theme.copyWith()),
           ),
           isTrue,
         );

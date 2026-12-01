@@ -1,9 +1,10 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/app_brand.dart';
 import '../../../core/database/usage_ledger_repository.dart';
 import '../../../core/models/usage_event.dart';
 import '../../../core/providers/assistant_provider.dart';
@@ -47,6 +48,7 @@ class _StatsPageState extends State<StatsPage> {
   StatsMetric? _metric;
   StatsHeatMetric _heatMetric = StatsHeatMetric.messages;
   bool _showRequests = false;
+  bool _pickingCustomRange = false;
 
   StatsSnapshot? _snapshot;
   bool _loading = false;
@@ -148,21 +150,41 @@ class _StatsPageState extends State<StatsPage> {
   }
 
   Future<void> _pickCustomRange() async {
-    final end = StatsDateRange.normalizeDate(DateTime.now());
-    final selected = await showStatsRangePicker(
-      context,
-      initialRange: DateTimeRange(
-        start: _range.start ?? StatsDateRange.addCalendarDays(end, -29),
-        end: _range.end ?? end,
-      ),
-      firstDate: DateTime(2000),
-      lastDate: end,
-    );
-    if (selected == null || !mounted) return;
-    setState(
-      () => _range = StatsDateRange.custom(selected.start, selected.end),
-    );
-    if (_live) _reload();
+    if (_pickingCustomRange) return;
+    _pickingCustomRange = true;
+    try {
+      Set<int>? days;
+      if (AppBrand.isVio && _live) {
+        try {
+          final ledger = await context.read<ChatService>().usageLedger();
+          days = await ledger.recordedDays();
+        } catch (_) {
+          days = const {};
+        }
+      }
+      if (!mounted) return;
+      final end = StatsDateRange.normalizeDate(DateTime.now());
+      final recorded = days;
+      final selected = await showStatsRangePicker(
+        context,
+        initialRange: DateTimeRange(
+          start: _range.start ?? StatsDateRange.addCalendarDays(end, -29),
+          end: _range.end ?? end,
+        ),
+        firstDate: DateTime(2000),
+        lastDate: end,
+        selectableDay: recorded == null
+            ? null
+            : (day) => recorded.contains(usageLocalDay(day)),
+      );
+      if (selected == null || !mounted) return;
+      setState(
+        () => _range = StatsDateRange.custom(selected.start, selected.end),
+      );
+      if (_live) _reload();
+    } finally {
+      _pickingCustomRange = false;
+    }
   }
 
   /// Reprices the visible range, or with [missingOf] gives that model's

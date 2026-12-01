@@ -8,7 +8,7 @@ import '../../providers/external_mounts_provider.dart';
 import '../../../utils/app_directories.dart';
 import 'workspace_paths.dart';
 
-enum KelivoLinkKind {
+enum RyanLinkKind {
   workspaceFile,
   chatFile,
   externalFile,
@@ -19,8 +19,8 @@ enum KelivoLinkKind {
   terminal,
 }
 
-class KelivoLink {
-  const KelivoLink({
+class RyanLink {
+  const RyanLink({
     required this.kind,
     required this.relativePath,
     this.conversationId,
@@ -28,7 +28,7 @@ class KelivoLink {
     this.terminalCommand,
   });
 
-  final KelivoLinkKind kind;
+  final RyanLinkKind kind;
   final String relativePath;
   final String? conversationId;
   final String? mountId;
@@ -37,15 +37,15 @@ class KelivoLink {
   /// Absolute guest path for the referenced entry in its owning mount/session.
   String? guestPath({String? mountRoot}) {
     final root = switch (kind) {
-      KelivoLinkKind.workspaceFile => WorkspacePaths.guestWorkspace,
-      KelivoLinkKind.chatFile => WorkspacePaths.guestChat,
-      KelivoLinkKind.chatAttachment =>
+      RyanLinkKind.workspaceFile => WorkspacePaths.guestWorkspace,
+      RyanLinkKind.chatFile => WorkspacePaths.guestChat,
+      RyanLinkKind.chatAttachment =>
         '${WorkspacePaths.guestChat}/attachments',
-      KelivoLinkKind.chatOutput => '${WorkspacePaths.guestChat}/outputs',
-      KelivoLinkKind.skillFile => WorkspacePaths.guestSkills,
-      KelivoLinkKind.temporaryFile => WorkspacePaths.guestTmp,
-      KelivoLinkKind.externalFile => mountRoot,
-      KelivoLinkKind.terminal => null,
+      RyanLinkKind.chatOutput => '${WorkspacePaths.guestChat}/outputs',
+      RyanLinkKind.skillFile => WorkspacePaths.guestSkills,
+      RyanLinkKind.temporaryFile => WorkspacePaths.guestTmp,
+      RyanLinkKind.externalFile => mountRoot,
+      RyanLinkKind.terminal => null,
     };
     return root == null ? null : p.posix.join(root, relativePath);
   }
@@ -65,7 +65,7 @@ class KelivoLink {
     return encoded.join('/');
   }
 
-  static KelivoLink? tryParse(String url) {
+  static RyanLink? tryParse(String url) {
     final raw = url.trim();
     if (raw.isEmpty) return null;
     // Manual split: a case-insensitive regex `[^/?#]` does not match
@@ -103,8 +103,8 @@ class KelivoLink {
           return null;
         }
       }
-      return KelivoLink(
-        kind: KelivoLinkKind.terminal,
+      return RyanLink(
+        kind: RyanLinkKind.terminal,
         relativePath: '',
         terminalCommand: command,
       );
@@ -115,25 +115,25 @@ class KelivoLink {
 
     switch (host) {
       case 'session':
-        return KelivoLink(
-          kind: KelivoLinkKind.chatFile,
+        return RyanLink(
+          kind: RyanLinkKind.chatFile,
           relativePath: segments.join('/'),
         );
       case 'tmp':
-        return KelivoLink(
-          kind: KelivoLinkKind.temporaryFile,
+        return RyanLink(
+          kind: RyanLinkKind.temporaryFile,
           relativePath: segments.join('/'),
         );
       case 'mounts':
         if (segments.isEmpty) return null;
-        return KelivoLink(
-          kind: KelivoLinkKind.externalFile,
+        return RyanLink(
+          kind: RyanLinkKind.externalFile,
           mountId: segments.first,
           relativePath: segments.skip(1).join('/'),
         );
       case 'workspace':
-        return KelivoLink(
-          kind: KelivoLinkKind.workspaceFile,
+        return RyanLink(
+          kind: RyanLinkKind.workspaceFile,
           relativePath: segments.join('/'),
         );
       case 'chat':
@@ -141,14 +141,14 @@ class KelivoLink {
         final folder = segments.first;
         final rest = segments.sublist(1);
         if (folder == 'attachments') {
-          return KelivoLink(
-            kind: KelivoLinkKind.chatAttachment,
+          return RyanLink(
+            kind: RyanLinkKind.chatAttachment,
             relativePath: rest.join('/'),
           );
         }
         if (folder == 'outputs') {
-          return KelivoLink(
-            kind: KelivoLinkKind.chatOutput,
+          return RyanLink(
+            kind: RyanLinkKind.chatOutput,
             relativePath: rest.join('/'),
           );
         }
@@ -157,22 +157,22 @@ class KelivoLink {
         if (!_isSafeSegment(folder)) return null;
         if (rest.first == 'attachments' || rest.first == 'outputs') {
           if (rest.length < 2) return null;
-          return KelivoLink(
+          return RyanLink(
             kind: rest.first == 'attachments'
-                ? KelivoLinkKind.chatAttachment
-                : KelivoLinkKind.chatOutput,
+                ? RyanLinkKind.chatAttachment
+                : RyanLinkKind.chatOutput,
             relativePath: rest.sublist(1).join('/'),
             conversationId: folder,
           );
         }
-        return KelivoLink(
-          kind: KelivoLinkKind.chatOutput,
+        return RyanLink(
+          kind: RyanLinkKind.chatOutput,
           relativePath: rest.join('/'),
           conversationId: folder,
         );
       case 'skills':
-        return KelivoLink(
-          kind: KelivoLinkKind.skillFile,
+        return RyanLink(
+          kind: RyanLinkKind.skillFile,
           relativePath: segments.join('/'),
         );
       default:
@@ -247,7 +247,7 @@ class FileLinkResolver {
   final ExternalMountsProvider? externalMounts;
 
   Future<File?> resolveToHostFile(
-    KelivoLink link, {
+    RyanLink link, {
     required String conversationId,
     required WorkspaceBinding binding,
   }) async {
@@ -264,38 +264,38 @@ class FileLinkResolver {
   }
 
   Future<FileSystemEntity?> resolveToHostEntry(
-    KelivoLink link, {
+    RyanLink link, {
     required String conversationId,
     required WorkspaceBinding binding,
   }) async {
-    if (link.kind == KelivoLinkKind.terminal) return null;
+    if (link.kind == RyanLinkKind.terminal) return null;
     if (!_isSafeRelativePath(link.relativePath)) return null;
     final sessionId = link.conversationId ?? conversationId;
     late final String root;
     switch (link.kind) {
-      case KelivoLinkKind.workspaceFile:
+      case RyanLinkKind.workspaceFile:
         if (!binding.isBound) return null;
         await workspaces.loaded;
         final workspace = workspaces.byId(binding.workspaceId!);
         if (workspace == null) return null;
         root = await workspaces.hostRootFor(workspace);
-      case KelivoLinkKind.chatAttachment:
+      case RyanLinkKind.chatAttachment:
         root = p.join(
           (await AppDirectories.sessionDir(sessionId)).path,
           'attachments',
         );
-      case KelivoLinkKind.chatOutput:
+      case RyanLinkKind.chatOutput:
         root = p.join(
           (await AppDirectories.sessionDir(sessionId)).path,
           'outputs',
         );
-      case KelivoLinkKind.chatFile:
+      case RyanLinkKind.chatFile:
         root = (await AppDirectories.sessionDir(sessionId)).path;
-      case KelivoLinkKind.skillFile:
+      case RyanLinkKind.skillFile:
         root = (await AppDirectories.getSkillsDirectory()).path;
-      case KelivoLinkKind.temporaryFile:
+      case RyanLinkKind.temporaryFile:
         root = p.join((await AppDirectories.sessionDir(sessionId)).path, 'tmp');
-      case KelivoLinkKind.externalFile:
+      case RyanLinkKind.externalFile:
         final provider = externalMounts;
         if (provider == null) {
           throw const FileLinkException(FileLinkFailure.mountUnavailable);
@@ -312,7 +312,7 @@ class FileLinkResolver {
         } catch (_) {
           throw const FileLinkException(FileLinkFailure.mountUnavailable);
         }
-      case KelivoLinkKind.terminal:
+      case RyanLinkKind.terminal:
         return null;
     }
     return _entryUnderRoot(root, link.relativePath);
@@ -324,7 +324,7 @@ class FileLinkResolver {
       return false;
     }
     if (RegExp(r'^[a-zA-Z]:').hasMatch(relativePath)) return false;
-    return relativePath.split('/').every(KelivoLink._isSafeSegment);
+    return relativePath.split('/').every(RyanLink._isSafeSegment);
   }
 
   static FileSystemEntity? _entryUnderRoot(String root, String relativePath) {

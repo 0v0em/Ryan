@@ -1,7 +1,7 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 import '../../../core/models/memory_entry.dart';
 import '../../../core/providers/assistant_provider.dart';

@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/qq_group_join_sheet.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/custom_bottom_sheet.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/qq_group_join_sheet.dart';
 
 Widget _opener() {
   return MaterialApp(
@@ -43,9 +43,9 @@ void main() {
         expect(find.byType(Dialog), findsNothing);
         // Title (sheet header) + group rows.
         expect(find.text('Join our QQ Group'), findsOneWidget);
-        expect(find.text('Kelivo Group 1'), findsOneWidget);
-        expect(find.text('Kelivo Group 2'), findsOneWidget);
-        expect(find.text('Kelivo Group 3'), findsOneWidget);
+        expect(find.text('Ryan Group 1'), findsOneWidget);
+        expect(find.text('Ryan Group 2'), findsOneWidget);
+        expect(find.text('Ryan Group 3'), findsOneWidget);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
@@ -63,9 +63,9 @@ void main() {
 
       expect(find.byType(Dialog), findsOneWidget);
       expect(find.byKey(CustomBottomSheet.panelKey), findsNothing);
-      expect(find.text('Kelivo Group 1'), findsOneWidget);
-      expect(find.text('Kelivo Group 2'), findsOneWidget);
-      expect(find.text('Kelivo Group 3'), findsOneWidget);
+      expect(find.text('Ryan Group 1'), findsOneWidget);
+      expect(find.text('Ryan Group 2'), findsOneWidget);
+      expect(find.text('Ryan Group 3'), findsOneWidget);
 
       // Close via the X button.
       await tester.tap(find.byType(IosIconButton));

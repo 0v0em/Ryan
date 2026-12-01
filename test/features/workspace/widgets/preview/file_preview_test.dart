@@ -2,23 +2,23 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/workspace/file_link_resolver.dart';
-import 'package:Kelivo/features/chat/pages/image_viewer_page.dart';
-import 'package:Kelivo/features/settings/widgets/custom_theme_widgets.dart';
-import 'package:Kelivo/features/workspace/widgets/preview/code_file_preview.dart';
-import 'package:Kelivo/features/workspace/widgets/preview/file_preview.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
-import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/workspace/file_link_resolver.dart';
+import 'package:ryan/features/chat/pages/image_viewer_page.dart';
+import 'package:ryan/features/settings/widgets/custom_theme_widgets.dart';
+import 'package:ryan/features/workspace/widgets/preview/code_file_preview.dart';
+import 'package:ryan/features/workspace/widgets/preview/file_preview.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/custom_bottom_sheet.dart';
+import 'package:ryan/shared/widgets/ios_tile_button.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,12 +121,12 @@ class _RecordingResolver extends FileLinkResolver {
   _RecordingResolver(WorkspaceProvider workspaces)
     : super(workspaces: workspaces);
 
-  final List<KelivoLink> calls = <KelivoLink>[];
+  final List<RyanLink> calls = <RyanLink>[];
   File? result;
 
   @override
   Future<FileSystemEntity?> resolveToHostEntry(
-    KelivoLink link, {
+    RyanLink link, {
     required String conversationId,
     required WorkspaceBinding binding,
   }) async {
@@ -799,7 +799,7 @@ void main() {
     }
 
     expect(resolver.calls, hasLength(1));
-    expect(resolver.calls.single.kind, KelivoLinkKind.workspaceFile);
+    expect(resolver.calls.single.kind, RyanLinkKind.workspaceFile);
     expect(resolver.calls.single.relativePath, 'foo.txt');
     expect(find.byType(CodeFilePreview), findsOneWidget);
   });

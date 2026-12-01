@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import "../../../support/business_test_harness.dart";
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk.dart';
-import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart'
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk.dart';
+import 'package:ryan/features/chat/widgets/chat_message_widget.dart'
     show ToolUIPart;
-import 'package:Kelivo/features/home/controllers/stream_controller.dart';
-import 'package:Kelivo/features/chat/utils/tool_event_deduplication.dart';
+import 'package:ryan/features/home/controllers/stream_controller.dart';
+import 'package:ryan/features/chat/utils/tool_event_deduplication.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -279,7 +279,7 @@ void main() {
         {
           'id': 'tool-1',
           'name': 'search_web',
-          'arguments': {'query': 'Kelivo'},
+          'arguments': {'query': 'Ryan'},
           'content': null,
         },
       ],

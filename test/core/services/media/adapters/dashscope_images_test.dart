@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/media/adapters/dashscope_images.dart';
-import 'package:Kelivo/core/services/media/media_adapter.dart';
-import 'package:Kelivo/core/services/media/media_request.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/media/adapters/dashscope_images.dart';
+import 'package:ryan/core/services/media/media_adapter.dart';
+import 'package:ryan/core/services/media/media_request.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 

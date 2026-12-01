@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/features/chat/pages/message_edit_page.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/text_input/message_editing_controller.dart';
-import 'package:Kelivo/shared/widgets/long_message_editor.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/features/chat/pages/message_edit_page.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/text_input/message_editing_controller.dart';
+import 'package:ryan/shared/widgets/long_message_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,7 +112,7 @@ void main() {
       expect(document.hasNativeInput, isTrue);
     }
 
-    // Kelivo starts its cached engine before attaching the Android Activity.
+    // Ryan starts its cached engine before attaching the Android Activity.
     // Wait for that Activity's real constraints before mounting the test UI.
     await until(
       () => !tester.view.physicalSize.isEmpty,

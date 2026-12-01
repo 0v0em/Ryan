@@ -1,5 +1,5 @@
-import 'package:Kelivo/desktop/macos_window_drag_area.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:ryan/desktop/macos_window_drag_area.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

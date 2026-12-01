@@ -1,7 +1,7 @@
 param([int]$ParentProcessId, [string]$TargetExe, [string]$Package, [string]$Stage, [string]$Mode, [string]$FailureFile)
 $ErrorActionPreference = 'Stop'
 $target = Split-Path -Parent $TargetExe
-# Stage portable files before Kelivo exits; a broken ZIP must leave it running.
+# Stage portable files before Ryan exits; a broken ZIP must leave it running.
 if ($Mode -eq 'extract') {
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   try {
@@ -29,7 +29,7 @@ try {
         break
       }
     }
-    if (!$scope) { throw 'Cannot identify the registered Kelivo installation' }
+    if (!$scope) { throw 'Cannot identify the registered Ryan installation' }
     $argsLine = '/SILENT /SUPPRESSMSGBOXES /NORESTART /RELAUNCH ' + $scope + ' /DIR="' + $target + '"'
     $setup = Start-Process -FilePath $Package -ArgumentList $argsLine -PassThru
     $setup.WaitForExit()

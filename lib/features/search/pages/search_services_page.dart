@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/app_brand.dart';
@@ -12,9 +13,9 @@ import '../../../core/services/haptics.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../../../theme/app_font_weights.dart';
 import 'search_service_editor_page.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/shared/widgets/option_sheet.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/option_sheet.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
 import '../widgets/search_service_avatar.dart';
 import '../widgets/web_fetch_mode.dart';
 
@@ -297,6 +298,17 @@ class _SearchServicesPageState extends State<SearchServicesPage> {
             value: settings.automaticSelectedFiles,
             onChanged: (value) =>
                 save(settings.setAutomaticSelectedFiles, value),
+          ),
+        ),
+        _iosDivider(context),
+        ListTile(
+          leading: const Icon(Lucide.Image),
+          title: Text(l10n.automaticChatMediaTitle),
+          subtitle: Text(l10n.automaticChatMediaHint),
+          trailing: IosSwitch(
+            key: const ValueKey('global-automatic-chat-media'),
+            value: settings.automaticChatMedia,
+            onChanged: (value) => save(settings.setAutomaticChatMedia, value),
           ),
         ),
       ],
@@ -700,7 +712,7 @@ class _SearchServicesPageState extends State<SearchServicesPage> {
                       ),
                     ),
                     if (s is! BingLocalOptions &&
-                        s is! KelivoOptions &&
+                        s is! RyanOptions &&
                         statusText.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Container(
@@ -734,7 +746,7 @@ class _SearchServicesPageState extends State<SearchServicesPage> {
 
   Future<void> _showServiceActions(BuildContext context, int index) async {
     final l10n = AppLocalizations.of(context)!;
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       backgroundColor: context.overlaySurface,
       shape: const RoundedRectangleBorder(

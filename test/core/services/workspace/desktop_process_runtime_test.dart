@@ -5,9 +5,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/services/workspace/desktop_process_runtime.dart';
-import 'package:Kelivo/core/services/workspace/desktop_shell.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/services/workspace/desktop_process_runtime.dart';
+import 'package:ryan/core/services/workspace/desktop_shell.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
 
 void main() {
   final isDesktop = Platform.isMacOS || Platform.isLinux || Platform.isWindows;
@@ -192,9 +192,9 @@ void main() {
         runtime,
         _req(
           runId: 'env',
-          command: r'echo $KELIVO_TEST',
+          command: r'echo $RYAN_TEST',
           cwd: tmp.path,
-          env: const <String, String>{'KELIVO_TEST': 'kelivo-runtime-ok'},
+          env: const <String, String>{'RYAN_TEST': 'kelivo-runtime-ok'},
         ),
       );
       expect(utf8.decode(_stdout(events)), contains('kelivo-runtime-ok'));

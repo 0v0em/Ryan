@@ -243,6 +243,8 @@ class SherpaOnnxAsrOptions extends AsrServiceOptions {
 }
 
 class SystemAsrOptions extends AsrServiceOptions {
+  static const deviceDefaultId = 'ryan-system-asr';
+
   SystemAsrOptions({super.id, super.name = 'System', this.localeId = ''})
     : super(kind: AsrServiceKind.system);
 

@@ -25,7 +25,6 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 import java.io.File
-import java.lang.reflect.Field
 import java.util.Locale
 import java.util.MissingResourceException
 import java.util.UUID
@@ -56,6 +55,7 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     private var queueMode: Int = TextToSpeech.QUEUE_FLUSH
     private var ttsStatus: Int? = null
     private var selectedEngine: String? = null
+    private var selectedVoice: Voice? = null
     private var engineResult: Result? = null
     private var parcelFileDescriptor: ParcelFileDescriptor? = null
     private var audioManager: AudioManager? = null
@@ -229,47 +229,45 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
 
     private val onInitListenerWithCallback: TextToSpeech.OnInitListener =
         TextToSpeech.OnInitListener { status ->
-            runPendingMethodCalls(status)
-            if (status == TextToSpeech.SUCCESS) {
-                tts!!.setOnUtteranceProgressListener(utteranceProgressListener)
-                try {
-                    val locale: Locale = tts!!.defaultVoice.locale
-                    if (isLanguageAvailable(locale)) {
-                        tts!!.language = locale
-                    }
-                } catch (e: NullPointerException) {
-                    Log.e(tag, "getDefaultLocale: " + e.message)
-                } catch (e: IllegalArgumentException) {
-                    Log.e(tag, "getDefaultLocale: " + e.message)
+            handler?.post {
+                val reply = engineResult
+                engineResult = null
+                finishEngineInitialization(status)
+                if (status == TextToSpeech.SUCCESS) {
+                    reply?.success(1)
+                } else {
+                    reply?.error("TtsError", "Failed to initialize TextToSpeech with status: $status", null)
                 }
-
-                engineResult!!.success(1)
-            } else {
-                engineResult!!.error("TtsError","Failed to initialize TextToSpeech with status: $status", null)
             }
-            //engineResult = null
         }
 
     private val onInitListenerWithoutCallback: TextToSpeech.OnInitListener =
         TextToSpeech.OnInitListener { status ->
-            runPendingMethodCalls(status)
-
-            if (status == TextToSpeech.SUCCESS) {
-                tts!!.setOnUtteranceProgressListener(utteranceProgressListener)
-                try {
-                    val locale: Locale = tts!!.defaultVoice.locale
-                    if (isLanguageAvailable(locale)) {
-                        tts!!.language = locale
-                    }
-                } catch (e: NullPointerException) {
-                    Log.e(tag, "getDefaultLocale: " + e.message)
-                } catch (e: IllegalArgumentException) {
-                    Log.e(tag, "getDefaultLocale: " + e.message)
-                }
-            } else {
-                Log.e(tag, "Failed to initialize TextToSpeech with status: $status")
-            }
+            handler?.post { finishEngineInitialization(status) }
         }
+
+    private fun finishEngineInitialization(status: Int) {
+        val client = tts ?: return
+        if (status == TextToSpeech.SUCCESS) {
+            client.setOnUtteranceProgressListener(utteranceProgressListener)
+            val voice = selectedVoice
+            if (voice != null) {
+                client.setVoice(voice)
+            } else {
+                try {
+                    val locale = client.defaultVoice?.locale
+                    if (locale != null && isLanguageAvailable(locale)) {
+                        client.setLanguage(locale)
+                    }
+                } catch (error: IllegalArgumentException) {
+                    Log.w(tag, "TTS engine did not report a default locale", error)
+                }
+            }
+        } else {
+            Log.e(tag, "Failed to initialize TextToSpeech with status: $status")
+        }
+        runPendingMethodCalls(status)
+    }
 
     override fun onMethodCall(call: MethodCall, result: Result) {
         // If TTS is still loading
@@ -496,15 +494,17 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
 
     private fun setEngine(engine: String?, result: Result) {
         ttsStatus = null
+        if (selectedEngine != engine) selectedVoice = null
         selectedEngine = engine
         engineResult = result
+        tts?.shutdown()
         tts = TextToSpeech(context, onInitListenerWithCallback, engine)
     }
 
     private fun setLanguage(language: String?, result: Result) {
         val locale: Locale = Locale.forLanguageTag(language!!)
-        if (isLanguageAvailable(locale)) {
-            tts!!.language = locale
+        if (tts!!.setLanguage(locale) >= TextToSpeech.LANG_AVAILABLE) {
+            selectedVoice = null
             result.success(1)
         } else {
             result.success(0)
@@ -512,12 +512,13 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     }
 
     private fun setVoice(voice: HashMap<String?, String>, result: Result) {
-        for (ttsVoice in tts!!.voices) {
+        for (ttsVoice in tts!!.voices.orEmpty()) {
             if (ttsVoice.name == voice["name"] && ttsVoice.locale
                     .toLanguageTag() == voice["locale"]
             ) {
-                tts!!.voice = ttsVoice
-                result.success(1)
+                val accepted = tts!!.setVoice(ttsVoice) == TextToSpeech.SUCCESS
+                if (accepted) selectedVoice = ttsVoice
+                result.success(if (accepted) 1 else 0)
                 return
             }
         }
@@ -526,6 +527,7 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     }
 
     private fun clearVoice(result: Result) {
+        selectedVoice = null
         tts!!.voice = tts!!.defaultVoice
         result.success(1)
     }
@@ -662,28 +664,27 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     }
 
     private fun speak(text: String, focus: Boolean): Boolean {
+        val client = tts ?: return false
+        if (ttsStatus != TextToSpeech.SUCCESS) return false
         val uuid: String = UUID.randomUUID().toString()
         utterances[uuid] = text
-        return if (ismServiceConnectionUsable(tts)) {
-            if(focus){
-                requestAudioFocus()
-            }
-
+        if (focus) requestAudioFocus()
+        val accepted =
             if (silencems > 0) {
-                tts!!.playSilentUtterance(
+                client.playSilentUtterance(
                     silencems.toLong(),
                     TextToSpeech.QUEUE_FLUSH,
                     SILENCE_PREFIX + uuid
                 )
-                tts!!.speak(text, TextToSpeech.QUEUE_ADD, bundle, uuid) == 0
+                client.speak(text, TextToSpeech.QUEUE_ADD, bundle, uuid)
             } else {
-                tts!!.speak(text, queueMode, bundle, uuid) == 0
+                client.speak(text, queueMode, bundle, uuid)
             }
-        } else {
-            ttsStatus = null
-            tts = TextToSpeech(context, onInitListenerWithoutCallback, selectedEngine)
-            false
+        if (accepted != TextToSpeech.SUCCESS) {
+            utterances.remove(uuid)
+            releaseAudioFocus()
         }
+        return accepted == TextToSpeech.SUCCESS
     }
 
     private fun stop() {
@@ -753,32 +754,6 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
                 arguments
             )
         }
-    }
-
-    private fun ismServiceConnectionUsable(tts: TextToSpeech?): Boolean {
-        var isBindConnection = true
-        if (tts == null) {
-            return false
-        }
-        val fields: Array<Field> = tts.javaClass.declaredFields
-        for (j in fields.indices) {
-            fields[j].isAccessible = true
-            if ("mServiceConnection" == fields[j].name && "android.speech.tts.TextToSpeech\$Connection" == fields[j].type.name) {
-                try {
-                    if (fields[j][tts] == null) {
-                        isBindConnection = false
-                        Log.e(tag, "*******TTS -> mServiceConnection == null*******")
-                    }
-                } catch (e: IllegalArgumentException) {
-                    e.printStackTrace()
-                } catch (e: IllegalAccessException) {
-                    e.printStackTrace()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        }
-        return isBindConnection
     }
 
     // Method to set AudioAttributes for navigation usage

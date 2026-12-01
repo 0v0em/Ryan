@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import '../../../utils/utf16_safe_cut.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -25,7 +26,7 @@ Future<T?> showCompressionSheetOrDialog<T>(
   if (PlatformUtils.isDesktopTarget || ResponsiveHelper.isDesktop(context)) {
     return showDialog<T>(context: context, builder: (_) => builder(false));
   }
-  return showModalBottomSheet<T>(
+  return showFloatingPanel<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

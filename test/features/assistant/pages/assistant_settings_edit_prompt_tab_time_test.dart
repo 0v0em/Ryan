@@ -14,30 +14,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/utils/platform_utils.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/reasoning_request.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/memory_provider.dart';
-import 'package:Kelivo/core/providers/memory_provider_v2.dart';
-import 'package:Kelivo/core/providers/quick_phrase_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/tts_provider.dart';
-import 'package:Kelivo/core/providers/user_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/memory/memory_pipeline.dart';
-import 'package:Kelivo/core/services/memory/memory_repository.dart';
-import 'package:Kelivo/core/services/tts/tts_playback_models.dart';
-import 'package:Kelivo/features/assistant/pages/assistant_settings_edit_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/features/assistant/widgets/system_prompt_editor.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/utils/platform_utils.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/reasoning_request.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/memory_provider.dart';
+import 'package:ryan/core/providers/memory_provider_v2.dart';
+import 'package:ryan/core/providers/quick_phrase_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/tts_provider.dart';
+import 'package:ryan/core/providers/user_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/memory/memory_pipeline.dart';
+import 'package:ryan/core/services/memory/memory_repository.dart';
+import 'package:ryan/core/services/tts/tts_playback_models.dart';
+import 'package:ryan/features/assistant/pages/assistant_settings_edit_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/features/assistant/widgets/system_prompt_editor.dart';
 
 class _PromptPicker extends FilePicker {
   _PromptPicker(this.file);
@@ -208,7 +208,7 @@ Widget _buildHarness({
     child: MaterialApp(
       theme: ThemeData(
         brightness: brightness,
-        fontFamily: Platform.environment['KELIVO_TIME_SCREENSHOTS'] == null
+        fontFamily: Platform.environment['RYAN_TIME_SCREENSHOTS'] == null
             ? null
             : 'PromptTimePreview',
       ),
@@ -270,7 +270,7 @@ Finder _systemPromptField() {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
-    if (Platform.environment['KELIVO_TIME_SCREENSHOTS'] == null) return;
+    if (Platform.environment['RYAN_TIME_SCREENSHOTS'] == null) return;
     final bytes = await File(
       'test/fixtures/fonts/JetBrainsMono-Regular.ttf',
     ).readAsBytes();
@@ -760,7 +760,7 @@ void main() {
           final switchRect = tester.getRect(toggle);
           expect(cardRect.contains(switchRect.topLeft), isTrue);
           expect(cardRect.contains(switchRect.bottomRight), isTrue);
-          final screenshotDir = Platform.environment['KELIVO_TIME_SCREENSHOTS'];
+          final screenshotDir = Platform.environment['RYAN_TIME_SCREENSHOTS'];
           if (screenshotDir != null) {
             await tester.runAsync(() async {
               final boundary =

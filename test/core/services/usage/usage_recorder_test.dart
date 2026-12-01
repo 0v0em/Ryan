@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/database/usage_ledger_repository.dart';
-import 'package:Kelivo/core/models/token_usage.dart';
-import 'package:Kelivo/core/models/usage_event.dart';
-import 'package:Kelivo/core/services/usage/usage_recorder.dart';
+import 'package:ryan/core/database/usage_ledger_repository.dart';
+import 'package:ryan/core/models/token_usage.dart';
+import 'package:ryan/core/models/usage_event.dart';
+import 'package:ryan/core/services/usage/usage_recorder.dart';
 
 class _Ledger implements UsageLedgerRepository {
   bool locked = false;

@@ -1,9 +1,9 @@
-import 'package:Kelivo/core/models/chat_input_data.dart';
-import 'package:Kelivo/core/models/text_attachment_limit.dart';
-import 'package:Kelivo/core/utils/multimodal_input_utils.dart';
-import 'package:Kelivo/features/home/services/file_upload_service.dart';
-import 'package:Kelivo/features/home/services/composer_document_route.dart';
-import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
+import 'package:ryan/core/models/chat_input_data.dart';
+import 'package:ryan/core/models/text_attachment_limit.dart';
+import 'package:ryan/core/utils/multimodal_input_utils.dart';
+import 'package:ryan/features/home/services/file_upload_service.dart';
+import 'package:ryan/features/home/services/composer_document_route.dart';
+import 'package:ryan/features/home/widgets/chat_input_bar.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../icons/lucide_adapter.dart';
@@ -15,7 +16,7 @@ import '../../../core/services/haptics.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class AssistantSettingsPage extends StatelessWidget {
   const AssistantSettingsPage({super.key});
@@ -415,7 +416,7 @@ Future<String?> _showAddAssistantSheet(BuildContext context) async {
   final l10n = AppLocalizations.of(context)!;
   final controller = TextEditingController();
   String? result;
-  await showModalBottomSheet(
+  await showFloatingPanel(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

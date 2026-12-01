@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import '../text/ui_message_text.dart';
 import '../text/ui_text_projection.dart';
 import '../runtime/ui_surface_state.dart';

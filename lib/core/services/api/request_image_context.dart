@@ -1,4 +1,4 @@
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../models/carried_original.dart';
 import '../../models/native_compaction.dart';
 import 'request_history_context.dart';
@@ -91,7 +91,7 @@ class ChatContextImage {
   late final String _canonicalUri = uri.startsWith('data:')
       ? uri
       : SandboxPathResolver.canonicalize(uri);
-  late final String? _pathItemId = KelivoFileUri.generationImageItemId(
+  late final String? _pathItemId = RyanFileUri.generationImageItemId(
     _canonicalUri,
   );
   late final String? creationItemId = switch (source) {

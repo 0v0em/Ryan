@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import '../../../shared/widgets/ios_date_picker.dart';
 import '../widgets/custom_theme_widgets.dart';
 import '../widgets/attachment_cleanup_button.dart';
@@ -9,11 +9,13 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
 
 import '../../../desktop/macos_window_drag_area.dart';
 import '../../../desktop/hotkeys/chat_action_bus.dart';
+import '../../../core/database/app_database.dart';
 import '../../../core/database/business_repository.dart';
 import '../../../core/app_brand.dart';
 import '../../../core/services/chat/chat_service.dart';
@@ -44,8 +46,8 @@ import '../../workspace/pages/workspaces_page.dart';
 import 'log_viewer_page.dart';
 import '../widgets/storage_contents_list.dart';
 import '../widgets/windows_data_directory_tile.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
 
 Set<String>? _conversationIdsOrNull(BuildContext context) {
   try {
@@ -1852,49 +1854,57 @@ Future<bool> _confirmStorageAction(
   return res ?? false;
 }
 
-class _CreationStorageCleanup extends StatefulWidget {
-  const _CreationStorageCleanup({required this.refresh});
+class _CreationStorageDetail extends StatefulWidget {
+  const _CreationStorageDetail({
+    required this.category,
+    required this.fmtBytes,
+    required this.refresh,
+  });
+
+  final StorageUsageCategory category;
+  final String Function(int) fmtBytes;
   final Future<void> Function() refresh;
 
   @override
-  State<_CreationStorageCleanup> createState() =>
-      _CreationStorageCleanupState();
+  State<_CreationStorageDetail> createState() => _CreationStorageDetailState();
 }
 
-class _CreationStorageCleanupState extends State<_CreationStorageCleanup> {
-  bool _running = false;
+class _CreationStorageDetailState extends State<_CreationStorageDetail> {
+  late final _runner = context.read<MediaGenerationRunner?>();
+  late final _batches = _runner?.repository.watchBatches();
+  DateTime? _selectedDate;
+  bool _deleting = false;
 
-  Future<void> _choose(MediaGenerationRunner runner) async {
-    if (_running) return;
-    final l10n = AppLocalizations.of(context)!;
-    final now = DateTime.now();
-    setState(() => _running = true);
+  Future<void> _chooseDate(
+    DateTime date,
+    DateTime earliest,
+    DateTime latest,
+    Set<DateTime> datesWithCreations,
+  ) async {
+    final selected = await showIosDatePicker(
+      context,
+      firstDate: earliest,
+      lastDate: latest,
+      initialDate: date,
+      selectableDay: AppBrand.isVio ? datesWithCreations.contains : null,
+    );
+    if (selected != null && mounted) {
+      setState(() => _selectedDate = selected);
+    }
+  }
+
+  Future<void> _deleteOnDate(
+    MediaGenerationRunner runner,
+    DateTime date,
+  ) async {
+    if (_deleting) return;
+    setState(() {
+      _selectedDate = date;
+      _deleting = true;
+    });
     try {
-      final date = await showIosDatePicker(
-        context,
-        title: l10n.creationStorageDate,
-        firstDate: DateTime(2000),
-        lastDate: now,
-        initialDate: now.subtract(const Duration(days: 30)),
-      );
-      if (date == null || !mounted) return;
-      final label = MaterialLocalizations.of(context).formatFullDate(date);
-      final confirmed = await _confirmStorageAction(
-        context,
-        title: l10n.storageSpaceClearConfirmTitle,
-        message: l10n.creationStorageConfirm(label),
-        actionLabel: l10n.storageSpaceClearButton,
-      );
-      if (!confirmed || !mounted) return;
-      final nextDay = DateTime(date.year, date.month, date.day + 1);
-      final removed = await StorageUsageService.clearCreationBatches(
-        runner,
-        cutoff: nextDay.isBefore(now) ? nextDay : now,
-      );
-      if (!mounted) return;
-      await widget.refresh();
-      if (!mounted) return;
-      showAppSnackBar(context, message: l10n.creationStorageRemoved(removed));
+      await StorageUsageService.clearCreationsOnDate(runner, date: date);
+      if (mounted) await widget.refresh();
     } catch (_) {
       if (mounted) {
         await widget.refresh();
@@ -1902,25 +1912,105 @@ class _CreationStorageCleanupState extends State<_CreationStorageCleanup> {
       if (mounted) {
         showAppSnackBar(
           context,
-          message: l10n.creationActionFailed,
+          message: AppLocalizations.of(context)!.creationActionFailed,
           type: NotificationType.error,
         );
       }
     } finally {
-      if (mounted) setState(() => _running = false);
+      if (mounted) setState(() => _deleting = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final runner = context.read<MediaGenerationRunner?>();
-    return IosTileButton(
-      label: AppLocalizations.of(context)!.creationStorageClean,
-      icon: Lucide.Trash2,
-      backgroundColor: Theme.of(context).colorScheme.primary,
-      enabled: !_running && runner != null,
-      onTap: () {
-        if (runner != null) _choose(runner);
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final today = DateUtils.dateOnly(DateTime.now());
+    final runner = _runner;
+    return StreamBuilder<List<GenerationBatchRow>>(
+      stream: _batches,
+      builder: (context, snapshot) {
+        final batches = snapshot.data ?? const [];
+        final newest = DateUtils.dateOnly(
+          batches.lastOrNull?.createdAt ?? today,
+        );
+        final date = _selectedDate ?? newest;
+        final first = batches.firstOrNull?.createdAt ?? date;
+        final earliest = first.isBefore(date) ? first : date;
+        final last = newest.isAfter(date) ? newest : date;
+        final latest = last.isAfter(today) ? last : today;
+        final datesWithCreations = {
+          for (final batch in batches) DateUtils.dateOnly(batch.createdAt),
+        };
+        final onDate = batches
+            .where((batch) => DateUtils.isSameDay(batch.createdAt, date))
+            .toList();
+        final knownIds = {for (final batch in batches) batch.id};
+        final measured = {
+          for (final entry in widget.category.subcategories) entry.id: entry,
+        };
+        final entries = [
+          for (final batch in onDate.reversed)
+            measured[batch.id] ??
+                StorageUsageSubcategory(
+                  id: batch.id,
+                  isDirectory: true,
+                  stats: const StorageUsageStats(fileCount: 0, bytes: 0),
+                ),
+          for (final entry in widget.category.subcategories)
+            if (!knownIds.contains(entry.id) && _selectedDate == null) entry,
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.fmtBytes(widget.category.stats.bytes),
+              style: theme.textTheme.bodySmall,
+            ),
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Center(
+                  child: IosTextButton(
+                    label: DateFormat('yy MM dd', 'en').format(date),
+                    fontSize: 16,
+                    onPressed: _deleting
+                        ? null
+                        : () => _chooseDate(
+                            date,
+                            earliest,
+                            latest,
+                            datesWithCreations,
+                          ),
+                  ),
+                ),
+                PositionedDirectional(
+                  end: 0,
+                  child: IosIconButton(
+                    icon: Lucide.Trash2,
+                    minSize: 44,
+                    color: theme.colorScheme.error,
+                    tooltip: l10n.homePageDelete,
+                    onTap:
+                        !_deleting &&
+                            runner != null &&
+                            onDate.any((batch) => !batch.status.isActive)
+                        ? () => _deleteOnDate(runner, date)
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: StorageContentsList(
+                category: widget.category,
+                fmtBytes: widget.fmtBytes,
+                entries: entries,
+              ),
+            ),
+          ],
+        );
       },
     );
   }
@@ -1970,6 +2060,14 @@ class _CategoryDetail extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
+    if (category.key == StorageUsageCategoryKey.creations) {
+      return _CreationStorageDetail(
+        category: category,
+        fmtBytes: fmtBytes,
+        refresh: refreshReport,
+      );
+    }
+
     final subtitle = fmtBytes(category.stats.bytes);
     final bool safeToClear =
         category.key == StorageUsageCategoryKey.cache ||
@@ -1982,7 +2080,6 @@ class _CategoryDetail extends StatelessWidget {
       StorageUsageCategoryKey.restoreTraces =>
         l10n.storageSpaceRestoreTracesHint,
       StorageUsageCategoryKey.other => l10n.storageSpaceOtherHint,
-      StorageUsageCategoryKey.creations => l10n.creationStorageHint,
       StorageUsageCategoryKey.workspaceFiles =>
         l10n.storageSpaceCategoryWorkspaceFilesHint,
       StorageUsageCategoryKey.sandboxEnvironment =>
@@ -2004,9 +2101,7 @@ class _CategoryDetail extends StatelessWidget {
     }
 
     Widget? actions;
-    if (category.key == StorageUsageCategoryKey.creations) {
-      actions = _CreationStorageCleanup(refresh: refreshReport);
-    } else if (category.key == StorageUsageCategoryKey.cache) {
+    if (category.key == StorageUsageCategoryKey.cache) {
       actions = Wrap(
         spacing: 10,
         runSpacing: 10,
@@ -2864,7 +2959,7 @@ class _UploadManagerState extends State<_UploadManager> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!widget.reviewUnused) ...[
+              if (!widget.images && !widget.reviewUnused) ...[
                 Text(
                   widget.title,
                   style: TextStyle(
@@ -2908,12 +3003,11 @@ class _UploadManagerState extends State<_UploadManager> {
                   label: l10n.storageSpaceCopyErrorDetails,
                   onTap: () => _copyLoadFailure(failure.details),
                 ),
-              ] else if (_entries.isNotEmpty)
+              ] else if (_entries.isNotEmpty &&
+                  (!_usageReady || !widget.images))
                 Text(
                   _usageReady
-                      ? widget.images
-                            ? l10n.storageAttachmentImagesCleanupHint
-                            : l10n.storageAttachmentProtectedHint
+                      ? l10n.storageAttachmentProtectedHint
                       : l10n.storageAttachmentChecking,
                   style: TextStyle(
                     fontSize: 12.5,

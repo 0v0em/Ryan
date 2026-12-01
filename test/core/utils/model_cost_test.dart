@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/models/model_spec.dart';
-import 'package:Kelivo/core/models/token_usage.dart';
-import 'package:Kelivo/core/utils/model_cost.dart';
+import 'package:ryan/core/models/model_spec.dart';
+import 'package:ryan/core/models/token_usage.dart';
+import 'package:ryan/core/utils/model_cost.dart';
 
 void main() {
   group('estimateModelCost', () {

@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/core/app_brand.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,7 +6,7 @@ import 'package:flutter/widget_previews.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/models/mobile_background_settings.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 /// Native-free preview. Logical-pixel geometry mirrors BackgroundOverlay on
 /// Android, including shrinking artwork to fit very small user-defined cards.

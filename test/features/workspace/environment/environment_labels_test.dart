@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_labels.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_labels.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
 
 void main() {
   group('formatDistroVersion', () {

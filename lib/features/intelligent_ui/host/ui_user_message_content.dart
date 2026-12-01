@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/theme/design_tokens.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/theme/design_tokens.dart';
 
 import '../../home/services/chat_image_routing.dart';
 import 'ui_user_context_parts.dart';

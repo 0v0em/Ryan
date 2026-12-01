@@ -4,20 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markstream/markstream.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/chat/widgets/chat_surface.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/markdown/highlight_adapter.dart';
-import 'package:Kelivo/shared/markdown/diagram_code_blocks.dart';
-import 'package:Kelivo/shared/markdown/kelivo_markdown_extensions.dart';
-import 'package:Kelivo/shared/markdown/markdown_surface_scope.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
-import 'package:Kelivo/shared/widgets/export_capture_scope.dart';
-import 'package:Kelivo/shared/widgets/plantuml_block.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/theme/chat_bubble_style.dart';
-import 'package:Kelivo/theme/palettes.dart';
-import 'package:Kelivo/utils/svg_image_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/chat/widgets/chat_surface.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/markdown/highlight_adapter.dart';
+import 'package:ryan/shared/markdown/diagram_code_blocks.dart';
+import 'package:ryan/shared/markdown/ryan_markdown_extensions.dart';
+import 'package:ryan/shared/markdown/markdown_surface_scope.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/shared/widgets/export_capture_scope.dart';
+import 'package:ryan/shared/widgets/plantuml_block.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/chat_bubble_style.dart';
+import 'package:ryan/theme/palettes.dart';
+import 'package:ryan/utils/svg_image_provider.dart';
 
 import '../../support/business_test_harness.dart';
 import '../../support/markdown_backdrop_host.dart';
@@ -229,8 +229,8 @@ void main() {
             await tester.ensureVisible(find.text('Code'));
             await tester.tap(find.text('Code'));
             await tester.pumpAndSettle();
-            final diagramFinder = find.byType(KelivoDiagramBlock);
-            final diagram = tester.widget<KelivoDiagramBlock>(diagramFinder);
+            final diagramFinder = find.byType(RyanDiagramBlock);
+            final diagram = tester.widget<RyanDiagramBlock>(diagramFinder);
             final surface = tester.widget<Container>(
               find
                   .descendant(
@@ -850,7 +850,7 @@ fenced
           );
           expect(
             code.highlighter,
-            same(KelivoCodeHighlighter.forTheme(code.theme)),
+            same(RyanCodeHighlighter.forTheme(code.theme)),
           );
           final highlighted = await _highlight(code);
           expect(highlighted.toPlainText(), code.node.code);
@@ -899,7 +899,7 @@ fenced
                     plantuml.codeBuilder!(context) as MarkstreamCodeContent;
                 expect(
                   content.highlighter,
-                  same(KelivoCodeHighlighter.forTheme(theme)),
+                  same(RyanCodeHighlighter.forTheme(theme)),
                 );
                 return const SizedBox();
               },

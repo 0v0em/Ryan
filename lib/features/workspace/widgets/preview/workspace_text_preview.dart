@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
+import '../../../../core/app_brand.dart';
 import '../../../../core/providers/settings_provider.dart';
 import '../../../../core/services/workspace/workspace_text_file.dart';
 import '../../../../desktop/widgets/desktop_menu.dart';
@@ -168,12 +169,22 @@ class _WorkspaceTextPreviewState extends State<WorkspaceTextPreview> {
 
   Widget _moreButton(AppLocalizations l, {required bool desktop}) {
     if (!desktop) {
-      return IosIconButton(
+      Widget button(VoidCallback onTap) => IosIconButton(
         icon: Lucide.Ellipsis,
         tooltip: l.workspaceFilesMore,
         minSize: 44,
         visualSize: 36,
-        onTap: () => showMobileActionSheet(
+        onTap: onTap,
+      );
+      if (AppBrand.isVio) {
+        return AnchoredActionMenu(
+          anchorBuilder: (_, toggle) => button(toggle),
+          title: l.workspaceFilesActions,
+          items: () => _fileActions(l),
+        );
+      }
+      return button(
+        () => showMobileActionSheet(
           context,
           title: l.workspaceFilesActions,
           items: _fileActions(l),

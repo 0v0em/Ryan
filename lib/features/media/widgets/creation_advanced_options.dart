@@ -16,6 +16,7 @@ import '../../../core/models/media_creation.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../core/services/media/media_request.dart';
 import '../../../core/services/media/adapters/fal_media.dart';
+import '../../../core/services/media/adapters/openai_images.dart';
 import '../../../core/services/media/media_models.dart';
 import '../../../core/services/media/fal_model_discovery.dart';
 import '../../provider/widgets/fal_catalog_notice.dart';
@@ -40,16 +41,37 @@ class CreationImageResolutionOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<MediaCreationController>();
-    final sizes = state.imageSizeChoicesFor(topicId);
+    final tiers = state.resolutionsFor(topicId);
+    final tier = state.resolutionFor(topicId);
+    final sizes =
+        tiers.isEmpty || tier == OpenAiImagesAdapter.standardResolution
+        ? state.imageSizeChoicesFor(topicId)
+        : const <String>[];
     final custom = state.acceptsCustomImageSize;
-    if (sizes.isEmpty && !custom) return const SizedBox.shrink();
+    if (tiers.isEmpty && sizes.isEmpty && !custom) {
+      return const SizedBox.shrink();
+    }
     final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (sizes.isNotEmpty)
+        if (tiers.isNotEmpty)
           _Option(
             label: l10n.creationResolution,
+            child: _Choices(
+              values: tiers,
+              value: tier,
+              display: (value) => value,
+              onChanged: (value) {
+                if (value != null) state.selectResolution(value);
+              },
+            ),
+          ),
+        if (sizes.isNotEmpty)
+          _Option(
+            label: tiers.isEmpty
+                ? l10n.creationResolution
+                : l10n.creationImageSize,
             child: _Choices(
               values: ['auto', ...sizes],
               value: state.selectedImageSize,
@@ -102,7 +124,12 @@ class CreationAdvancedOptions extends StatelessWidget {
         AppBrand.isVio &&
         PlatformUtils.isMobileTarget &&
         state.mode == MediaMode.image;
-    final sizes = ryanImage ? const <String>[] : caps.sizes;
+    final sizes =
+        ryanImage ||
+            state.mode == MediaMode.image &&
+                state.resolutionsFor(topicId).isNotEmpty
+        ? const <String>[]
+        : caps.sizes;
     final hasCommonOptions =
         sizes.isNotEmpty ||
         caps.qualities.isNotEmpty ||

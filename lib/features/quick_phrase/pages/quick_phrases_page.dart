@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +10,7 @@ import '../../../core/providers/quick_phrase_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/services/haptics.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class QuickPhrasesPage extends StatefulWidget {
   const QuickPhrasesPage({super.key, this.assistantId});
@@ -31,7 +32,7 @@ class _QuickPhrasesPageState extends State<QuickPhrasesPage> {
   Future<void> _showAddEditSheet({QuickPhrase? phrase}) async {
     final quickPhraseProvider = context.read<QuickPhraseProvider>();
 
-    final result = await showModalBottomSheet<Map<String, String>?>(
+    final result = await showFloatingPanel<Map<String, String>?>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

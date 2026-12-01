@@ -1,9 +1,9 @@
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/desktop/desktop_settings_page.dart';
-import 'package:Kelivo/desktop/widgets/desktop_select_dropdown.dart';
-import 'package:Kelivo/features/settings/pages/display_settings_page.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/desktop/desktop_settings_page.dart';
+import 'package:ryan/desktop/widgets/desktop_select_dropdown.dart';
+import 'package:ryan/features/settings/pages/display_settings_page.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';

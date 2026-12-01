@@ -227,6 +227,19 @@ mixin _RyanNames on AppLocalizations {
   String get migrationSkipDialogMessage =>
       AppBrand.displayText(super.migrationSkipDialogMessage);
   @override
+  String get modelErrorAttachment =>
+      AppBrand.displayText(super.modelErrorAttachment);
+  @override
+  String get modelErrorDownload =>
+      AppBrand.displayText(super.modelErrorDownload);
+  @override
+  String get modelErrorNetwork => AppBrand.displayText(super.modelErrorNetwork);
+  @override
+  String get modelErrorResponse =>
+      AppBrand.displayText(super.modelErrorResponse);
+  @override
+  String get modelErrorUnknown => AppBrand.displayText(super.modelErrorUnknown);
+  @override
   String get phoneControlAssistantHint =>
       AppBrand.displayText(super.phoneControlAssistantHint);
   @override
@@ -270,6 +283,19 @@ mixin _RyanNames on AppLocalizations {
   String get restoreProgressWarning =>
       AppBrand.displayText(super.restoreProgressWarning);
   @override
+  String get ryanAssistantInput =>
+      AppBrand.displayText(super.ryanAssistantInput);
+  @override
+  String get ryanAssistantSelectModel =>
+      AppBrand.displayText(super.ryanAssistantSelectModel);
+  @override
+  String get ryanCreationHelp => AppBrand.displayText(super.ryanCreationHelp);
+  @override
+  String get ryanModelDefaultsHint =>
+      AppBrand.displayText(super.ryanModelDefaultsHint);
+  @override
+  String get ryanWelcomeInput => AppBrand.displayText(super.ryanWelcomeInput);
+  @override
   String get scheduledTasksAllowPreparationTip =>
       AppBrand.displayText(super.scheduledTasksAllowPreparationTip);
   @override
@@ -291,8 +317,8 @@ mixin _RyanNames on AppLocalizations {
   String get scheduledTasksUnavailableTip =>
       AppBrand.displayText(super.scheduledTasksUnavailableTip);
   @override
-  String get searchServiceNameKelivo =>
-      AppBrand.displayText(super.searchServiceNameKelivo);
+  String get searchServiceNameRyan =>
+      AppBrand.displayText(super.searchServiceNameRyan);
   @override
   String get searchServicesPageWebFetchFooter =>
       AppBrand.displayText(super.searchServicesPageWebFetchFooter);

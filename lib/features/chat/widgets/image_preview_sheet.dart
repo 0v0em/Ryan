@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -11,6 +12,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 
 import '../utils/export_image_processor.dart';
+import '../../../core/app_brand.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/snackbar.dart';
@@ -19,7 +21,7 @@ import '../../../utils/clipboard_images.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 import 'dart:ui' as ui;
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 const int _previewBlankTrimPreservePadding = 48;
 const int _previewBlankAlphaTolerance = 8;
@@ -48,7 +50,7 @@ Future<void> showImagePreviewSheet(
     return;
   }
 
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,
@@ -332,7 +334,10 @@ class _ImagePreviewDesktopDialogState
                       _DesktopIconButton(
                         tooltip: l10n.settingsPageShare,
                         onTap: () => _onShare(context),
-                        icon: const Icon(Icons.share_outlined, size: 18),
+                        icon: const Icon(
+                          AppBrand.isVio ? Lucide.Share : Icons.share_outlined,
+                          size: 18,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       _DesktopIconButton(
@@ -1225,7 +1230,9 @@ class _ImagePreviewSheetState extends State<_ImagePreviewSheet> {
                               ),
                               child: Center(
                                 child: Icon(
-                                  Lucide.MoreVertical,
+                                  AppBrand.isVio
+                                      ? Lucide.Share
+                                      : Lucide.MoreVertical,
                                   color: cs.onSurface.withValues(alpha: 0.9),
                                 ),
                               ),

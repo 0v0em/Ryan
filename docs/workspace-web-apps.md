@@ -1,7 +1,7 @@
 # Persistent workspace web apps
 
 The first version supports offline, single-file applications named `NAME.app.html`.
-Open the file in Kelivo's browser through `kelivo://workspace/path/NAME.app.html`.
+Open the file in Ryan's browser through `kelivo://workspace/path/NAME.app.html`.
 The application owns `path/NAME.app.html.data/` beside its HTML file. All API
 paths are relative to that data directory, not to the workspace or HTML URL.
 
@@ -115,7 +115,7 @@ Functional runtime check (use an isolated runner/device):
 ```sh
 flutter test integration_test/browser_workspace_app_runtime_test.dart -d DEVICE
 # Include WebView/bridge latency and main-isolate timer-delay measurements:
-flutter test integration_test/browser_workspace_app_runtime_test.dart -d DEVICE --dart-define=KELIVO_STORAGE_PERF=true
+flutter test integration_test/browser_workspace_app_runtime_test.dart -d DEVICE --dart-define=RYAN_STORAGE_PERF=true
 ```
 
 File-service timing benchmark (not a test, no app data):

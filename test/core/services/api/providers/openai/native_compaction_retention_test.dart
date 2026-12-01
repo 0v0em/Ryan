@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:Kelivo/core/models/image_context.dart';
-import 'package:Kelivo/core/models/native_compaction.dart';
-import 'package:Kelivo/core/models/provider_oauth.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/native_compaction_context.dart';
-import 'package:Kelivo/core/services/api/providers/openai/native_compaction.dart';
-import 'package:Kelivo/core/services/api/providers/openai/responses_request.dart';
-import 'package:Kelivo/core/services/api/request_history_context.dart';
-import 'package:Kelivo/core/services/api/request_image_context.dart';
-import 'package:Kelivo/core/services/api/request_token_estimate.dart';
+import 'package:ryan/core/models/image_context.dart';
+import 'package:ryan/core/models/native_compaction.dart';
+import 'package:ryan/core/models/provider_oauth.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/native_compaction_context.dart';
+import 'package:ryan/core/services/api/providers/openai/native_compaction.dart';
+import 'package:ryan/core/services/api/providers/openai/responses_request.dart';
+import 'package:ryan/core/services/api/request_history_context.dart';
+import 'package:ryan/core/services/api/request_image_context.dart';
+import 'package:ryan/core/services/api/request_token_estimate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

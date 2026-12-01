@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -5,8 +6,8 @@ import '../../../core/providers/settings_provider.dart';
 import '../../../core/services/haptics.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 /// Reorders [items] using the index reported by [SliverReorderableList].
 ///
@@ -72,7 +73,7 @@ class VoiceServiceCardSliver extends StatelessWidget {
 /// Shared visual vocabulary for the TTS and ASR halves of Voice Services.
 ///
 /// These controls intentionally mirror the compact settings surfaces already
-/// used by Kelivo instead of introducing stock dropdowns or switches.
+/// used by Ryan instead of introducing stock dropdowns or switches.
 class VoiceServiceSectionHeader extends StatelessWidget {
   const VoiceServiceSectionHeader({
     super.key,
@@ -325,6 +326,7 @@ class VoiceServiceSmallIconButton extends StatefulWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
+    this.extent = 28,
     this.enabled = true,
     this.destructive = false,
   });
@@ -332,6 +334,7 @@ class VoiceServiceSmallIconButton extends StatefulWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
+  final double extent;
   final bool enabled;
   final bool destructive;
 
@@ -387,8 +390,8 @@ class _VoiceServiceSmallIconButtonState
                 : null,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 130),
-              width: 28,
-              height: 28,
+              width: widget.extent,
+              height: widget.extent,
               decoration: BoxDecoration(
                 color: background,
                 borderRadius: BorderRadius.circular(8),
@@ -534,7 +537,7 @@ Future<T?> _showVoiceServiceMobileOptions<T>(
   required String Function(T value) labelFor,
 }) {
   final cs = Theme.of(context).colorScheme;
-  return showModalBottomSheet<T>(
+  return showFloatingPanel<T>(
     context: context,
     backgroundColor: context.overlaySurface,
     shape: const RoundedRectangleBorder(

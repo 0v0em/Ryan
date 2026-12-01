@@ -1,6 +1,6 @@
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/message_part_snapshot.dart';
-import 'package:Kelivo/features/home/controllers/streaming_content_notifier.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/message_part_snapshot.dart';
+import 'package:ryan/features/home/controllers/streaming_content_notifier.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:Kelivo/utils/kelivo_file_uri.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/utils/ryan_file_uri.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -209,7 +209,7 @@ void main() {
       SandboxPathResolver.debugSetDirs(docsDir: docs);
       final abs = p.join(docs, 'avatars', 'me.png');
       final uri = SandboxPathResolver.canonicalize(abs);
-      expect(uri, KelivoFileUri.encodeFromAbsolute(abs, root: docs));
+      expect(uri, RyanFileUri.encodeFromAbsolute(abs, root: docs));
       expect(SandboxPathResolver.fix(uri), abs);
     });
   });
@@ -324,7 +324,7 @@ void main() {
       expect(SandboxPathResolver.fix(posix), posix);
     });
 
-    test('matches Windows drive paths with backslashes via Kelivo marker', () {
+    test('matches Windows drive paths with backslashes via Ryan marker', () {
       final temp = Directory.systemTemp.createTempSync('sandbox_win_');
       addTearDown(() {
         if (temp.existsSync()) temp.deleteSync(recursive: true);
@@ -332,11 +332,11 @@ void main() {
       final images = Directory(p.join(temp.path, 'images'))..createSync();
       final file = File(p.join(images.path, 'x.png'))..writeAsStringSync('x');
       SandboxPathResolver.debugSetDirs(docsDir: temp.path);
-      // Use forward-slash Windows-like legacy form (lexical); ensure Kelivo
+      // Use forward-slash Windows-like legacy form (lexical); ensure Ryan
       // case variants canonicalize even with generic fallback disabled.
       expect(
         SandboxPathResolver.canonicalize(
-          r'C:\Users\me\AppData\Local\Kelivo\images\x.png',
+          r'C:\Users\me\AppData\Local\Ryan\images\x.png',
         ),
         'kelivo-file:///images/x.png',
       );

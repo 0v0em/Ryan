@@ -1,15 +1,15 @@
 import 'dart:isolate';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/assistant_regex.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/database/generation_run.dart';
-import 'package:Kelivo/features/intelligent_ui/catalog/ui_catalog.dart';
-import 'package:Kelivo/features/chat/models/conversation_find_candidate.dart';
-import 'package:Kelivo/features/chat/services/conversation_find_service.dart';
-import 'package:Kelivo/features/chat/services/conversation_find_worker.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/assistant_regex.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/database/generation_run.dart';
+import 'package:ryan/features/intelligent_ui/catalog/ui_catalog.dart';
+import 'package:ryan/features/chat/models/conversation_find_candidate.dart';
+import 'package:ryan/features/chat/services/conversation_find_service.dart';
+import 'package:ryan/features/chat/services/conversation_find_worker.dart';
 
 int _busyPage((SendPort, SendPort) ports) {
   Isolate.current.addOnExitListener(ports.$2);

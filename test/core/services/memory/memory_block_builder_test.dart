@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/memory_entry.dart';
-import 'package:Kelivo/core/models/user_profile_field.dart';
-import 'package:Kelivo/core/services/memory/memory_block_builder.dart';
-import 'package:Kelivo/core/services/memory/memory_prompts.dart';
+import 'package:ryan/core/models/memory_entry.dart';
+import 'package:ryan/core/models/user_profile_field.dart';
+import 'package:ryan/core/services/memory/memory_block_builder.dart';
+import 'package:ryan/core/services/memory/memory_prompts.dart';
 
 MemoryEntry _entry({
   required String id,
@@ -80,7 +80,7 @@ void main() {
         ),
         UserProfileField(
           key: 'custom.company',
-          value: 'Kelivo',
+          value: 'Ryan',
           updatedAt: DateTime(2026, 8, 2),
         ),
       ];
@@ -105,7 +105,7 @@ void main() {
 <user_profile>
 <preferred_name>Psyche</preferred_name>
 <preferred_language>zh-Hans</preferred_language>
-<custom name="company">Kelivo</custom>
+<custom name="company">Ryan</custom>
 </user_profile>
 ''');
 

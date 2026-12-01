@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_tile_button.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 class SystemTerminalCard extends StatelessWidget {
   const SystemTerminalCard({super.key, required this.hostDir, this.onOpen});

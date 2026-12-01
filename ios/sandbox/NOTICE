@@ -1,4 +1,4 @@
-Kelivo iOS Linux sandbox (Workspace) third-party components
+Ryan iOS Linux sandbox (Workspace) third-party components
 ===========================================================
 
 1. iSH-ARM64 (static libraries libish.a, libish_emu.a, libfakefs.a)
@@ -15,7 +15,7 @@ GPLv2. The additional terms in iSH's LICENSE.IOS also apply; in particular
 the iSH copyright holders grant an explicit exception for the conflict
 between the GPL and Apple App Store terms of service.
 
-Kelivo itself is licensed under the GNU Affero General Public License v3,
+Ryan itself is licensed under the GNU Affero General Public License v3,
 which is compatible with (and a superset of) the GPLv3 terms above.
 Corresponding source for iSH-ARM64 is available from the upstream
 repository linked above. The bundled RootfsPatch.bundle compatibility scripts
@@ -24,7 +24,7 @@ are copied unchanged from app/RootfsPatch.bundle at that same pinned revision.
 The iOS kernel / executor / crash-guard integration in
 ios/Runner/Workspace/ is adapted from:
 
-  * Cuplivo (a Kelivo fork) ios/Runner/iSHSandbox/ — AGPL-3.0
+  * Cuplivo (a Ryan fork) ios/Runner/iSHSandbox/ — AGPL-3.0
   * OpenMinis/MinisApp src/ios/iSH/ — GPL-3.0 (App Store exception via iSH)
 
 2. Alpine Linux rootfs (resources/alpine-rootfs.zip)

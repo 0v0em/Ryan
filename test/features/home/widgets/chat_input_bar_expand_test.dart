@@ -10,15 +10,14 @@ import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/models/chat_input_data.dart';
-import 'package:Kelivo/core/models/composer_draft.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/android_text_selection_toolbar.dart';
+import 'package:ryan/core/models/chat_input_data.dart';
+import 'package:ryan/core/models/composer_draft.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/home/widgets/chat_input_bar.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/android_text_selection_toolbar.dart';
 
 void main() {
   const barKey = Key('bar');
@@ -46,8 +45,6 @@ void main() {
     List<ChatInputData>? submissions,
     ChatInputBarController? mediaController,
     Future<ChatInputSubmissionResult> Function(ChatInputData data)? onSend,
-    VoidCallback? onOpenTools,
-    VoidCallback? onOpenWorldBook,
   }) async {
     final settings = SettingsProvider(createBusinessTestPreferences());
     await settings.loaded;
@@ -81,8 +78,6 @@ void main() {
                           controller: controller,
                           focusNode: focusNode,
                           mediaController: mediaController,
-                          onOpenTools: onOpenTools,
-                          onOpenWorldBook: onOpenWorldBook,
                           onExpandedChanged: expandedEvents.add,
                           onSend: (data) async {
                             submissions?.add(data);
@@ -105,63 +100,6 @@ void main() {
 
   double barHeight(WidgetTester tester) =>
       tester.getSize(find.byKey(barKey)).height;
-
-  testWidgets(
-    'Ryan tools menu opens above its button and keeps typing focus',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final controller = TextEditingController(text: 'Draft text');
-      addTearDown(controller.dispose);
-      var opens = 0;
-      var openedBooks = 0;
-      await pumpBar(
-        tester,
-        controller,
-        onOpenTools: () => opens++,
-        onOpenWorldBook: () => openedBooks++,
-      );
-      final editor = tester.widget<EditableText>(find.byType(EditableText));
-      editor.focusNode.requestFocus();
-      await tester.pumpAndSettle();
-      final bar = find.byKey(barKey);
-      final l10n = AppLocalizations.of(tester.element(bar))!;
-      final button = find.byTooltip(l10n.chatComposerMoreTools);
-      final originalBounds = tester.getRect(button);
-
-      Future<void> open() async {
-        await tester.tap(button);
-        await tester.pumpAndSettle();
-      }
-
-      await open();
-      final tools = find.text(l10n.chatInputBarToolsTooltip);
-      expect(tester.getBottomLeft(tools).dy, lessThan(originalBounds.top));
-      expect(
-        tester.getTopRight(tools).dx,
-        lessThanOrEqualTo(originalBounds.right),
-      );
-      expect(ModalRoute.of(tester.element(tools))!.barrierColor, isNull);
-      expect(editor.focusNode.hasFocus, isTrue);
-      await tester.tapAt(const Offset(12, 30));
-      await tester.pumpAndSettle();
-      expect(tools, findsNothing);
-      expect(tester.getRect(button), originalBounds);
-      expect(editor.focusNode.hasFocus, isTrue);
-      await open();
-      await tester.tap(tools);
-      await tester.pumpAndSettle();
-      expect(opens, 1);
-      await open();
-      await tester.tap(find.text(l10n.worldBookTitle));
-      await tester.pumpAndSettle();
-      expect(openedBooks, 1);
-      expect(controller.text, 'Draft text');
-    },
-    skip: !AppBrand.isVio,
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
 
   for (final draft in ['short', 'scrolling', 'long']) {
     testWidgets(

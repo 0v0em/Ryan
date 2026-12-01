@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/provider_balance_refresh.dart';
-import 'package:Kelivo/core/services/provider_balance_service.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/provider_balance_refresh.dart';
+import 'package:ryan/core/services/provider_balance_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

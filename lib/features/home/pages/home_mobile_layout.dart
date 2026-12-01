@@ -12,6 +12,7 @@ import 'dart:ui' as ui;
 
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/responsive/breakpoints.dart';
+import '../../../shared/widgets/action_sheet.dart';
 import '../../../shared/widgets/interactive_drawer.dart';
 import '../widgets/side_drawer.dart';
 import '../widgets/conversation_rename_dialog.dart';
@@ -28,7 +29,7 @@ import '../../chat/widgets/chat_assistant_background.dart';
 import '../widgets/assistant_avatar.dart';
 import '../widgets/assistant_entry_actions.dart';
 import '../../model/widgets/mobile_model_title.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 /// Mobile layout scaffold for the home page
 /// This widget handles only the structural layout - AppBar, drawer, body structure
@@ -58,7 +59,7 @@ class HomeMobileScaffold extends StatelessWidget {
     required this.onOpenSearchResult,
     this.appBarOverride,
     this.onClosedSwipeRight,
-    this.onOpenConversationSettings,
+    this.conversationSettingsActions,
     this.onOpenCreation,
     this.onOpenAppAssistant,
     this.onReturnToChat,
@@ -78,7 +79,8 @@ class HomeMobileScaffold extends StatelessWidget {
   final ModelDisplayInfo? Function(ChatCreationDraft)? previewModel;
   final VoidCallback onToggleDrawer;
   final VoidCallback onDismissKeyboard;
-  final void Function(String id) onSelectConversation;
+  final Future<bool> Function(String id, {required bool revealWithDrawer})
+  onSelectConversation;
   final VoidCallback onNewConversation;
   final VoidCallback onOpenConversationNavigation;
   final Future<void> Function() onCreateNewConversation;
@@ -94,7 +96,7 @@ class HomeMobileScaffold extends StatelessWidget {
   onOpenSearchResult;
   final PreferredSizeWidget? appBarOverride;
   final VoidCallback? onClosedSwipeRight;
-  final VoidCallback? onOpenConversationSettings;
+  final List<ActionSheetItem> Function()? conversationSettingsActions;
   final VoidCallback? onOpenCreation;
   final VoidCallback? onOpenAppAssistant;
   final VoidCallback? onReturnToChat;
@@ -136,9 +138,25 @@ class HomeMobileScaffold extends StatelessWidget {
           drawerController.close();
           return onOpenSearchResult(conversationId, messageId, surfaceKey);
         },
-        onSelectConversation: (id, {closeDrawer = true}) {
-          onSelectConversation(id);
-          if (closeDrawer) drawerController.close();
+        onSelectConversation: (id, {closeDrawer = true}) async {
+          final revealWithDrawer =
+              frostedPhoneDrawer && closeDrawer && !drawerController.isClosed;
+          final reducedMotion = MediaQuery.disableAnimationsOf(context);
+          final switching = onSelectConversation(
+            id,
+            revealWithDrawer: revealWithDrawer,
+          );
+          if (closeDrawer && !revealWithDrawer) await drawerController.close();
+          if (await switching &&
+              revealWithDrawer &&
+              context.mounted &&
+              !drawerController.isClosed) {
+            if (reducedMotion) {
+              drawerController.jumpTo(0);
+            } else {
+              await drawerController.close();
+            }
+          }
         },
         onNewConversation: ({closeDrawer = true}) async {
           await onCreateNewConversation();
@@ -193,19 +211,31 @@ class HomeMobileScaffold extends StatelessWidget {
           ),
         );
         final id = conversationId;
-        if (!AppBrand.isVio || id == null) return label;
-        return Semantics(
+        if (!AppBrand.isVio) return label;
+        final settingsActions = conversationSettingsActions;
+        Widget titleButton(VoidCallback onTap, String hint) => Semantics(
           button: true,
-          hint: onOpenConversationSettings == null
-              ? l10n.sideDrawerMenuRename
-              : l10n.ryanConversationSettings,
+          hint: hint,
           child: InkWell(
             borderRadius: BorderRadius.circular(6),
-            onTap:
-                onOpenConversationSettings ??
-                () => showConversationRenameDialog(context, id),
+            onTap: onTap,
             child: label,
           ),
+        );
+        if (settingsActions == null) {
+          return id == null
+              ? label
+              : titleButton(
+                  () => showConversationRenameDialog(context, id),
+                  l10n.sideDrawerMenuRename,
+                );
+        }
+        return AnchoredActionMenu(
+          key: ValueKey(id),
+          width: 260,
+          anchorBuilder: (_, toggle) =>
+              titleButton(toggle, l10n.ryanConversationSettings),
+          items: settingsActions,
         );
       },
     );
@@ -238,8 +268,16 @@ class HomeMobileScaffold extends StatelessWidget {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
+      leadingWidth: AppBrand.isVio ? 48 : null,
+      centerTitle: AppBrand.isVio ? false : null,
       leading: AppBrand.isVio
-          ? null
+          ? AppBackButton(
+              tooltip: l10n.sideDrawerHistory,
+              onTap: () {
+                onDismissKeyboard();
+                onToggleDrawer();
+              },
+            )
           : Center(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -259,7 +297,7 @@ class HomeMobileScaffold extends StatelessWidget {
                 ),
               ),
             ),
-      titleSpacing: AppBrand.isVio ? 18 : 6,
+      titleSpacing: AppBrand.isVio ? 8 : 6,
       title: Row(
         children: [
           if (!AppBrand.isVio && useNewAssistantAvatarUx && !welcome) ...[

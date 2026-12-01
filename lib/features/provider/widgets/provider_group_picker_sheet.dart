@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,14 +10,14 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import '../pages/provider_groups_page.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 import '../../../shared/widgets/section_card.dart';
 
 Future<void> showProviderGroupPickerSheet(
   BuildContext context, {
   required String providerKey,
 }) async {
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     backgroundColor: context.overlaySurface,
     shape: const RoundedRectangleBorder(

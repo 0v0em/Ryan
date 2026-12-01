@@ -5,13 +5,13 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/services/logging/flutter_logger.dart';
-import 'package:Kelivo/core/services/sandbox/ios_ish_runtime.dart';
-import 'package:Kelivo/core/services/sandbox/rootfs_disk_usage.dart';
-import 'package:Kelivo/core/services/sandbox/workspace_channel.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/services/logging/flutter_logger.dart';
+import 'package:ryan/core/services/sandbox/ios_ish_runtime.dart';
+import 'package:ryan/core/services/sandbox/rootfs_disk_usage.dart';
+import 'package:ryan/core/services/sandbox/workspace_channel.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
 
 abstract class EnvironmentManager {
   EnvironmentProvider get env;
@@ -350,7 +350,7 @@ class IosRootfsManager implements EnvironmentManager {
     String runId,
     Completer<void> cancellation,
   ) async {
-    const script = '/bin/sh /usr/local/bin/kelivo-repair-rootfs';
+    const script = '/bin/sh /usr/local/bin/ryan-repair-rootfs';
     if (cancellation.isCompleted) throw const _RepairInterrupted();
     final override = _runInGuest;
     if (override != null) return override(script);

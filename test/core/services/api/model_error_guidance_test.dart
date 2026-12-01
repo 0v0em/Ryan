@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/services/api/model_error_guidance.dart';
-import 'package:Kelivo/core/services/media/media_request.dart';
-import 'package:Kelivo/core/services/network/provider_http_exception.dart';
-import 'package:Kelivo/l10n/app_localizations_en.dart';
-import 'package:Kelivo/l10n/app_localizations_zh.dart';
+import 'package:ryan/core/services/api/model_error_guidance.dart';
+import 'package:ryan/core/services/media/media_request.dart';
+import 'package:ryan/core/services/network/provider_http_exception.dart';
+import 'package:ryan/l10n/app_localizations_en.dart';
+import 'package:ryan/l10n/app_localizations_zh.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

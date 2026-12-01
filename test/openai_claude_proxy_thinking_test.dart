@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
-import 'package:Kelivo/core/services/api/providers/openai/openai_provider.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk_handler.dart';
-import 'package:Kelivo/features/home/services/assistant_tool_history.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/services/api/providers/openai/openai_provider.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk_handler.dart';
+import 'package:ryan/features/home/services/assistant_tool_history.dart';
 import 'support/collect_generation.dart';
 
 /// Regression tests for https://github.com/Chevey339/kelivo/issues/764

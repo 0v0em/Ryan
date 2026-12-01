@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:Kelivo/shared/markdown/math_adapter.dart';
+import 'package:ryan/shared/markdown/math_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
@@ -38,7 +38,7 @@ void main() {
                       width: 240,
                       height: 80,
                       child: Center(
-                        child: const KelivoMathRenderer().build(
+                        child: const RyanMathRenderer().build(
                           context,
                           r'\frac{1}{2} + \sqrt{x^2+y^2}',
                           style: const TextStyle(
@@ -80,7 +80,7 @@ void main() {
             return Center(
               child: RepaintBoundary(
                 key: key,
-                child: const KelivoMathRenderer().build(
+                child: const RyanMathRenderer().build(
                   context,
                   tex,
                   style: TextStyle(color: color, fontSize: fontSize),

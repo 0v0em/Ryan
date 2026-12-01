@@ -9,26 +9,26 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/business_data.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_restore_service.dart';
-import 'package:Kelivo/core/database/business_settings_router.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/database/media_repository.dart';
-import 'package:Kelivo/core/models/backup.dart';
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/backup/backup_cancel_token.dart';
-import 'package:Kelivo/core/services/backup/backup_task_progress.dart';
-import 'package:Kelivo/core/services/backup/data_sync.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/utils/app_directories.dart';
-import 'package:Kelivo/utils/kelivo_file_uri.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_data.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_restore_service.dart';
+import 'package:ryan/core/database/business_settings_router.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/database/media_repository.dart';
+import 'package:ryan/core/models/backup.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/backup/backup_cancel_token.dart';
+import 'package:ryan/core/services/backup/backup_task_progress.dart';
+import 'package:ryan/core/services/backup/data_sync.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/utils/app_directories.dart';
+import 'package:ryan/utils/ryan_file_uri.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 
 class _Paths extends PathProviderPlatform {
   _Paths(this.root, {this.separateDirectories = false});
@@ -180,8 +180,8 @@ void main() {
     PathProviderPlatform.instance = _Paths(root.path);
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
-      appName: 'Kelivo',
-      packageName: 'Kelivo',
+      appName: 'Ryan',
+      packageName: 'Ryan',
       version: 'test',
       buildNumber: '1',
       buildSignature: 'test',
@@ -289,7 +289,7 @@ void main() {
         final restoredPath = (await restored.itemsForBatch(
           'incoming',
         )).single.path;
-        final installed = KelivoFileUri.resolveToAbsolute(
+        final installed = RyanFileUri.resolveToAbsolute(
           restoredPath,
           root: root.path,
         )!;

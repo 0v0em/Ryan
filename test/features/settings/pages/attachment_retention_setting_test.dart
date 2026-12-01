@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:Kelivo/core/models/attachment_retention.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/settings/widgets/attachment_cleanup_button.dart';
-import 'package:Kelivo/features/settings/pages/storage_space_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
+import 'package:ryan/core/models/attachment_retention.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/settings/widgets/attachment_cleanup_button.dart';
+import 'package:ryan/features/settings/pages/storage_space_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_tile_button.dart';
 
 import '../../../support/storage_images_test_fixture.dart';
 

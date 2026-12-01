@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/core/app_brand.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/providers/update_provider.dart';

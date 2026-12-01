@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/theme/design_tokens.dart';
-import 'package:Kelivo/theme/surface_ladder.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/design_tokens.dart';
+import 'package:ryan/theme/surface_ladder.dart';
 
-/// The sole mapping from Kelivo appearance tokens to generated native content.
+/// The sole mapping from Ryan appearance tokens to generated native content.
 /// Model declarations select semantic variants, never colors or pixel geometry.
 final class GenUiTheme {
   GenUiTheme._(

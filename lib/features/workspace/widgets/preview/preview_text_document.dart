@@ -5,8 +5,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import 'package:Kelivo/shared/cache/byte_lru_cache.dart';
-import 'package:Kelivo/core/services/workspace/workspace_text_file.dart';
+import 'package:ryan/shared/cache/byte_lru_cache.dart';
+import 'package:ryan/core/services/workspace/workspace_text_file.dart';
 
 Future<PreviewTextDocument> loadPreviewTextDocument(File file) =>
     compute(_openPreviewTextDocument, file.path);

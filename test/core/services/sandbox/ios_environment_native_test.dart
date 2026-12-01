@@ -20,7 +20,7 @@ void main() {
         '-framework',
         'Foundation',
         '-Iios/Runner/Workspace',
-        'ios/Runner/Workspace/KelivoISHEnvironment.m',
+        'ios/Runner/Workspace/RyanISHEnvironment.m',
         'test/native/ios_environment_test.m',
         '-o',
         binary,
@@ -42,8 +42,8 @@ void main() {
       addTearDown(() => temp.delete(recursive: true));
       final profiles = await Directory('${temp.path}/profile.d').create();
       await File(
-        'ios/sandbox/overlay/etc/profile.d/kelivo.sh',
-      ).copy('${profiles.path}/kelivo.sh');
+        'ios/sandbox/overlay/etc/profile.d/ryan.sh',
+      ).copy('${profiles.path}/ryan.sh');
       final profile = File('${temp.path}/profile');
       // Redirect only guest absolute paths into the isolated test root.
       await profile.writeAsString(

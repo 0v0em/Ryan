@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -25,7 +26,7 @@ Future<void> _confirmInstall(BuildContext context, UpdateProvider u) async {
       u.platform.target == UpdateTarget.android &&
       !await u.installer.hasInstallPermission) {
     if (!context.mounted) return;
-    final allow = await showModalBottomSheet<bool>(
+    final allow = await showFloatingPanel<bool>(
       context: context,
       barrierColor: barrier,
       useRootNavigator: true,

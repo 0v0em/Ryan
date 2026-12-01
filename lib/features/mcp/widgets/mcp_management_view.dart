@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -457,10 +457,15 @@ class _McpManagementViewState extends State<McpManagementView> {
     Offset? anchor,
     required List<ActionSheetItem> items,
   }) {
-    if (!widget.desktop) {
-      return showMobileActionSheet(context, title: title, items: items);
-    }
     final box = anchorContext.findRenderObject() as RenderBox;
+    if (!widget.desktop) {
+      return showMobileActionSheet(
+        context,
+        anchor: anchor ?? box.localToGlobal(box.size.bottomRight(Offset.zero)),
+        title: title,
+        items: items,
+      );
+    }
     return showDesktopContextMenuAt(
       context,
       backgroundColor: context.appColors.surfaceCard.withValues(alpha: .96),

@@ -5,22 +5,22 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/native_compaction.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/providers/claude/claude_container.dart';
-import 'package:Kelivo/core/services/api/providers/claude/claude_history.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/api/providers/google/gemini_thought_signature.dart';
-import 'package:Kelivo/core/utils/multimodal_input_utils.dart';
-import 'package:Kelivo/features/home/services/message_builder_service.dart';
-import 'package:Kelivo/features/home/services/ocr_service.dart';
-import 'package:Kelivo/features/intelligent_ui/host/ui_user_message_content.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/native_compaction.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/providers/claude/claude_container.dart';
+import 'package:ryan/core/services/api/providers/claude/claude_history.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/api/providers/google/gemini_thought_signature.dart';
+import 'package:ryan/core/utils/multimodal_input_utils.dart';
+import 'package:ryan/features/home/services/message_builder_service.dart';
+import 'package:ryan/features/home/services/ocr_service.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_user_message_content.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
 
 import '../../../support/business_test_harness.dart';
 
@@ -1072,7 +1072,7 @@ void main() {
             {
               'id': 'call_1',
               'name': 'lookup',
-              'arguments': {'query': 'Kelivo'},
+              'arguments': {'query': 'Ryan'},
               'content': '{"result":"ok"}',
               'metadata': {
                 'anthropic': {
@@ -1086,7 +1086,7 @@ void main() {
                       'type': 'tool_use',
                       'id': 'call_1',
                       'name': 'lookup',
-                      'input': {'query': 'Kelivo'},
+                      'input': {'query': 'Ryan'},
                     },
                   ],
                 },
@@ -1094,7 +1094,7 @@ void main() {
                   'part': {
                     'functionCall': {
                       'name': 'lookup',
-                      'args': {'query': 'Kelivo'},
+                      'args': {'query': 'Ryan'},
                     },
                     'thoughtSignature': 'sig-gemini',
                   },
@@ -1108,7 +1108,7 @@ void main() {
 
       final apiMessages = service.buildApiMessages(
         messages: [
-          _message(id: 'u1', role: 'user', content: '查 Kelivo'),
+          _message(id: 'u1', role: 'user', content: '查 Ryan'),
           _message(id: 'a1', role: 'assistant', content: '查到了。'),
         ],
         versionSelections: const {},

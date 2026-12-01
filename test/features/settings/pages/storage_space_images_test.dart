@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,24 +11,30 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/desktop/hotkeys/chat_action_bus.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/utils/icon_cache.dart';
-import 'package:Kelivo/core/services/storage/attachment_file_lock.dart';
-import 'package:Kelivo/core/services/storage/storage_usage_service.dart';
-import 'package:Kelivo/features/settings/pages/storage_space_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_checkbox.dart';
-import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/media_repository.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/desktop/hotkeys/chat_action_bus.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/media/media_file_store.dart';
+import 'package:ryan/core/services/media/media_generation_runner.dart';
+import 'package:ryan/utils/icon_cache.dart';
+import 'package:ryan/core/services/storage/attachment_file_lock.dart';
+import 'package:ryan/core/services/storage/storage_usage_service.dart';
+import 'package:ryan/features/media/providers/media_creation_controller.dart';
+import 'package:ryan/features/settings/pages/storage_space_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_checkbox.dart';
+import 'package:ryan/shared/widgets/ios_tile_button.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
 
 import '../../../support/storage_images_test_fixture.dart';
 
@@ -49,29 +56,163 @@ Future<void> _showMediaCategories(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Widget _storagePage(StorageImagesFixture fixture, {ChatService? chat}) =>
-    MultiProvider(
-      providers: [
-        Provider<BusinessRepository>.value(
-          value: BusinessRepository(fixture.database),
-        ),
-        if (chat != null)
-          ChangeNotifierProvider<ChatService>.value(value: chat),
-        ChangeNotifierProvider(
-          create: (_) => SettingsProvider(fixture.preferences),
-        ),
-      ],
-      child: MaterialApp(
-        locale: const Locale('zh'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (_, child) => AppSnackBarOverlay(child: child!),
-        home: const StorageSpacePage(),
-      ),
-    );
+Widget _storagePage(
+  StorageImagesFixture fixture, {
+  ChatService? chat,
+  MediaCreationController? media,
+}) => MultiProvider(
+  providers: [
+    Provider<BusinessRepository>.value(
+      value: BusinessRepository(fixture.database),
+    ),
+    if (chat != null) ChangeNotifierProvider<ChatService>.value(value: chat),
+    if (media != null) ...[
+      ChangeNotifierProvider.value(value: media.runner),
+      ChangeNotifierProvider.value(value: media),
+    ],
+    ChangeNotifierProvider(
+      create: (_) => SettingsProvider(fixture.preferences),
+    ),
+  ],
+  child: MaterialApp(
+    locale: const Locale('zh'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    builder: (_, child) => AppSnackBarOverlay(child: child!),
+    home: const StorageSpacePage(),
+  ),
+);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('creation storage calendar selects a day and deletes its works', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fixture = (await tester.runAsync(StorageImagesFixture.create))!;
+    addTearDown(fixture.dispose);
+    final (settings, media, first, second) = (await tester.runAsync(() async {
+      final settings = SettingsProvider(fixture.preferences);
+      await settings.loaded;
+      final repository = MediaRepository(fixture.database);
+      final runner = MediaGenerationRunner(
+        repository: repository,
+        files: MediaFileStore(
+          directory: () async => Directory('${fixture.root.path}/generations'),
+        ),
+      );
+      await runner.initialized;
+      final png = img.encodePng(img.Image(width: 2, height: 2));
+      Future<File> addWork(String id, DateTime date) async {
+        final file = await fixture.file('generations/$id/work.png', png);
+        await repository.enqueue(
+          GenerationBatchRowsCompanion.insert(
+            id: id,
+            topicId: Value(id),
+            providerId: 'provider',
+            modelId: 'gpt-image-2',
+            mode: MediaMode.image,
+            prompt: 'Prompt $id',
+            paramsJson: '{}',
+            referencesJson: '[]',
+            status: GenerationStatus.succeeded,
+            source: GenerationSource.workbench,
+            createdAt: date,
+          ),
+          topic: GenerationTopicRowsCompanion.insert(
+            id: id,
+            title: 'Topic $id',
+            titleSource: GenerationTitleSource.prompt,
+            createdAt: date,
+            updatedAt: date,
+          ),
+        );
+        await repository.addItem(
+          GenerationItemRow(
+            id: 'work-$id',
+            batchId: id,
+            ordinal: 0,
+            mode: MediaMode.image,
+            path: 'kelivo-file:///generations/$id/work.png',
+            mime: 'image/png',
+            byteSize: png.length,
+            favorite: false,
+            status: GenerationItemStatus.ready,
+            createdAt: date,
+          ),
+        );
+        return file;
+      }
+
+      final first = await addWork('first', DateTime(2026, 11, 6, 14));
+      final second = await addWork('second', DateTime(2026, 11, 7));
+      final media = MediaCreationController(
+        runner: runner,
+        settings: settings,
+        preferences: fixture.preferences,
+      );
+      return (settings, media, first, second);
+    }))!;
+    addTearDown(() {
+      media.dispose();
+      media.runner.dispose();
+      settings.dispose();
+    });
+    media.showWorkbenchTopic('first');
+    await tester.pumpWidget(_storagePage(fixture, media: media));
+    await _showMediaCategories(tester);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(StorageSpacePage)),
+    )!;
+    final creation = find.text(l10n.creationTitle);
+    await _until(tester, () => creation.evaluate().isNotEmpty);
+    await tester.tap(creation.last);
+    final date = find.text('26 11 07');
+    await _until(tester, () => date.evaluate().isNotEmpty);
+    await tester.pumpAndSettle();
+    expect(creation, findsOneWidget);
+    expect(find.text(l10n.creationStorageHint), findsNothing);
+    expect(find.text(l10n.creationStorageClean), findsNothing);
+    expect(tester.getCenter(date).dx, closeTo(195, .01));
+    expect(
+      find.byKey(const ValueKey('storage-content-second')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('storage-content-first')), findsNothing);
+
+    await tester.tap(date);
+    await tester.pumpAndSettle();
+    final calendar = find.byKey(const ValueKey('ios-date-picker-calendar'));
+    expect(calendar, findsOneWidget);
+    await tester.tap(
+      find.descendant(of: calendar, matching: find.text('6')).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('26 11 06'), findsOneWidget);
+    expect(find.byKey(const ValueKey('storage-content-first')), findsOneWidget);
+    expect(first.existsSync(), isTrue);
+    expect(media.galleryCount, 2);
+
+    await tester.tap(find.byTooltip(l10n.homePageDelete));
+    await _until(tester, () => !first.existsSync() && media.galleryCount == 1);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('26 11 06'), findsOneWidget);
+    expect(find.byKey(const ValueKey('storage-content-first')), findsNothing);
+    expect(second.existsSync(), isTrue);
+    expect(media.workbenchTopicId, isNull);
+    expect(media.topics.map((topic) => topic.id), ['second']);
+    expect(media.batchesFor('first'), isEmpty);
+    expect(
+      media.galleryItems(CreationGalleryFilter.all, '').map((item) => item.id),
+      ['work-second'],
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('quick cleanup only clears confirmed cache and regular logs', (
     tester,
@@ -747,6 +888,12 @@ void main() {
         }
         await _until(tester, () => find.text('使用中').evaluate().isNotEmpty);
         await tester.pumpAndSettle();
+        expect(find.text('图片'), findsOneWidget);
+        final l10n = AppLocalizations.of(tester.element(find.text('图片')))!;
+        expect(
+          find.text(l10n.storageAttachmentImagesCleanupHint),
+          findsNothing,
+        );
         expect(find.text('使用中'), findsOneWidget);
         expect(find.text('用户上传'), findsNothing);
         expect(find.text('助手发出'), findsNothing);

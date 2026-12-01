@@ -8,27 +8,27 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/tts_provider.dart';
-import 'package:Kelivo/core/services/api/providers/openai/chat_completions_decoder.dart';
-import 'package:Kelivo/core/services/api/providers/openai/openai_tool_transcript.dart';
-import 'package:Kelivo/core/services/api/providers/openai/responses_api.dart';
-import 'package:Kelivo/core/services/api/providers/openai/responses_decoder.dart';
-import 'package:Kelivo/core/services/api/stream/sse_event.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk.dart';
-import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
-import 'package:Kelivo/features/chat/widgets/frosted/frosted_surface.dart';
-import 'package:Kelivo/features/home/controllers/stream_controller.dart'
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/tts_provider.dart';
+import 'package:ryan/core/services/api/providers/openai/chat_completions_decoder.dart';
+import 'package:ryan/core/services/api/providers/openai/openai_tool_transcript.dart';
+import 'package:ryan/core/services/api/providers/openai/responses_api.dart';
+import 'package:ryan/core/services/api/providers/openai/responses_decoder.dart';
+import 'package:ryan/core/services/api/stream/sse_event.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk.dart';
+import 'package:ryan/features/chat/widgets/chat_message_widget.dart';
+import 'package:ryan/features/chat/widgets/frosted/frosted_surface.dart';
+import 'package:ryan/features/home/controllers/stream_controller.dart'
     as home_stream;
-import 'package:Kelivo/features/home/services/ask_user_interaction_service.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/theme/chat_bubble_style.dart';
+import 'package:ryan/features/home/services/ask_user_interaction_service.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/custom_bottom_sheet.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/theme/chat_bubble_style.dart';
 
 Future<SettingsProvider> _createSettings(
   ChatMessageBackgroundStyle style,
@@ -456,7 +456,7 @@ void main() {
               ToolUIPart(
                 id: 'search-web-second',
                 toolName: 'search_web',
-                arguments: {'query': 'Kelivo release'},
+                arguments: {'query': 'Ryan release'},
                 content:
                     '{"items":[{"title":"Third source","url":"https://three.example.com/c","text":"C"}]}',
               ),
@@ -627,7 +627,7 @@ void main() {
               ToolUIPart(
                 id: 'tool-1',
                 toolName: 'search_web',
-                arguments: {'query': 'Kelivo'},
+                arguments: {'query': 'Ryan'},
                 content: '搜索结果',
               ),
             ],
@@ -643,7 +643,7 @@ void main() {
         _expectedNeutralStrong(),
       );
       expect(
-        tester.widget<Text>(find.text('Web Search: Kelivo')).style?.color,
+        tester.widget<Text>(find.text('Web Search: Ryan')).style?.color,
         _expectedNeutralStrong(),
       );
       expect(
@@ -679,7 +679,7 @@ void main() {
               ToolUIPart(
                 id: 'tool-2',
                 toolName: 'search_web',
-                arguments: {'query': 'Kelivo'},
+                arguments: {'query': 'Ryan'},
                 content: '搜索结果',
               ),
             ],
@@ -695,7 +695,7 @@ void main() {
         _expectedNeutralStrong(),
       );
       expect(
-        tester.widget<Text>(find.text('Web Search: Kelivo')).style?.color,
+        tester.widget<Text>(find.text('Web Search: Ryan')).style?.color,
         _expectedNeutralStrong(),
       );
     });
@@ -827,7 +827,7 @@ void main() {
               role: 'tool',
               content: jsonEncode({
                 'tool': 'search_web',
-                'arguments': {'query': 'Kelivo'},
+                'arguments': {'query': 'Ryan'},
                 'result': '搜索结果',
               }),
               conversationId: 'conversation-3',
@@ -840,7 +840,7 @@ void main() {
 
       expect(find.byType(FrostedSurface), findsOneWidget);
       expect(
-        tester.widget<Text>(find.text('Web Search: Kelivo')).style?.color,
+        tester.widget<Text>(find.text('Web Search: Ryan')).style?.color,
         _expectedNeutralStrong(),
       );
     });
@@ -858,7 +858,7 @@ void main() {
               role: 'tool',
               content: jsonEncode({
                 'tool': 'search_web',
-                'arguments': {'query': 'Kelivo'},
+                'arguments': {'query': 'Ryan'},
                 'result': '搜索结果',
               }),
               conversationId: 'conversation-4',
@@ -871,7 +871,7 @@ void main() {
 
       expect(find.byType(FrostedSurface), findsNothing);
       expect(
-        tester.widget<Text>(find.text('Web Search: Kelivo')).style?.color,
+        tester.widget<Text>(find.text('Web Search: Ryan')).style?.color,
         _expectedNeutralStrong(),
       );
     });
@@ -1145,7 +1145,7 @@ void main() {
         ChatMessageBackgroundStyle.defaultStyle,
       );
       const query =
-          'Kelivo Flutter chat message thinking tool timeline connector wraps';
+          'Ryan Flutter chat message thinking tool timeline connector wraps';
 
       await tester.pumpWidget(
         _buildHarness(

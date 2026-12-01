@@ -1,4 +1,5 @@
-import 'package:Kelivo/features/intelligent_ui/catalog/ui_budgets.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/features/intelligent_ui/catalog/ui_budgets.dart';
 import '../../intelligent_ui/widgets/genui_clipboard.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../intelligent_ui/host/ui_copy_actions.dart';
@@ -8,7 +9,7 @@ import '../../../core/models/chat_message.dart';
 import '../../../utils/source_text_map.dart';
 import '../../../l10n/app_localizations.dart';
 
-import 'package:Kelivo/shared/widgets/app_selection_area.dart';
+import 'package:ryan/shared/widgets/app_selection_area.dart';
 import 'quote_interaction_scope.dart';
 import '../controllers/quote_editing_controller.dart' show buildQuoteTextSpan;
 import 'quote_chip.dart';
@@ -16,7 +17,7 @@ import 'package:markstream/markstream.dart' show SelectableSpanAdapter;
 import '../../../shared/widgets/ios_tactile.dart';
 import '../../../core/services/haptics.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 Future<void> showSelectCopySheet(
   BuildContext context, {
@@ -25,7 +26,7 @@ Future<void> showSelectCopySheet(
   final projection = await readUiMessageText(context, message);
   if (projection == null || !context.mounted) return;
   final quotes = QuoteInteractionScope.maybeOf(context);
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

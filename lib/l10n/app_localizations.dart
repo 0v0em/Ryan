@@ -501,7 +501,7 @@ abstract class AppLocalizations {
   /// Warning dialog body when deleting set-aside databases, noting they may be the only surviving copy of chats/settings and deletion is irreversible.
   ///
   /// In en, this message translates to:
-  /// **'Delete these set-aside databases? Kelivo kept them when it rebuilt its database, and they may be the only surviving copy of those chats and settings. This cannot be undone.'**
+  /// **'Delete these set-aside databases? Ryan kept them when it rebuilt its database, and they may be the only surviving copy of those chats and settings. This cannot be undone.'**
   String get storageSpaceClearDisplacedDatabasesConfirmMessage;
 
   /// Hint under the restore-traces category explaining these are old snapshots from completed restores and clearing them won't affect current app data.
@@ -3198,10 +3198,10 @@ abstract class AppLocalizations {
   /// **'Choose a backup folder'**
   String get backupPageChooseBackupFolder;
 
-  /// Error shown when an iOS local backup destination is inside the app container. No file is copied and the backup is not counted as successful. Ask the user to choose a folder that survives deleting Kelivo.
+  /// Error shown when an iOS local backup destination is inside the app container. No file is copied and the backup is not counted as successful. Ask the user to choose a folder that survives deleting Ryan.
   ///
   /// In en, this message translates to:
-  /// **'Choose iCloud Drive or a folder outside On My iPhone > Kelivo. Files in the Kelivo folder are deleted with the app. The backup was not saved.'**
+  /// **'Choose iCloud Drive or a folder outside On My iPhone > Ryan. Files in the Ryan folder are deleted with the app. The backup was not saved.'**
   String get backupPageChooseExternalFolder;
 
   /// Error during a local backup export when the selected Android document already contains data or the file provider cannot confirm it is empty. Ask the user to select a fresh destination.
@@ -3348,22 +3348,22 @@ abstract class AppLocalizations {
   /// **'Restart Required'**
   String get backupPageRestartRequired;
 
-  /// Dialog body shown after a successful import, instructing the user to restart Kelivo to apply changes safely.
+  /// Dialog body shown after a successful import, instructing the user to restart Ryan to apply changes safely.
   ///
   /// In en, this message translates to:
-  /// **'Import successful. Restart Kelivo to apply it safely.'**
+  /// **'Import successful. Restart Ryan to apply it safely.'**
   String get backupPageRestartContent;
 
   /// Dialog body after import when some conversations were skipped due to invalid message ordering; {count} is the number skipped.
   ///
   /// In en, this message translates to:
-  /// **'Import completed, but {count} conversations with invalid message ordering were skipped. Restart Kelivo to apply the imported data safely.'**
+  /// **'Import completed, but {count} conversations with invalid message ordering were skipped. Restart Ryan to apply the imported data safely.'**
   String backupPageRestartContentWithSkipped(int count);
 
-  /// Error message shown when automatic app restart fails, asking the user to fully close and reopen Kelivo.
+  /// Error message shown when automatic app restart fails, asking the user to fully close and reopen Ryan.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo could not restart automatically. Fully close it, then open it again.'**
+  /// **'Ryan could not restart automatically. Fully close it, then open it again.'**
   String get restartAppFailedMessage;
 
   /// Dialog title indicating a restore was rolled back.
@@ -3375,7 +3375,7 @@ abstract class AppLocalizations {
   /// Dialog body explaining the restore could not complete and previous data was verified and kept.
   ///
   /// In en, this message translates to:
-  /// **'The restore could not be completed. Kelivo verified and kept your previous data.'**
+  /// **'The restore could not be completed. Ryan verified and kept your previous data.'**
   String get backupRestoreRolledBackContent;
 
   /// Restore failure screen title shown when a folder is locked and cannot be moved.
@@ -3402,22 +3402,22 @@ abstract class AppLocalizations {
   /// **'Restore requires attention'**
   String get backupRestoreFailureTitle;
 
-  /// Body text explaining Kelivo could not verify complete old or new data, so chat data was not opened, and advising restart and keeping the diagnostic code.
+  /// Body text explaining Ryan could not verify complete old or new data, so chat data was not opened, and advising restart and keeping the diagnostic code.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo could not verify a complete old or new data set, so chat data was not opened. Close Kelivo and try again. If this repeats, keep the diagnostic code for support.'**
+  /// **'Ryan could not verify a complete old or new data set, so chat data was not opened. Close Ryan and try again. If this repeats, keep the diagnostic code for support.'**
   String get backupRestoreFailureContent;
 
-  /// Restore failure title shown when another Kelivo process holds the data lock.
+  /// Restore failure title shown when another Ryan process holds the data lock.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo is already running'**
+  /// **'Ryan is already running'**
   String get backupRestoreBusinessLeaseUnavailableTitle;
 
-  /// Body explaining Kelivo's data is in use by another process, asking to close other windows and restart, noting chat data was not opened.
+  /// Body explaining Ryan's data is in use by another process, asking to close other windows and restart, noting chat data was not opened.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo\'s data is still in use by another app process. Close any other Kelivo window, then restart. Your chat data has not been opened by this process.'**
+  /// **'Ryan\'s data is still in use by another app process. Close any other Ryan window, then restart. Your chat data has not been opened by this process.'**
   String get backupRestoreBusinessLeaseUnavailableContent;
 
   /// Title of the startup progress screen during a chat database upgrade, including recovery from an interrupted upgrade.
@@ -3426,13 +3426,13 @@ abstract class AppLocalizations {
   /// **'Updating your chat database'**
   String get databaseUpgradeTitle;
 
-  /// Startup database upgrade stage while Kelivo saves a temporary safety copy of the installed database before changing it.
+  /// Startup database upgrade stage while Ryan saves a temporary safety copy of the installed database before changing it.
   ///
   /// In en, this message translates to:
   /// **'Backing up your chat history'**
   String get databaseUpgradeStageBackup;
 
-  /// Startup database upgrade stage while Kelivo applies the new database structure to existing chat data.
+  /// Startup database upgrade stage while Ryan applies the new database structure to existing chat data.
   ///
   /// In en, this message translates to:
   /// **'Updating database tables and indexes'**
@@ -3444,7 +3444,7 @@ abstract class AppLocalizations {
   /// **'Checking the chat database'**
   String get databaseUpgradeStageCheck;
 
-  /// Startup database upgrade stage while Kelivo restores the safety copy after a failed or interrupted upgrade.
+  /// Startup database upgrade stage while Ryan restores the safety copy after a failed or interrupted upgrade.
   ///
   /// In en, this message translates to:
   /// **'Restoring the pre-upgrade backup'**
@@ -3453,13 +3453,13 @@ abstract class AppLocalizations {
   /// Final stage of the startup database upgrade screen after the database is ready and before the main app opens.
   ///
   /// In en, this message translates to:
-  /// **'Opening Kelivo'**
+  /// **'Opening Ryan'**
   String get databaseUpgradeStageOpen;
 
   /// Reassurance on the startup database upgrade screen explaining the wait for a large chat history and asking the user to keep the app open.
   ///
   /// In en, this message translates to:
-  /// **'Large chat histories can take a while. Please keep Kelivo open.'**
+  /// **'Large chat histories can take a while. Please keep Ryan open.'**
   String get databaseUpgradeKeepOpen;
 
   /// Title on the restore progress screen shown while a backup is being restored.
@@ -3468,10 +3468,10 @@ abstract class AppLocalizations {
   /// **'Restoring your backup'**
   String get restoreProgressTitle;
 
-  /// Warning on the restore progress screen telling the user to keep Kelivo open or the restore restarts on next launch.
+  /// Warning on the restore progress screen telling the user to keep Ryan open or the restore restarts on next launch.
   ///
   /// In en, this message translates to:
-  /// **'Keep Kelivo open until this finishes. If you close it now, the next launch starts this over.'**
+  /// **'Keep Ryan open until this finishes. If you close it now, the next launch starts this over.'**
   String get restoreProgressWarning;
 
   /// Progress stage label indicating the backup is being verified.
@@ -3510,10 +3510,10 @@ abstract class AppLocalizations {
   /// **'Finishing up'**
   String get restoreProgressStageFinishing;
 
-  /// Button on the restore failure screen that restarts Kelivo; shown instead of the continue button when the restore cannot be resumed.
+  /// Button on the restore failure screen that restarts Ryan; shown instead of the continue button when the restore cannot be resumed.
   ///
   /// In en, this message translates to:
-  /// **'Restart Kelivo'**
+  /// **'Restart Ryan'**
   String get backupRestoreFailureRestartButton;
 
   /// Button label for copying the restore failure diagnostic code to the clipboard.
@@ -3552,7 +3552,7 @@ abstract class AppLocalizations {
   /// **'Export a copy of my data'**
   String get startupRecoveryExportButton;
 
-  /// Button that starts Kelivo with a new empty chat list, keeping the current database and existing copies.
+  /// Button that starts Ryan with a new empty chat list, keeping the current database and existing copies.
   ///
   /// In en, this message translates to:
   /// **'Start with an empty chat list'**
@@ -3582,10 +3582,10 @@ abstract class AppLocalizations {
   /// **'Repair could not complete. Your data is preserved; choose a validated copy or export your data for further diagnosis.'**
   String get startupRecoveryRepairFailed;
 
-  /// Error message shown when resetting after a startup failure fails; instructs the user to fully close and reopen Kelivo.
+  /// Error message shown when resetting after a startup failure fails; instructs the user to fully close and reopen Ryan.
   ///
   /// In en, this message translates to:
-  /// **'Reset failed. Fully close Kelivo, then open it again.'**
+  /// **'Reset failed. Fully close Ryan, then open it again.'**
   String get startupRecoveryResetFailed;
 
   /// Title of the confirmation dialog for starting with an empty chat list.
@@ -3597,7 +3597,7 @@ abstract class AppLocalizations {
   /// Dialog body warning that resetting will not recover previous chats but keeps the current database and copies; suggests canceling to restore a local copy.
   ///
   /// In en, this message translates to:
-  /// **'This will not recover your previous chats. Kelivo will keep the current database and existing copies, and start a new empty chat list. To get your chats back, cancel and choose a local copy.'**
+  /// **'This will not recover your previous chats. Ryan will keep the current database and existing copies, and start a new empty chat list. To get your chats back, cancel and choose a local copy.'**
   String get startupRecoveryResetDialogContent;
 
   /// Confirm button in the reset dialog that keeps existing copies and starts with a fresh empty chat list.
@@ -3795,7 +3795,7 @@ abstract class AppLocalizations {
   /// Warning paragraph in the restore-failure screen's danger section explaining that a fresh start hides current data while old database and copies are preserved for recovery.
   ///
   /// In en, this message translates to:
-  /// **'A fresh start removes the current data from view. Kelivo will preserve the old database and existing copies for recovery. Export a data copy first if possible.'**
+  /// **'A fresh start removes the current data from view. Ryan will preserve the old database and existing copies for recovery. Export a data copy first if possible.'**
   String get startupRecoveryDangerBody;
 
   /// Checkbox label on the restore-failure screen confirming the user accepts continuing with an empty chat list without restoring now.
@@ -3804,16 +3804,16 @@ abstract class AppLocalizations {
   /// **'I choose to continue with an empty chat list without recovering my chats now.'**
   String get startupRecoveryResetAcknowledge;
 
-  /// Headline on the update-required screen shown at startup when the local database was created by a newer Kelivo version.
+  /// Headline on the update-required screen shown at startup when the local database was created by a newer Ryan version.
   ///
   /// In en, this message translates to:
-  /// **'Update Kelivo to continue'**
+  /// **'Update Ryan to continue'**
   String get startupDatabaseUpdateRequiredTitle;
 
-  /// Body text on the update-required screen explaining the database is from a newer version, data is unchanged, and the user should install the latest Kelivo.
+  /// Body text on the update-required screen explaining the database is from a newer version, data is unchanged, and the user should install the latest Ryan.
   ///
   /// In en, this message translates to:
-  /// **'The chat database on this device was created by a newer version of Kelivo and cannot be opened by this version. Your data has not been changed. Install the latest version of Kelivo, then open it again.'**
+  /// **'The chat database on this device was created by a newer version of Ryan and cannot be opened by this version. Your data has not been changed. Install the latest version of Ryan, then open it again.'**
   String get startupDatabaseUpdateRequiredContent;
 
   /// Section heading on the update-required screen introducing instructions for users who must stay on an older version.
@@ -3828,10 +3828,10 @@ abstract class AppLocalizations {
   /// **'This version cannot open the database on this device. If you must keep using an older version, follow the steps below. Do not delete or overwrite the data here until you have a backup.'**
   String get startupDatabaseUpdateRequiredDowngradeIntro;
 
-  /// First numbered step on the update-required screen: install latest Kelivo and export a backup from Settings → Backup.
+  /// First numbered step on the update-required screen: install latest Ryan and export a backup from Settings → Backup.
   ///
   /// In en, this message translates to:
-  /// **'Install and open the latest Kelivo, then export a backup from Settings → Backup.'**
+  /// **'Install and open the latest Ryan, then export a backup from Settings → Backup.'**
   String get startupDatabaseUpdateRequiredDowngradeStep1;
 
   /// Second numbered step on the update-required screen; {url} is the conversion tool address inserted into the sentence.
@@ -3918,7 +3918,7 @@ abstract class AppLocalizations {
   /// **'Restore'**
   String get backupPageRestore;
 
-  /// Dialog title warning that the selected backup was created by a newer Kelivo version.
+  /// Dialog title warning that the selected backup was created by a newer Ryan version.
   ///
   /// In en, this message translates to:
   /// **'Backup is from a newer version'**
@@ -3927,7 +3927,7 @@ abstract class AppLocalizations {
   /// Long warning in the forward-compatibility dialog; {backupVersion} and {currentVersion} are schema version numbers, explaining risks of importing a newer backup.
   ///
   /// In en, this message translates to:
-  /// **'This backup was created by a newer version of Kelivo (data format {backupVersion}; this version supports {currentVersion}), and it does not say whether older versions can read it.\n\nYou can continue: anything this version does not recognise will be skipped, and the backup file itself is not modified. But if the newer version changed how existing data is stored, some content may be imported incorrectly.\n\nUpdating Kelivo first is the safer choice.'**
+  /// **'This backup was created by a newer version of Ryan (data format {backupVersion}; this version supports {currentVersion}), and it does not say whether older versions can read it.\n\nYou can continue: anything this version does not recognise will be skipped, and the backup file itself is not modified. But if the newer version changed how existing data is stored, some content may be imported incorrectly.\n\nUpdating Ryan first is the safer choice.'**
   String backupPageForwardCompatBody(int backupVersion, int currentVersion);
 
   /// Destructive-styled button in the forward-compatibility dialog that proceeds with importing the newer backup anyway.
@@ -3942,10 +3942,10 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get backupPageForwardCompatCancel;
 
-  /// Message shown when a backup's schema is too new to read, advising the user to update Kelivo and retry.
+  /// Message shown when a backup's schema is too new to read, advising the user to update Ryan and retry.
   ///
   /// In en, this message translates to:
-  /// **'This backup was created by a newer version of Kelivo and cannot be read by this version. Please update Kelivo and try again.'**
+  /// **'This backup was created by a newer version of Ryan and cannot be read by this version. Please update Ryan and try again.'**
   String get backupPageSchemaTooNewMessage;
 
   /// Fallback success notification shown after a backup is uploaded to a remote provider when no provider message is supplied.
@@ -4191,10 +4191,10 @@ abstract class AppLocalizations {
   /// Subtitle of Import from Other Apps in Local Backup. List every supported app by its product name and explain that the official toolbox converts the file privately in the browser.
   ///
   /// In en, this message translates to:
-  /// **'Newer Chatbox and Cherry Studio 2.x backups, plus ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat, and LobeChat. Converts locally in your browser into a Kelivo backup; the file is not uploaded.'**
+  /// **'Newer Chatbox and Cherry Studio 2.x backups, plus ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat, and LobeChat. Converts locally in your browser into a Ryan backup; the file is not uploaded.'**
   String get backupPageImportFromOtherAppsSubtitle;
 
-  /// Action in the backup import failure dialog and notification. Opens the official Kelivo conversion toolbox in the system browser.
+  /// Action in the backup import failure dialog and notification. Opens the official Ryan conversion toolbox in the system browser.
   ///
   /// In en, this message translates to:
   /// **'Open Toolbox'**
@@ -4362,10 +4362,10 @@ abstract class AppLocalizations {
   /// **'Local Backup'**
   String get backupPageLocalBackup;
 
-  /// Note below Local Backup on iOS. Distinguishes iCloud device backups from an exported backup in iCloud Drive, and explains that the app-owned Kelivo folder is deleted when the app is deleted.
+  /// Note below Local Backup on iOS. Distinguishes iCloud device backups from an exported backup in iCloud Drive, and explains that the app-owned Ryan folder is deleted when the app is deleted.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo\'s local data is excluded from iCloud device backups. Before changing devices or deleting the app, back up to iCloud Drive or another folder outside Kelivo. Files in On My iPhone > Kelivo are deleted with the app.'**
+  /// **'Ryan\'s local data is excluded from iCloud device backups. Before changing devices or deleting the app, back up to iCloud Drive or another folder outside Ryan. Files in On My iPhone > Ryan are deleted with the app.'**
   String get backupPageIosSystemBackupNote;
 
   /// Button label and task title for importing data from a Cherry Studio backup.
@@ -4377,13 +4377,13 @@ abstract class AppLocalizations {
   /// Shown in the import progress dialog and notification for a Cherry Studio 2.x backup. {version} is the file format version. Refer to the official browser toolbox and the Import Backup File and Merge actions in the app.
   ///
   /// In en, this message translates to:
-  /// **'This is a Cherry Studio 2.x backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a Kelivo backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
+  /// **'This is a Cherry Studio 2.x backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a Ryan backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
   String backupPageCherryStudioUnsupportedBackupVersion(String version);
 
   /// Shown in the import progress dialog and notification for an unsupported Chatbox backup. {version} is the file format version. Refer to the official browser toolbox and the Import Backup File and Merge actions in the app.
   ///
   /// In en, this message translates to:
-  /// **'This is a newer Chatbox backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a Kelivo backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
+  /// **'This is a newer Chatbox backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a Ryan backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
   String backupPageChatboxUnsupportedBackupVersion(String version);
 
   /// Button label and task title for importing data from a Chatbox backup.
@@ -6228,17 +6228,11 @@ abstract class AppLocalizations {
   /// **'Discard recording'**
   String get chatInputBarVoiceCancelTooltip;
 
-  /// Tooltip on the stop button during voice recording when transcription is enabled; stops and converts speech to text.
+  /// Tooltip on the checkmark while recording speech. Stops recording and places the recognized text into the editable chat draft.
   ///
   /// In en, this message translates to:
   /// **'Stop and transcribe to input'**
   String get chatInputBarVoiceStopTooltip;
-
-  /// Tooltip on the confirm button during voice recording when transcription is enabled; transcribes and sends the result.
-  ///
-  /// In en, this message translates to:
-  /// **'Transcribe and send'**
-  String get chatInputBarVoiceSendTooltip;
 
   /// Status label shown while voice audio is being recognized into text.
   ///
@@ -6246,17 +6240,11 @@ abstract class AppLocalizations {
   /// **'Recognizing…'**
   String get chatInputBarVoiceTranscribing;
 
-  /// Tooltip on the stop/attach button during voice recording when transcription is off; stops and attaches the clip as audio.
+  /// Tooltip for finishing a recording as a raw audio attachment in the chat draft. Available on the checkmark with no transcription or on the separate audio icon with transcription.
   ///
   /// In en, this message translates to:
   /// **'Stop and attach as audio'**
   String get chatInputBarVoiceAttachAudioTooltip;
-
-  /// Tooltip on the send button during voice recording when transcription is off; sends the raw audio recording directly.
-  ///
-  /// In en, this message translates to:
-  /// **'Send recording'**
-  String get chatInputBarVoiceSendAudioTooltip;
 
   /// Status label shown while the recorded voice audio is being saved.
   ///
@@ -9925,21 +9913,21 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'An unnamed door opened a crack. You might find it in Settings.'**
-  String get aboutPageKelivoSearchUnlocked;
+  String get aboutPageRyanSearchUnlocked;
 
   /// Success notification shown when the hidden feature was already unlocked previously.
   ///
   /// In en, this message translates to:
   /// **'You\'ve already been through this door.'**
-  String get aboutPageKelivoSearchAlreadyUnlocked;
+  String get aboutPageRyanSearchAlreadyUnlocked;
 
-  /// The app name 'Kelivo' displayed in the about page header and desktop home page.
+  /// The app name 'Ryan' displayed in the about page header and desktop home page.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo'**
+  /// **'Ryan'**
   String get aboutPageAppName;
 
-  /// Short tagline under the app name on the about page describing Kelivo as an open-source AI assistant.
+  /// Short tagline under the app name on the about page describing Ryan as an open-source AI assistant.
   ///
   /// In en, this message translates to:
   /// **'Open-source AI Assistant'**
@@ -10017,13 +10005,13 @@ abstract class AppLocalizations {
   /// **'Other ({os})'**
   String aboutPagePlatformOther(String os);
 
-  /// Row label linking to the Kelivo official website.
+  /// Row label linking to the Ryan official website.
   ///
   /// In en, this message translates to:
   /// **'Website'**
   String get aboutPageWebsite;
 
-  /// Row label linking to the Kelivo GitHub repository.
+  /// Row label linking to the Ryan GitHub repository.
   ///
   /// In en, this message translates to:
   /// **'GitHub'**
@@ -10044,22 +10032,22 @@ abstract class AppLocalizations {
   /// Name of the first QQ group entry in the join sheet.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo Group 1'**
+  /// **'Ryan Group 1'**
   String get aboutPageQQGroupOne;
 
   /// Name of the second QQ group entry in the join sheet.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo Group 2'**
+  /// **'Ryan Group 2'**
   String get aboutPageQQGroupTwo;
 
   /// Name of the third QQ group entry in the join sheet.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo Group 3'**
+  /// **'Ryan Group 3'**
   String get aboutPageQQGroupThree;
 
-  /// Row label linking to the Kelivo Discord server invite.
+  /// Row label linking to the Ryan Discord server invite.
   ///
   /// In en, this message translates to:
   /// **'Join us on Discord'**
@@ -10509,7 +10497,7 @@ abstract class AppLocalizations {
   /// **'characters'**
   String get displaySettingsPageLongPasteAsFileThresholdUnit;
 
-  /// Behavior settings row and edit dialog title on mobile and desktop. The user sets how many mebibytes of each plain-text attachment Kelivo reads into a chat message.
+  /// Behavior settings row and edit dialog title on mobile and desktop. The user sets how many mebibytes of each plain-text attachment Ryan reads into a chat message.
   ///
   /// In en, this message translates to:
   /// **'Text attachment read limit (MiB)'**
@@ -10641,7 +10629,7 @@ abstract class AppLocalizations {
   /// **'Hide system title bar'**
   String get linuxHideTitleBarTitle;
 
-  /// Switch in Windows and macOS display settings controlling the visibility of the button that keeps the Kelivo window above other windows.
+  /// Switch in Windows and macOS display settings controlling the visibility of the button that keeps the Ryan window above other windows.
   ///
   /// In en, this message translates to:
   /// **'Show window pin button'**
@@ -10650,10 +10638,10 @@ abstract class AppLocalizations {
   /// Help text for the window pin button visibility switch in desktop display settings. Hiding the control preserves the current session's window stacking order.
   ///
   /// In en, this message translates to:
-  /// **'Pinning lasts until you unpin or quit Kelivo, even if you hide the button.'**
+  /// **'Pinning lasts until you unpin or quit Ryan, even if you hide the button.'**
   String get desktopShowWindowPinButtonDescription;
 
-  /// Tooltip and accessibility label on the desktop window pin button when the window is unpinned. Activating it keeps Kelivo above other windows.
+  /// Tooltip and accessibility label on the desktop window pin button when the window is unpinned. Activating it keeps Ryan above other windows.
   ///
   /// In en, this message translates to:
   /// **'Keep window on top'**
@@ -12051,10 +12039,10 @@ abstract class AppLocalizations {
   /// **'Save failed: {error}'**
   String imageViewerPageSaveFailed(String error);
 
-  /// Share message text for the app (Kelivo - Open Source AI Assistant); its share button usage is commented out in settings.
+  /// Share message text for the app (Ryan - Open Source AI Assistant); its share button usage is commented out in settings.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo - Open Source AI Assistant'**
+  /// **'Ryan - Open Source AI Assistant'**
   String get settingsShare;
 
   /// Description under the Bing (Local) search provider option explaining it scrapes Bing without an API key and may be unstable.
@@ -12453,11 +12441,11 @@ abstract class AppLocalizations {
   /// **'Maximum tokens must be between 1024 and 32768.'**
   String get searchServicesDialogMaximumTokensInvalid;
 
-  /// Display name for the built-in Kelivo search provider, returned by a switch on the service type in the search services settings pane and editor page.
+  /// Display name for the built-in Ryan search provider, returned by a switch on the service type in the search services settings pane and editor page.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo'**
-  String get searchServiceNameKelivo;
+  /// **'Ryan'**
+  String get searchServiceNameRyan;
 
   /// Text field label for an optional country/region filter (gl parameter) in the search service settings.
   ///
@@ -12975,10 +12963,10 @@ abstract class AppLocalizations {
   /// **'Health Data'**
   String get healthDataSettingsTitle;
 
-  /// Introductory description on the Health Data settings page explaining the switches control what Kelivo may try to read while iOS manages actual access.
+  /// Introductory description on the Health Data settings page explaining the switches control what Ryan may try to read while iOS manages actual access.
   ///
   /// In en, this message translates to:
-  /// **'HealthKit signals available to the current assistant in daily conversation. Switches control what Kelivo may try to read; iOS still manages actual Health access.'**
+  /// **'HealthKit signals available to the current assistant in daily conversation. Switches control what Ryan may try to read; iOS still manages actual Health access.'**
   String get healthDataSettingsDescription;
 
   /// Status badge on the Health Data page showing how many data types are enabled out of the total; {selected} and {total} are counts.
@@ -15432,7 +15420,7 @@ abstract class AppLocalizations {
   /// Heading line written at the top of the exported legacy memory text file.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo legacy memory export'**
+  /// **'Ryan legacy memory export'**
   String get legacyMemoryExportTitle;
 
   /// Section header grouping legacy memories by assistant; {name} is the assistant's name.
@@ -16440,13 +16428,13 @@ abstract class AppLocalizations {
   /// Subtitle explaining chat history is moving to SQLite and the upgrade runs before the app opens.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo is moving chat history to a faster SQLite database. The upgrade runs before the app opens so your data stays consistent.'**
+  /// **'Ryan is moving chat history to a faster SQLite database. The upgrade runs before the app opens so your data stays consistent.'**
   String get migrationIntroSubtitle;
 
   /// Info note on the migration page stating a ZIP backup of settings, chats, and local files is exported first.
   ///
   /// In en, this message translates to:
-  /// **'Before migration starts, Kelivo exports a ZIP backup with settings, chat history, and local files.'**
+  /// **'Before migration starts, Ryan exports a ZIP backup with settings, chat history, and local files.'**
   String get migrationBackupNote;
 
   /// Info note on the migration page describing faster startup, history loading, and search after migration.
@@ -16518,7 +16506,7 @@ abstract class AppLocalizations {
   /// Header subtitle during backup listing what is exported and asking the user to keep the app open.
   ///
   /// In en, this message translates to:
-  /// **'Exporting settings, chat history, uploaded files, images, and fonts. Keep Kelivo open until this finishes.'**
+  /// **'Exporting settings, chat history, uploaded files, images, and fonts. Keep Ryan open until this finishes.'**
   String get migrationBackingUpSubtitle;
 
   /// Header title on the migration page shown while data is being migrated to SQLite.
@@ -16530,7 +16518,7 @@ abstract class AppLocalizations {
   /// Header subtitle during migration explaining batched writes and asking to keep the app in the foreground.
   ///
   /// In en, this message translates to:
-  /// **'Writing conversations and messages in batches so large histories do not overload memory. Keep Kelivo in the foreground until migration finishes.'**
+  /// **'Writing conversations and messages in batches so large histories do not overload memory. Keep Ryan in the foreground until migration finishes.'**
   String get migrationMigratingSubtitle;
 
   /// Progress detail line during backup; {fileName} is the file currently being backed up.
@@ -16635,10 +16623,10 @@ abstract class AppLocalizations {
   /// **'Upgrade Complete'**
   String get migrationCompleteTitle;
 
-  /// Header subtitle after completion telling the user to restart Kelivo to enter the upgraded app.
+  /// Header subtitle after completion telling the user to restart Ryan to enter the upgraded app.
   ///
   /// In en, this message translates to:
-  /// **'Your chat history is now stored in SQLite. Restart Kelivo to enter the upgraded app.'**
+  /// **'Your chat history is now stored in SQLite. Restart Ryan to enter the upgraded app.'**
   String get migrationCompleteSubtitle;
 
   /// Stat label in the migration summary showing the number of conversations.
@@ -16671,10 +16659,10 @@ abstract class AppLocalizations {
   /// **'Missing files'**
   String get migrationMissingFilesCount;
 
-  /// Primary button on the Hive-to-SQLite migration page that restarts Kelivo; disabled when the onRestart callback is null.
+  /// Primary button on the Hive-to-SQLite migration page that restarts Ryan; disabled when the onRestart callback is null.
   ///
   /// In en, this message translates to:
-  /// **'Restart Kelivo'**
+  /// **'Restart Ryan'**
   String get migrationRestartButton;
 
   /// Heading shown on the migration page when the migration fails (unless the fresh-start path is selected, which uses a different title).
@@ -16719,10 +16707,10 @@ abstract class AppLocalizations {
   /// **'Skip migration?'**
   String get migrationSkipDialogTitle;
 
-  /// Dialog body warning that Kelivo will start with an empty chat database, old history is kept on disk with a .retired suffix but not migrated, and a backup ZIP is needed to recover.
+  /// Dialog body warning that Ryan will start with an empty chat database, old history is kept on disk with a .retired suffix but not migrated, and a backup ZIP is needed to recover.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo will start with an empty chat database. Your old chat history stays on disk (renamed with a .retired suffix) but will NOT be migrated and will not appear in the app. Use your backup ZIP if you need to recover it later.'**
+  /// **'Ryan will start with an empty chat database. Your old chat history stays on disk (renamed with a .retired suffix) but will NOT be migrated and will not appear in the app. Use your backup ZIP if you need to recover it later.'**
   String get migrationSkipDialogMessage;
 
   /// Cancel button in the skip-migration confirmation dialog; closes it without skipping.
@@ -17529,10 +17517,10 @@ abstract class AppLocalizations {
   /// **'Keep local copies'**
   String get localSnapshotEnabledTitle;
 
-  /// Explanation that Kelivo periodically saves a local database copy so data is never stored only once.
+  /// Explanation that Ryan periodically saves a local database copy so data is never stored only once.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo periodically saves a copy of its database on this device, so it is never the only one.'**
+  /// **'Ryan periodically saves a copy of its database on this device, so it is never the only one.'**
   String get localSnapshotEnabledSubtitle;
 
   /// Row label and picker title for how often local snapshots are taken.
@@ -17688,7 +17676,7 @@ abstract class AppLocalizations {
   /// Note explaining that local copies only protect against in-app data damage, not device loss or uninstall; suggests WebDAV/S3 for that. Shown on the copies page and as backup subtitle when disabled.
   ///
   /// In en, this message translates to:
-  /// **'Local copies live on this device only. They protect against damage to your data inside the app, not against losing the device or uninstalling Kelivo — use WebDAV or S3 backup for that.'**
+  /// **'Local copies live on this device only. They protect against damage to your data inside the app, not against losing the device or uninstalling Ryan — use WebDAV or S3 backup for that.'**
   String get localSnapshotCopiesScopeNote;
 
   /// Label for a copy created automatically by the scheduler, shown in the copy's origin line.
@@ -18999,10 +18987,10 @@ abstract class AppLocalizations {
   /// **'You\'re up to date'**
   String get workspaceEnvUpToDate;
 
-  /// Banner text prompting the user to restart Kelivo to complete sandbox installation.
+  /// Banner text prompting the user to restart Ryan to complete sandbox installation.
   ///
   /// In en, this message translates to:
-  /// **'Restart Kelivo to finish'**
+  /// **'Restart Ryan to finish'**
   String get workspaceEnvRestartBanner;
 
   /// Status text shown while probing mirrors for speed, used on download and mirror pages.
@@ -19158,7 +19146,7 @@ abstract class AppLocalizations {
   /// Banner in iOS workspace environment details when a cancelled or timed-out repair command has not confirmed it stopped. Requires a full app restart before retrying so package transactions cannot overlap, and reassures that the existing filesystem was retained. No placeholders.
   ///
   /// In en, this message translates to:
-  /// **'Could not confirm that sandbox repair stopped within the time limit. Fully close and reopen Kelivo before retrying. The existing sandbox has been kept.'**
+  /// **'Could not confirm that sandbox repair stopped within the time limit. Fully close and reopen Ryan before retrying. The existing sandbox has been kept.'**
   String get workspaceEnvRepairRestartBanner;
 
   /// Message for the 'cancelled' code and cancelled dependency installs, stating installation was cancelled.
@@ -19203,10 +19191,10 @@ abstract class AppLocalizations {
   /// **'Restart required'**
   String get workspaceEnvChipRestart;
 
-  /// Section footer in the environment pane explaining that on desktop Kelivo uses the system shell rather than a Linux sandbox.
+  /// Section footer in the environment pane explaining that on desktop Ryan uses the system shell rather than a Linux sandbox.
   ///
   /// In en, this message translates to:
-  /// **'On desktop, Kelivo uses your system shell instead of a Linux sandbox.'**
+  /// **'On desktop, Ryan uses your system shell instead of a Linux sandbox.'**
   String get workspaceEnvNativeExplanation;
 
   /// Label showing the detected system shell path on desktop; {path} is the shell executable location.
@@ -20867,10 +20855,10 @@ abstract class AppLocalizations {
   /// **'Choose an existing folder or enter its absolute path.'**
   String get workspaceDesktopFolderMissing;
 
-  /// Hint in the create dialog explaining Kelivo creates and manages a folder for a managed project.
+  /// Hint in the create dialog explaining Ryan creates and manages a folder for a managed project.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo creates and manages a folder for this project.'**
+  /// **'Ryan creates and manages a folder for this project.'**
   String get workspaceDesktopManagedHint;
 
   /// Subtitle indicating files and commands run on this computer, shown for desktop-target workspaces.
@@ -21353,7 +21341,7 @@ abstract class AppLocalizations {
   /// **'Selected folders are mounted at /mounts/<name> and shared across workspaces. AI tools, Shell and the file browser can access them. Up to 10 folders.'**
   String get workspaceExternalMountSubtitle;
 
-  /// Title of a confirmation dialog asking the user to allow Kelivo file access before mounting external folders; paired with a message and a confirm button.
+  /// Title of a confirmation dialog asking the user to allow Ryan file access before mounting external folders; paired with a message and a confirm button.
   ///
   /// In en, this message translates to:
   /// **'Allow file access'**
@@ -21362,7 +21350,7 @@ abstract class AppLocalizations {
   /// Dialog body explaining that Android file access (All files access on Android 11+) is needed to read/write external folders, then a local folder is selected to mount. Also returned as an error message for the external_storage_permission code.
   ///
   /// In en, this message translates to:
-  /// **'To read and write external folders in the workspace and Shell, allow Kelivo to manage files in Android settings. On Android 11 or later, enable All files access. Then select an on-device folder to mount.'**
+  /// **'To read and write external folders in the workspace and Shell, allow Ryan to manage files in Android settings. On Android 11 or later, enable All files access. Then select an on-device folder to mount.'**
   String get workspaceExternalStorageMessage;
 
   /// Confirm button label in the file-access dialog; tapping it proceeds to grant access and pick a folder.
@@ -21764,7 +21752,7 @@ abstract class AppLocalizations {
   /// Generic task title used in background notifications when privacy mode is on or the task has no title.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo task'**
+  /// **'Ryan task'**
   String get backgroundTaskTitle;
 
   /// Background task outcome text indicating generation finished successfully.
@@ -22007,10 +21995,10 @@ abstract class AppLocalizations {
   /// **'Floating icon'**
   String get backgroundOverlayIcon;
 
-  /// Row action that resets the overlay icon to the default Kelivo app icon.
+  /// Row action that resets the overlay icon to the default Ryan app icon.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo icon'**
+  /// **'Ryan icon'**
   String get backgroundIconDefault;
 
   /// Row action that opens an image picker to use a custom image as the overlay icon; shows ellipsis while importing.
@@ -22049,10 +22037,10 @@ abstract class AppLocalizations {
   /// **'Allow unrestricted battery usage for more reliable background work.'**
   String get backgroundBatteryOptimizationDetail;
 
-  /// Action row for vendor autostart/background settings, shown with a manual-check status since Android cannot query it reliably.
+  /// Button that opens the Android manufacturer’s app launch management screen, in the startup guide and background settings.
   ///
   /// In en, this message translates to:
-  /// **'Autostart and background usage'**
+  /// **'App launch management'**
   String get backgroundAutostart;
 
   /// Subtitle explaining autostart and background restrictions must be checked manually because Android cannot query vendor settings.
@@ -22415,10 +22403,10 @@ abstract class AppLocalizations {
   /// **'Recover from a local copy'**
   String get startupRecoverySnapshotTitle;
 
-  /// Explanatory text describing snapshot recovery and warning that uninstalling Kelivo deletes the snapshots.
+  /// Explanatory text describing snapshot recovery and warning that uninstalling Ryan deletes the snapshots.
   ///
   /// In en, this message translates to:
-  /// **'Choose a snapshot on this device to recover your chats and settings, even when the database cannot open. Do not uninstall Kelivo: uninstalling also removes these snapshots.'**
+  /// **'Choose a snapshot on this device to recover your chats and settings, even when the database cannot open. Do not uninstall Ryan: uninstalling also removes these snapshots.'**
   String get startupRecoverySnapshotBody;
 
   /// Message shown when no database snapshots are found on the device, advising exporting data first.
@@ -22433,10 +22421,10 @@ abstract class AppLocalizations {
   /// **'Choose a copy to recover'**
   String get startupRecoverySnapshotButton;
 
-  /// Confirmation dialog text asking to restore chats and settings from a snapshot at {when}, noting later changes are excluded and Kelivo will restart.
+  /// Confirmation dialog text asking to restore chats and settings from a snapshot at {when}, noting later changes are excluded and Ryan will restart.
   ///
   /// In en, this message translates to:
-  /// **'Restore chats and settings from {when}? Changes made after this snapshot will not be included. Existing attachment files and the snapshot will be kept. Kelivo will restart to complete the restore.'**
+  /// **'Restore chats and settings from {when}? Changes made after this snapshot will not be included. Existing attachment files and the snapshot will be kept. Ryan will restart to complete the restore.'**
   String startupRecoverySnapshotConfirm(String when);
 
   /// Error message shown when preparing a snapshot restore fails, with {reason} describing the cause.
@@ -22445,10 +22433,10 @@ abstract class AppLocalizations {
   /// **'Could not prepare the snapshot restore: {reason}'**
   String startupRecoverySnapshotFailed(String reason);
 
-  /// Status message indicating the snapshot is prepared and Kelivo must restart to finish restoring.
+  /// Status message indicating the snapshot is prepared and Ryan must restart to finish restoring.
   ///
   /// In en, this message translates to:
-  /// **'The snapshot is ready. Restart Kelivo to complete the restore.'**
+  /// **'The snapshot is ready. Restart Ryan to complete the restore.'**
   String get startupRecoverySnapshotReady;
 
   /// Page title and settings menu label for the scheduled tasks feature.
@@ -22586,7 +22574,7 @@ abstract class AppLocalizations {
   /// Section footer warning to keep the app unrestricted in battery settings; notes force-stop cancels alarms, missed runs are skipped, and tasks use device time zone.
   ///
   /// In en, this message translates to:
-  /// **'Keep Kelivo unrestricted in battery settings for more reliable execution. Force stopping the app cancels alarms until you reopen it. Missed runs are skipped; tasks follow the device time zone.'**
+  /// **'Keep Ryan unrestricted in battery settings for more reliable execution. Force stopping the app cancels alarms until you reopen it. Missed runs are skipped; tasks follow the device time zone.'**
   String get scheduledTasksReliability;
 
   /// Help text (non-desktop/iOS default) explaining results are saved in chats, a completion notification previews the reply, and runs stop after 10 minutes or when input/tool approval is needed.
@@ -22925,10 +22913,10 @@ abstract class AppLocalizations {
   /// **'No scheduled tasks'**
   String get scheduledTasksDesktopEmpty;
 
-  /// Informational note on the desktop scheduled-tasks page explaining that tasks run only while Kelivo is running (including minimized/tray), missed times are skipped, and the app does not auto-start.
+  /// Informational note on the desktop scheduled-tasks page explaining that tasks run only while Ryan is running (including minimized/tray), missed times are skipped, and the app does not auto-start.
   ///
   /// In en, this message translates to:
-  /// **'Tasks run only while Kelivo is running, including when minimized or in the system tray. Missed times are skipped after quitting or computer sleep. Kelivo will not start automatically.'**
+  /// **'Tasks run only while Ryan is running, including when minimized or in the system tray. Missed times are skipped after quitting or computer sleep. Ryan will not start automatically.'**
   String get scheduledTasksDesktopReliability;
 
   /// Help text in the scheduled-task editor on desktop platforms describing where results are saved and that runs stop after 10 minutes or when user input or tool approval is needed.
@@ -23600,7 +23588,7 @@ abstract class AppLocalizations {
   /// Explanation shown on iOS that background limits prevent timed model runs, so results are prepared in advance and delivered via notification.
   ///
   /// In en, this message translates to:
-  /// **'iOS background limits prevent Kelivo from waking at a set time to run a model. Instead, content is prepared while the app can run, and the system shows a notification at the scheduled time. Only the next occurrence is prepared. Preparation may not finish after leaving the app; reopen Kelivo to prepare subsequent occurrences.'**
+  /// **'iOS background limits prevent Ryan from waking at a set time to run a model. Instead, content is prepared while the app can run, and the system shows a notification at the scheduled time. Only the next occurrence is prepared. Preparation may not finish after leaving the app; reopen Ryan to prepare subsequent occurrences.'**
   String get scheduledTasksIOSDetail;
 
   /// Option label in the task editor for choosing which conversation context preparation uses.
@@ -23723,10 +23711,10 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get scheduledTasksCancelled;
 
-  /// Notification body text sent when a scheduled task is due, prompting the user to open Kelivo.
+  /// Notification body text sent when a scheduled task is due, prompting the user to open Ryan.
   ///
   /// In en, this message translates to:
-  /// **'Your scheduled task is due. Open Kelivo to continue.'**
+  /// **'Your scheduled task is due. Open Ryan to continue.'**
   String get scheduledTasksReminderBody;
 
   /// Notification body text indicating a scheduled task's prepared result is ready.
@@ -23750,7 +23738,7 @@ abstract class AppLocalizations {
   /// Tooltip on the advance preparation toggle explaining it generates results early, text-only, and may incur model charges.
   ///
   /// In en, this message translates to:
-  /// **'Generate the next result before its scheduled time, while Kelivo can run. The result stays out of the chat until it is due. Preparation uses text only, without tools, attachments or custom request bodies. It may incur model charges.'**
+  /// **'Generate the next result before its scheduled time, while Ryan can run. The result stays out of the chat until it is due. Preparation uses text only, without tools, attachments or custom request bodies. It may incur model charges.'**
   String get scheduledTasksAllowPreparationTip;
 
   /// Long help text under the context-policy option in the scheduled task editor, explaining 'follow latest conversation' vs 'preparation snapshot' modes and their effect on prepared results and charges.
@@ -23762,7 +23750,7 @@ abstract class AppLocalizations {
   /// Help tip for the preparation-window option (max 24h) in the scheduled task editor; explains how early preparation may start and that it neither changes the schedule nor guarantees background execution.
   ///
   /// In en, this message translates to:
-  /// **'How far ahead of the scheduled time preparation may begin, up to 24 hours. For example, opening Kelivo at noon can prepare the next morning’s reminder. A larger window gives more chances to prepare, but the result may be less current. It does not change the scheduled time or guarantee background execution. Prepare now bypasses this automatic waiting period and all attempt limits.'**
+  /// **'How far ahead of the scheduled time preparation may begin, up to 24 hours. For example, opening Ryan at noon can prepare the next morning’s reminder. A larger window gives more chances to prepare, but the result may be less current. It does not change the scheduled time or guarantee background execution. Prepare now bypasses this automatic waiting period and all attempt limits.'**
   String get scheduledTasksPreparationWindowTip;
 
   /// Help tip for the preparation attempt-limit option; explains that all attempts count, that Prepare now bypasses the limit, and that it is not a spending cap.
@@ -23780,7 +23768,7 @@ abstract class AppLocalizations {
   /// Help tip for the unavailable-policy option; explains sending a reminder (no generated answer, needs notifications) or skipping when no prepared result exists and the task cannot run.
   ///
   /// In en, this message translates to:
-  /// **'If no prepared result is available and the task cannot run when due, send a reminder or skip the occurrence. A reminder contains no generated answer and requires notifications to be enabled. If Kelivo is open when the task is due, it can run the task then.'**
+  /// **'If no prepared result is available and the task cannot run when due, send a reminder or skip the occurrence. A reminder contains no generated answer and requires notifications to be enabled. If Ryan is open when the task is due, it can run the task then.'**
   String get scheduledTasksUnavailableTip;
 
   /// Help tip for the notification toggle; notes that disabling it does not stop task execution or model charges, and system permission is still required.
@@ -24083,7 +24071,7 @@ abstract class AppLocalizations {
   /// Body text under the assistant heading explaining the two required permissions and that each assistant is configured separately.
   ///
   /// In en, this message translates to:
-  /// **'Both permissions are required: enable Kelivo phone control in system Accessibility settings, then enable Phone Control under your assistant’s Local Tools (also available in the chat tools menu). Each assistant is configured separately. Keep the phone unlocked while running a task.'**
+  /// **'Both permissions are required: enable Ryan phone control in system Accessibility settings, then enable Phone Control under your assistant’s Local Tools (also available in the chat tools menu). Each assistant is configured separately. Keep the phone unlocked while running a task.'**
   String get phoneControlAssistantHint;
 
   /// Tappable list item label in phone control settings for users who cannot enable the accessibility switch, opening app info.
@@ -24095,7 +24083,7 @@ abstract class AppLocalizations {
   /// Subtitle under the restricted-settings item explaining Android's 'Allow restricted settings' step for sideloaded APKs.
   ///
   /// In en, this message translates to:
-  /// **'For some downloaded APKs, Android requires “Allow restricted settings” in the app info menu first. Tap to open Kelivo’s app info, then return to Accessibility settings.'**
+  /// **'For some downloaded APKs, Android requires “Allow restricted settings” in the app info menu first. Tap to open Ryan’s app info, then return to Accessibility settings.'**
   String get phoneControlRestrictedHint;
 
   /// Centered button text in phone control settings that enables phone control for the current assistant.
@@ -24461,7 +24449,7 @@ abstract class AppLocalizations {
   /// Recovery screen body explaining the chat database is missing, loading is paused, and old copies will be searched while files are kept.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo could not find the current chat database. It has paused loading and has not created an empty database. We’ll look for previous copies below; existing files will be kept.'**
+  /// **'Ryan could not find the current chat database. It has paused loading and has not created an empty database. We’ll look for previous copies below; existing files will be kept.'**
   String get recoveryMissingDataBody;
 
   /// Recovery screen title shown when the current chat history is empty.
@@ -24527,7 +24515,7 @@ abstract class AppLocalizations {
   /// Recovery screen body explaining the data update could not finish, original data kept, and suggesting reopening or choosing a local copy.
   ///
   /// In en, this message translates to:
-  /// **'The data update could not finish. The original data has been kept. Try reopening Kelivo, or choose a local copy below to recover.'**
+  /// **'The data update could not finish. The original data has been kept. Try reopening Ryan, or choose a local copy below to recover.'**
   String get recoveryStorageFailureBody;
 
   /// Progress screen title shown during the protecting-data stage of startup recovery.
@@ -24566,10 +24554,10 @@ abstract class AppLocalizations {
   /// **'Copies were found, but none passed validation. The originals have been kept. You can export your data for further diagnosis.'**
   String get recoveryNoValidCopies;
 
-  /// Warning that storage is insufficient to prepare data, advising freeing space and keeping Kelivo data and copies intact.
+  /// Warning that storage is insufficient to prepare data, advising freeing space and keeping Ryan data and copies intact.
   ///
   /// In en, this message translates to:
-  /// **'There is not enough storage to safely prepare your data. Free space in system settings, then reopen Kelivo or recheck the copies below. Keep Kelivo installed and leave its data and local copies in place.'**
+  /// **'There is not enough storage to safely prepare your data. Free space in system settings, then reopen Ryan or recheck the copies below. Keep Ryan installed and leave its data and local copies in place.'**
   String get recoveryStorageInsufficientSpaceBody;
 
   /// Migration page header title shown when a fresh start has completed.
@@ -24713,7 +24701,7 @@ abstract class AppLocalizations {
   /// Error shown when the backup's encryption version is newer than this app supports.
   ///
   /// In en, this message translates to:
-  /// **'This encrypted backup requires a newer version of Kelivo.'**
+  /// **'This encrypted backup requires a newer version of Ryan.'**
   String get backupEncryptionUnsupported;
 
   /// Progress dialog status label for the backup encrypting phase.
@@ -25022,10 +25010,10 @@ abstract class AppLocalizations {
   /// **'Restore tabs'**
   String get browserRestoreTabs;
 
-  /// Subtitle under the restore-tabs switch explaining tabs reopen when Kelivo starts.
+  /// Subtitle under the restore-tabs switch explaining tabs reopen when Ryan starts.
   ///
   /// In en, this message translates to:
-  /// **'Reopen your tabs when Kelivo starts.'**
+  /// **'Reopen your tabs when Ryan starts.'**
   String get browserRestoreTabsDescription;
 
   /// Settings switch label controlling whether visited pages are recorded locally.
@@ -27863,7 +27851,7 @@ abstract class AppLocalizations {
   /// Description of the approval-required permission mode: tools accessing files outside the workspace or running desktop commands ask before executing.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo will ask before accessing files outside the workspace, running desktop commands, or using other tools that need approval.'**
+  /// **'Ryan will ask before accessing files outside the workspace, running desktop commands, or using other tools that need approval.'**
   String get toolPermissionRequestApprovalDesc;
 
   /// Hint explaining only the selected character range is read into the summary; remaining replaced history is excluded but original messages remain viewable.
@@ -27968,10 +27956,10 @@ abstract class AppLocalizations {
   /// **'Remove the retained copy from the directory below? Data in the current directory will be kept. Files changed since the move will not be deleted.'**
   String get dataDirectoryCleanConfirm;
 
-  /// Progress message shown during startup while data is being moved and verified, asking the user to keep Kelivo open.
+  /// Progress message shown during startup while data is being moved and verified, asking the user to keep Ryan open.
   ///
   /// In en, this message translates to:
-  /// **'Moving and verifying data… Please keep Kelivo open.'**
+  /// **'Moving and verifying data… Please keep Ryan open.'**
   String get dataDirectoryMoving;
 
   /// Startup error title shown when the data directory cannot be opened.
@@ -28040,10 +28028,10 @@ abstract class AppLocalizations {
   /// **'The destination contains unexpected or changed files. The original data has been kept. Check the destination before retrying.'**
   String get dataDirectoryCopyChanged;
 
-  /// Fallback error message for a failed data directory operation; suggests checking disk space, permissions, and other Kelivo processes, noting data was kept.
+  /// Fallback error message for a failed data directory operation; suggests checking disk space, permissions, and other Ryan processes, noting data was kept.
   ///
   /// In en, this message translates to:
-  /// **'The operation could not finish. Check available disk space, folder permissions and whether another Kelivo process is running, then retry. Existing data has been kept.'**
+  /// **'The operation could not finish. Check available disk space, folder permissions and whether another Ryan process is running, then retry. Existing data has been kept.'**
   String get dataDirectoryGenericError;
 
   /// Hint shown in the directory-move cancel dialog explaining that cancelling keeps already-copied files in the destination for manual cleanup.
@@ -28469,7 +28457,7 @@ abstract class AppLocalizations {
   /// Explanatory body on the restore failure screen; states loading paused and local copies will be searched, existing files kept.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo paused loading your data. We’ll look for local copies so you can choose what to recover. Existing files will be kept.'**
+  /// **'Ryan paused loading your data. We’ll look for local copies so you can choose what to recover. Existing files will be kept.'**
   String get recoveryGuideBody;
 
   /// Header title on the restore failure screen shown when insufficient storage space blocks recovery.
@@ -28505,7 +28493,7 @@ abstract class AppLocalizations {
   /// Message on the restore failure screen when a restore did not complete; the selected copy is kept and user can recheck or reopen.
   ///
   /// In en, this message translates to:
-  /// **'The restore could not be completed. The selected copy has been kept. Check local copies again or reopen Kelivo to continue.'**
+  /// **'The restore could not be completed. The selected copy has been kept. Check local copies again or reopen Ryan to continue.'**
   String get recoveryRestoreRetryBody;
 
   /// Message on the restore failure screen showing available space and required free space; {available} and {required} are formatted byte strings.
@@ -28514,10 +28502,10 @@ abstract class AppLocalizations {
   /// **'Last check: {available} available; at least {required} of free space is needed to prepare your data safely.'**
   String recoverySpaceAmount(String required, String available);
 
-  /// Message on the restore failure screen warning some copies come from a newer Kelivo version and require an app update; copies kept.
+  /// Message on the restore failure screen warning some copies come from a newer Ryan version and require an app update; copies kept.
   ///
   /// In en, this message translates to:
-  /// **'Some copies were made by a newer version of Kelivo. Update Kelivo before restoring them. These copies have been kept.'**
+  /// **'Some copies were made by a newer version of Ryan. Update Ryan before restoring them. These copies have been kept.'**
   String get recoveryCopiesNeedUpdate;
 
   /// Switch in the Image Context panel that lets the model retrieve historical images from this conversation using view_image.
@@ -29657,25 +29645,25 @@ abstract class AppLocalizations {
   /// Preflight error stating that a specific image's encoded size exceeds the single-image budget.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo local preflight: image {index} has an encoded size of {actual}, exceeding the single-image limit of {limit}.'**
+  /// **'Ryan local preflight: image {index} has an encoded size of {actual}, exceeding the single-image limit of {limit}.'**
   String requestBudgetSingleError(int index, String actual, String limit);
 
   /// Preflight error stating that the combined encoded size of images exceeds the total image budget.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo local preflight: encoded images total {actual}, exceeding the image budget of {limit}.'**
+  /// **'Ryan local preflight: encoded images total {actual}, exceeding the image budget of {limit}.'**
   String requestBudgetTotalError(String actual, String limit);
 
   /// Preflight error stating that the request contains more images than the allowed count.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo local preflight: the request contains {actual} images, exceeding the limit of {limit}.'**
+  /// **'Ryan local preflight: the request contains {actual} images, exceeding the limit of {limit}.'**
   String requestBudgetCountError(String actual, int limit);
 
   /// Preflight error stating that the complete request body exceeds the request body budget.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo local preflight: the complete request body is {actual}, exceeding the request budget of {limit}.'**
+  /// **'Ryan local preflight: the complete request body is {actual}, exceeding the request budget of {limit}.'**
   String requestBudgetBodyError(String actual, String limit);
 
   /// Additional line in a budget error noting that the offending image is pinned.
@@ -30626,7 +30614,7 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get workspaceEnvNativeShellSave;
 
-  /// Desktop display settings, tray section: switch to register Kelivo to start when the user logs in to this device. Disabled by default.
+  /// Desktop display settings, tray section: switch to register Ryan to start when the user logs in to this device. Disabled by default.
   ///
   /// In en, this message translates to:
   /// **'Launch at startup'**
@@ -30635,10 +30623,10 @@ abstract class AppLocalizations {
   /// Tooltip for the desktop launch-at-startup switch. This is a device-local operating system setting.
   ///
   /// In en, this message translates to:
-  /// **'Start Kelivo when you sign in to this computer.'**
+  /// **'Start Ryan when you sign in to this computer.'**
   String get desktopAutostartDescription;
 
-  /// Desktop display settings, tray section: switch to keep the main window hidden only when the system starts Kelivo at login.
+  /// Desktop display settings, tray section: switch to keep the main window hidden only when the system starts Ryan at login.
   ///
   /// In en, this message translates to:
   /// **'Hide to tray on automatic startup'**
@@ -30647,7 +30635,7 @@ abstract class AppLocalizations {
   /// Tooltip for hiding the desktop window on automatic startup. Explains prerequisites and that manual launches remain visible.
   ///
   /// In en, this message translates to:
-  /// **'Requires launch at startup and the tray icon. Opening Kelivo manually still shows the window.'**
+  /// **'Requires launch at startup and the tray icon. Opening Ryan manually still shows the window.'**
   String get desktopAutostartHiddenDescription;
 
   /// Desktop startup switch tooltip when the current macOS version does not support the system login-item API.
@@ -30821,7 +30809,7 @@ abstract class AppLocalizations {
   /// Storage Space notification after the original was removed but a conversation copy could not be cleaned. Cleanup is retried during attachment maintenance.
   ///
   /// In en, this message translates to:
-  /// **'Image deleted. Kelivo will retry cleaning up its conversation copies.'**
+  /// **'Image deleted. Ryan will retry cleaning up its conversation copies.'**
   String get storageAttachmentImageCopiesPending;
 
   /// Storage Space notice when an active compressed chat context retains the image and would otherwise keep sending its stored pixels.
@@ -31304,10 +31292,10 @@ abstract class AppLocalizations {
   /// **'Back up automatically when due'**
   String get backupAutoEnableTitle;
 
-  /// Shown in external backup settings or completion notifications. When the scheduled time arrives, Kelivo backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.
+  /// Shown in external backup settings or completion notifications. When the scheduled time arrives, Ryan backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.
   ///
   /// In en, this message translates to:
-  /// **'When the scheduled time arrives, Kelivo backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.'**
+  /// **'When the scheduled time arrives, Ryan backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.'**
   String get backupAutoEnableHint;
 
   /// Shown in external backup settings or completion notifications. Automatic backup destination
@@ -31394,16 +31382,16 @@ abstract class AppLocalizations {
   /// **'Back up to this folder now'**
   String get backupAutoLocalNow;
 
-  /// Desktop automatic backup folder settings or write result. Can't write to the chosen folder. Check that it is still available, or choose another one. Kelivo won't change the saved location on its own.
+  /// Desktop automatic backup folder settings or write result. Can't write to the chosen folder. Check that it is still available, or choose another one. Ryan won't change the saved location on its own.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t write to the chosen folder. Check that it is still available, or choose another one. Kelivo won\'t change the saved location on its own.'**
+  /// **'Can\'t write to the chosen folder. Check that it is still available, or choose another one. Ryan won\'t change the saved location on its own.'**
   String get backupAutoLocalDirUnavailable;
 
-  /// Desktop automatic backup folder settings or write result. You don't have permission to write to the chosen folder. Please choose the folder again. Kelivo won't change the saved location on its own.
+  /// Desktop automatic backup folder settings or write result. You don't have permission to write to the chosen folder. Please choose the folder again. Ryan won't change the saved location on its own.
   ///
   /// In en, this message translates to:
-  /// **'You don\'t have permission to write to the chosen folder. Please choose the folder again. Kelivo won\'t change the saved location on its own.'**
+  /// **'You don\'t have permission to write to the chosen folder. Please choose the folder again. Ryan won\'t change the saved location on its own.'**
   String get backupAutoLocalDirPermission;
 
   /// Desktop automatic backup folder settings or write result. There isn't enough disk space, so the backup didn't finish. Your earlier backups are still there.
@@ -31412,10 +31400,10 @@ abstract class AppLocalizations {
   /// **'There isn\'t enough disk space, so the backup didn\'t finish. Your earlier backups are still there.'**
   String get backupAutoLocalDirFull;
 
-  /// Desktop automatic backup folder settings or write result. Kelivo can't access the chosen folder. Please choose it again. The saved location won't be changed automatically.
+  /// Desktop automatic backup folder settings or write result. Ryan can't access the chosen folder. Please choose it again. The saved location won't be changed automatically.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo can\'t access the chosen folder. Please choose it again. The saved location won\'t be changed automatically.'**
+  /// **'Ryan can\'t access the chosen folder. Please choose it again. The saved location won\'t be changed automatically.'**
   String get backupAutoLocalBookmarkLost;
 
   /// Shown in external backup settings or completion notifications. Next automatic backup
@@ -31457,7 +31445,7 @@ abstract class AppLocalizations {
   /// Backup settings or automatic backup failure when access to the device credential store is unavailable. Manual backups can still prompt for the password.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo can’t access the system keychain for the backup password. You can still back up manually.'**
+  /// **'Ryan can’t access the system keychain for the backup password. You can still back up manually.'**
   String get backupAutoKeychainUnavailable;
 
   /// Shown in external backup settings or completion notifications. Automatic backup finished
@@ -31523,7 +31511,7 @@ abstract class AppLocalizations {
   /// Shown after macOS denies authorization for the local backup password. Keychain Access is the name of the macOS utility. The user should unlock their login keychain there and retry.
   ///
   /// In en, this message translates to:
-  /// **'macOS couldn’t unlock the login keychain. Open Keychain Access, unlock “login”, then try again in Kelivo.'**
+  /// **'macOS couldn’t unlock the login keychain. Open Keychain Access, unlock “login”, then try again in Ryan.'**
   String get backupMacKeychainNeedsUnlock;
 
   /// Button on a backup-password authorization error that opens Apple’s Keychain Access app on macOS so the user can unlock their default keychain.
@@ -31535,7 +31523,7 @@ abstract class AppLocalizations {
   /// Backup password error when macOS denied access even though the default keychain was reported unlocked. Covers access denied by item permissions or an unusable login keychain without assuming that the user cancelled.
   ///
   /// In en, this message translates to:
-  /// **'macOS denied access to the backup password. If a system prompt appears, allow Kelivo to access it. You can also check the default keychain and the password item’s permissions in Keychain Access.'**
+  /// **'macOS denied access to the backup password. If a system prompt appears, allow Ryan to access it. You can also check the default keychain and the password item’s permissions in Keychain Access.'**
   String get backupMacKeychainAccessDenied;
 
   /// Tooltip for a group-related action menu in World Book settings. A group header shows actions for its folder, and the main menu shows actions across folders.
@@ -31639,6 +31627,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sidebar'**
   String get sidebarSettingsTitle;
+
+  /// Switch in mobile Sidebar settings. When on, a left swipe past the threshold on a conversation asks for confirmation before deleting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm swipe to delete'**
+  String get sidebarConfirmSwipeDelete;
 
   /// Action in mobile sidebar More and in desktop rail context menus. Opens sidebar layout and entry controls.
   ///
@@ -32408,16 +32402,16 @@ abstract class AppLocalizations {
   /// **'These values are sent with each request. You can override them in More options.'**
   String get creationExtraJsonHint;
 
-  /// Status banner in the generation options section when Kelivo knows the model schema.
+  /// Status banner in the generation options section when Ryan knows the model schema.
   ///
   /// In en, this message translates to:
-  /// **'Defaults come from Kelivo’s built-in model data. Changes apply to this model only.'**
+  /// **'Defaults come from Ryan’s built-in model data. Changes apply to this model only.'**
   String get creationModelKnown;
 
   /// Status banner for a manually added media model without a built-in schema.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo filled in common parameters. You can adjust them using your provider’s documentation.'**
+  /// **'Ryan filled in common parameters. You can adjust them using your provider’s documentation.'**
   String get creationModelUnknown;
 
   /// Model editor field for the number of images a single API request can produce.
@@ -34043,7 +34037,7 @@ abstract class AppLocalizations {
   /// Instructions when the current Mac app cannot be replaced.
   ///
   /// In en, this message translates to:
-  /// **'Open the downloaded disk image and drag Kelivo into Applications.'**
+  /// **'Open the downloaded disk image and drag Ryan into Applications.'**
   String get appUpdateManualMac;
 
   /// Manual installation instructions for desktop packages.
@@ -34067,28 +34061,28 @@ abstract class AppLocalizations {
   /// Desktop status while handing off installation.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo will reopen automatically'**
+  /// **'Ryan will reopen automatically'**
   String get appUpdateReopen;
 
   /// Android ready state explaining the system handoff.
   ///
   /// In en, this message translates to:
-  /// **'If asked, choose Package installer. Kelivo will close during installation. Once installed, tap Open to return to your chat.'**
+  /// **'If asked, choose Package installer. Ryan will close during installation. Once installed, tap Open to return to your chat.'**
   String get appUpdateAndroidHint;
 
   /// Android permission explanation title before opening system settings.
   ///
   /// In en, this message translates to:
-  /// **'Allow Kelivo to install updates'**
+  /// **'Allow Ryan to install updates'**
   String get appUpdatePermission;
 
   /// Explanation of the Android per-app installation permission.
   ///
   /// In en, this message translates to:
-  /// **'Android requires the “Install unknown apps” permission for Kelivo to install its own updates.'**
+  /// **'Android requires the “Install unknown apps” permission for Ryan to install its own updates.'**
   String get appUpdatePermissionHint;
 
-  /// Open the Android permission screen for Kelivo.
+  /// Open the Android permission screen for Ryan.
   ///
   /// In en, this message translates to:
   /// **'Open settings'**
@@ -34109,7 +34103,7 @@ abstract class AppLocalizations {
   /// Desktop confirmation explaining what happens to active replies.
   ///
   /// In en, this message translates to:
-  /// **'Restarting now will interrupt the replies. Kelivo can wait until they finish, then restart and update.'**
+  /// **'Restarting now will interrupt the replies. Ryan can wait until they finish, then restart and update.'**
   String get appUpdateBusyHint;
 
   /// Restart immediately despite active replies.
@@ -34145,7 +34139,7 @@ abstract class AppLocalizations {
   /// Heading above release notes for the newly installed version.
   ///
   /// In en, this message translates to:
-  /// **'What’s new in Kelivo {version}'**
+  /// **'What’s new in Ryan {version}'**
   String appUpdateNotes(String version);
 
   /// Post-update notes link to the release on GitHub.
@@ -34193,7 +34187,7 @@ abstract class AppLocalizations {
   /// Manual Linux installation instructions for a downloaded AppImage that cannot replace the currently installed file.
   ///
   /// In en, this message translates to:
-  /// **'Open the folder and move the new AppImage to a writable location where you keep Kelivo. Launch it from there.'**
+  /// **'Open the folder and move the new AppImage to a writable location where you keep Ryan. Launch it from there.'**
   String get appUpdateManualLinux;
 
   /// Linux update detail button that opens the directory containing the downloaded AppImage.
@@ -34469,7 +34463,7 @@ abstract class AppLocalizations {
   /// Help for API protocol in model and media settings.
   ///
   /// In en, this message translates to:
-  /// **'The protocol tells Kelivo how to talk to the provider. Leave it on Auto unless the provider tells you which format to use.'**
+  /// **'The protocol tells Ryan how to talk to the provider. Leave it on Auto unless the provider tells you which format to use.'**
   String get featureHelpProtocol;
 
   /// Help for model sampling settings such as temperature and top-p.
@@ -34487,7 +34481,7 @@ abstract class AppLocalizations {
   /// Help for the model cost estimate section.
   ///
   /// In en, this message translates to:
-  /// **'Enter the provider’s rates here so Kelivo can estimate the cost of your conversations.'**
+  /// **'Enter the provider’s rates here so Ryan can estimate the cost of your conversations.'**
   String get featureHelpPricing;
 
   /// Help for custom headers and body fields in model settings.
@@ -34529,7 +34523,7 @@ abstract class AppLocalizations {
   /// Help in provider and model request budget settings.
   ///
   /// In en, this message translates to:
-  /// **'Set how many images and how much data Kelivo can send in one message.'**
+  /// **'Set how many images and how much data Ryan can send in one message.'**
   String get featureHelpRequestBudget;
 
   /// Help for the list of images included in future requests in a conversation.
@@ -34543,12 +34537,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Model'**
   String get chatComposerModel;
-
-  /// Accessibility label and tooltip for the phone composer button that opens additional chat actions.
-  ///
-  /// In en, this message translates to:
-  /// **'More chat tools'**
-  String get chatComposerMoreTools;
 
   /// Short label below the paperclip in the phone chat composer.
   ///
@@ -34729,18 +34717,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap + to browse the fal catalog or enter an endpoint ID.'**
   String get creationFalMergedCatalogHint;
-
-  /// Friendly heading for a new conversation on the Ryan phone home screen.
-  ///
-  /// In en, this message translates to:
-  /// **'What shall we talk about?'**
-  String get ryanWelcomeTitle;
-
-  /// One short instruction under the welcome title in an empty Ryan chat.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask a question, attach a file, or create something.'**
-  String get ryanWelcomeHint;
 
   /// Placeholder for the compact chat composer on Ryan’s empty phone chat.
   ///
@@ -35072,6 +35048,12 @@ abstract class AppLocalizations {
   /// **'Save and use'**
   String get ryanVoiceUse;
 
+  /// Button under the Android built-in voice list that makes the selected voice read chat replies.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get ryanVoiceUseBundled;
+
   /// Ryan voice and language settings interface text. Could not play the preview. Check the MiMo key and service address.
   ///
   /// In en, this message translates to:
@@ -35354,6 +35336,24 @@ abstract class AppLocalizations {
   /// **'Used to edit images or create from a reference image. Choose Auto to use a compatible model.'**
   String get creationDefaultImageEditHelp;
 
+  /// Label of the global switch and conversation setting that let the chat model call image or video generation tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic images and videos'**
+  String get automaticChatMediaTitle;
+
+  /// Help text under the global media automation switch. Generated media appears in the conversation that requested it.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the chat model write prompts, call the default image or video model, and show the result here.'**
+  String get automaticChatMediaHint;
+
+  /// Conversation-only option that uses the current global setting for automatic image and video generation.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow global settings'**
+  String get automaticChatMediaInherit;
+
   /// Settings entry and page title for globally allowing Ryan to select tools as needed.
   ///
   /// In en, this message translates to:
@@ -35383,12 +35383,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let the model read the files attached to this message when it needs them.'**
   String get automaticToolsSelectedFilesHint;
-
-  /// Ryan phone chat menu label that opens the supported model reasoning levels.
-  ///
-  /// In en, this message translates to:
-  /// **'Thinking depth'**
-  String get ryanThinkingDepth;
 
   /// Ryan phone conversation settings menu opened by tapping the conversation title.
   ///
@@ -35450,10 +35444,10 @@ abstract class AppLocalizations {
   /// **'Personalization'**
   String get ryanPersonalization;
 
-  /// Ryan settings entry and editor title for the background of user and assistant chat bubbles.
+  /// Settings page and entry for separate user and assistant bubble styles, including background, texture, and transparency.
   ///
   /// In en, this message translates to:
-  /// **'Chat bubble background'**
+  /// **'Bubble settings'**
   String get ryanBubbleBackground;
 
   /// Confirmation question before restoring the chat bubble backgrounds to their default style.
@@ -35510,10 +35504,10 @@ abstract class AppLocalizations {
   /// **'Assistant bubble'**
   String get ryanConversationAssistantBubble;
 
-  /// Conversation personalization row and editor title for the assistant role and manner in this chat.
+  /// First row of per-chat personalization and editor title for the current conversation’s assistant instructions.
   ///
   /// In en, this message translates to:
-  /// **'Assistant persona'**
+  /// **'Setup'**
   String get ryanConversationPersona;
 
   /// Help text in the assistant persona editor explaining that the role and manner apply to the current conversation only.
@@ -35612,10 +35606,10 @@ abstract class AppLocalizations {
   /// **'Evening Gold'**
   String get themePaletteEveningGold;
 
-  /// Button after the generated results in a mobile creation topic. It clears the visible workbench and returns to the empty workbench. Works are still saved in the gallery.
+  /// Quiet action at the bottom of the Ryan creation timeline. Returns to a tidy workbench while keeping generated works.
   ///
   /// In en, this message translates to:
-  /// **'Clear workbench'**
+  /// **'Tidy up'**
   String get creationClearWorkbench;
 
   /// Section label for the tactile-looking finish of chat bubbles in Personalization.
@@ -35737,6 +35731,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No previous avatars'**
   String get ryanAvatarHistoryEmpty;
+
+  /// Late night greeting on the empty Ryan phone chat, based on local device time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, night owl.'**
+  String get ryanWelcomeLateNight;
+
+  /// Morning greeting on the empty Ryan phone chat, based on local device time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning.'**
+  String get ryanWelcomeMorning;
+
+  /// Afternoon greeting on the empty Ryan phone chat, based on local device time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon.'**
+  String get ryanWelcomeAfternoon;
+
+  /// Evening greeting on the empty Ryan phone chat, based on local device time.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening.'**
+  String get ryanWelcomeEvening;
+
+  /// A line about writing to clarify what you think. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing things down can bring your thoughts into focus.'**
+  String get ryanWelcomeQuoteWrite;
+
+  /// Instructions when Android cannot directly open the device vendor’s app launch management screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system Settings and search for App launch or Auto-start, then find this app.'**
+  String get backgroundAutostartManual;
+
+  /// A line about admitting what you do not know. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Understanding begins with admitting what you don’t know.'**
+  String get ryanWelcomeQuoteUncertainty;
+
+  /// A line about looking at the assumptions behind a question. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Some answers lie in the assumptions behind the question.'**
+  String get ryanWelcomeQuoteAssumptions;
+
+  /// A line about giving ideas and yourself time. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your ideas time, and give yourself a little room.'**
+  String get ryanWelcomeQuoteTime;
+
+  /// A line about the limits of every perspective. One of the random lines under the greeting on the empty Ryan phone chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Every perspective brings some things into view and leaves others out.'**
+  String get ryanWelcomeQuotePerspective;
+
+  /// Action label in the Ryan mobile reference image source menu. Opens the phone photo library.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get creationReferenceGallery;
+
+  /// Action label in the Ryan mobile reference image source menu. Opens Works to select an existing artwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get creationReferenceRecent;
+
+  /// Title of the Ryan Android offline voice picker and its Settings entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in voices'**
+  String get ryanVoiceBuiltIn;
+
+  /// Voice picker tab for masculine-sounding offline voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Male voices'**
+  String get ryanVoiceMale;
+
+  /// Voice picker tab for feminine-sounding offline voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Female voices'**
+  String get ryanVoiceFemale;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Youthful and bright.
+  ///
+  /// In en, this message translates to:
+  /// **'Youthful and bright'**
+  String get ryanVoiceYouthful;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Young and clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Young and clear'**
+  String get ryanVoiceClear;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Adult and lively.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult and lively'**
+  String get ryanVoiceLively;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Mature and steady.
+  ///
+  /// In en, this message translates to:
+  /// **'Mature and steady'**
+  String get ryanVoiceSteady;
+
+  /// Name of a Ryan offline voice preset, describing the synthesized age impression and style: Older and unhurried.
+  ///
+  /// In en, this message translates to:
+  /// **'Older and unhurried'**
+  String get ryanVoiceMellow;
+
+  /// Expands engine, language and voice configuration in the system TTS settings sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get ryanVoiceAdvancedSettings;
+
+  /// Title of the chat dialog for choosing a nickname for the AI in this conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'AI nickname'**
+  String get ryanConversationAiName;
+
+  /// Checkbox to show the actual reply model under the AI nickname in this conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show model'**
+  String get ryanConversationShowModel;
+
+  /// Selects the custom background color and gradient controls on the Ryan Interface Background page.
+  ///
+  /// In en, this message translates to:
+  /// **'Color palette'**
+  String get ryanThemePalette;
+
+  /// Instruction in the Ryan Interface Background editor. Tapping the background or section card preview sets the gradient's start position on that surface.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the preview to set where the gradient starts.'**
+  String get ryanInterfaceGradientOriginHint;
+
+  /// Section heading in Ryan Interface Settings grouping the system font and interface background pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal themes'**
+  String get ryanPersonalTheme;
+
+  /// Entry and page title for setting the Ryan interface background from day and night styles, a photo, or custom colors. Excludes chat, workbench, and works.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface background'**
+  String get ryanSystemWallpaper;
+
+  /// Accessible button label and confirmation dialog title for restoring personalization defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default appearance'**
+  String get ryanPersonalizationReset;
+
+  /// Confirmation body listing the global appearance settings that will be reset and explaining that per-conversation settings are preserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the defaults for chat backgrounds, bubbles, fonts, text colors, avatar visibility, and interface appearance. Individual chat settings will be preserved.'**
+  String get ryanPersonalizationResetDescription;
+
+  /// Label for the color picker that sets the background fill of grouped cards across the Ryan interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Section card color'**
+  String get ryanInterfaceSectionColor;
+
+  /// Tooltip for the button that restores all settings on the Ryan Interface Settings page in one tap.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset interface settings'**
+  String get ryanDisplayReset;
+
+  /// Confirmation after the user resets the Ryan Interface Settings page to defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface settings restored'**
+  String get ryanDisplayResetDone;
+
+  /// Error shown if saving defaults for the Ryan Interface Settings page fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset interface settings'**
+  String get ryanDisplayResetFailed;
+
+  /// Short label in Ryan Interface Settings for the control that scales fonts in chat messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get ryanFontSize;
+
+  /// First action in the chat message menu. Saves the selected text as an article in the Works collection.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Works'**
+  String get creationSaveArticle;
+
+  /// Confirmation after a chat message is saved as an article in Works.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Works'**
+  String get creationArticleSaved;
+
+  /// Default title for an article saved from chat when no title or readable excerpt is available.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled article'**
+  String get creationUntitledArticle;
 }
 
 class _AppLocalizationsDelegate

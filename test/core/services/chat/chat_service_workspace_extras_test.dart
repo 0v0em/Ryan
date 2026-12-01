@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -6,9 +6,9 @@ import 'package:hive_flutter/hive_flutter.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
   _FakePathProviderPlatform(this.path);

@@ -11,16 +11,16 @@ import '../../core/services/tools/view_image_tool.dart';
 import 'package:crypto/crypto.dart';
 import 'package:markstream/markstream.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/workspace/file_link_resolver.dart';
-import 'package:Kelivo/features/workspace/workspace_file_navigation.dart';
-import 'package:Kelivo/features/chat/pages/image_viewer_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/shared/widgets/scroll_layout_anchor.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
-import 'package:Kelivo/utils/svg_image_provider.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/workspace/file_link_resolver.dart';
+import 'package:ryan/features/workspace/workspace_file_navigation.dart';
+import 'package:ryan/features/chat/pages/image_viewer_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/shared/widgets/scroll_layout_anchor.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
+import 'package:ryan/utils/svg_image_provider.dart';
 import 'package:open_filex/open_filex.dart';
 
 /// Source is read lazily when opening the gallery, avoiding another parse on
@@ -46,8 +46,8 @@ class MarkdownLinkScope extends InheritedWidget {
       !identical(imageStorage, oldWidget.imageStorage);
 }
 
-class KelivoLinkHandler implements LinkHandler {
-  const KelivoLinkHandler();
+class RyanLinkHandler implements LinkHandler {
+  const RyanLinkHandler();
   static final _padding = RegExp(
     r'^[\s\u200B\u200C\u200D\uFEFF]+|[\s\u200B\uFEFF]+$',
   );
@@ -55,7 +55,7 @@ class KelivoLinkHandler implements LinkHandler {
   static MarkstreamLinkTarget? resolve(BuildContext context, String raw) {
     final url = raw.replaceAll(_padding, '');
     // Resolve workspace paths before Uri can fold their original segments.
-    if (KelivoLink.tryParse(url) != null) {
+    if (RyanLink.tryParse(url) != null) {
       final conversationId = MarkdownLinkScope.read(context)?.conversationId;
       return MarkstreamLinkTarget(
         url,
@@ -98,8 +98,8 @@ class GeneratedImageMarkdownScope extends InheritedWidget {
       !setEquals(handles, oldWidget.handles);
 }
 
-class KelivoImageBuilder implements ImageBuilder {
-  const KelivoImageBuilder();
+class RyanImageBuilder implements ImageBuilder {
+  const RyanImageBuilder();
   static final _dimensions = RegExp(r'^(?:(\d+)(?:x(\d+))?|x(\d+))$');
   @override
   Widget build(BuildContext context, ImageNode image, MarkstreamTheme theme) {
@@ -274,14 +274,14 @@ class _MarkdownImageState extends State<_MarkdownImage> {
   }
 
   void _resolve() {
-    final link = KelivoLink.tryParse(widget.url);
+    final link = RyanLink.tryParse(widget.url);
     _cachedFile = null;
     _fileCacheId = null;
     if (link == null) {
       _file = null;
       return;
     }
-    if (link.kind == KelivoLinkKind.workspaceFile) {
+    if (link.kind == RyanLinkKind.workspaceFile) {
       final chat = context.read<ChatService?>();
       final id = _conversationId ?? chat?.currentConversationId;
       final conversation = id == null ? null : chat?.getConversation(id);
@@ -471,7 +471,7 @@ class _MarkdownImageState extends State<_MarkdownImage> {
                         onTap: () async {
                           if (url.startsWith('http://') ||
                               url.startsWith('https://')) {
-                            await const KelivoLinkHandler().open(
+                            await const RyanLinkHandler().open(
                               context,
                               LinkNode(
                                 span: const SourceSpan(0, 0),
@@ -501,7 +501,7 @@ class _MarkdownImageState extends State<_MarkdownImage> {
       urls.addAll(
         markdownImageSources(source).where(
           (url) =>
-              KelivoLink.tryParse(url) == null &&
+              RyanLink.tryParse(url) == null &&
               !GeneratedImageMarkdownScope.covers(context, url, listen: false),
         ),
       );

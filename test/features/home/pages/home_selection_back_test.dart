@@ -1,61 +1,66 @@
-import 'package:Kelivo/core/models/conversation_appearance.dart';
-import 'package:Kelivo/core/models/ryan_chat_fonts.dart';
-import 'package:Kelivo/core/models/conversation_prompt_settings.dart';
-import 'package:Kelivo/features/settings/pages/ryan_personalization_page.dart';
-import 'package:Kelivo/features/settings/widgets/custom_theme_widgets.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
-import 'package:Kelivo/desktop/hotkeys/hotkey_event_bus.dart';
-import 'package:Kelivo/desktop/desktop_settings_page.dart';
-import 'package:Kelivo/desktop/desktop_translate_page.dart';
-import 'package:Kelivo/features/side_panel/widgets/desktop_side_panel.dart';
+import 'package:ryan/core/models/conversation_appearance.dart';
+import 'package:ryan/core/models/ryan_chat_fonts.dart';
+import 'package:ryan/core/models/conversation_prompt_settings.dart';
+import 'package:ryan/features/settings/pages/ryan_personalization_page.dart';
+import 'package:ryan/features/settings/widgets/custom_theme_widgets.dart';
+import 'package:ryan/theme/chat_bubble_style.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
+import 'package:ryan/desktop/hotkeys/hotkey_event_bus.dart';
+import 'package:ryan/desktop/desktop_settings_page.dart';
+import 'package:ryan/desktop/desktop_translate_page.dart';
+import 'package:ryan/features/side_panel/widgets/desktop_side_panel.dart';
 import 'dart:io';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/desktop/desktop_home_page.dart';
-import 'package:Kelivo/desktop/hotkeys/chat_action_bus.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/desktop/desktop_home_page.dart';
+import 'package:ryan/desktop/hotkeys/chat_action_bus.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/database/media_repository.dart';
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/providers/asr_provider.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/backup_reminder_provider.dart';
-import 'package:Kelivo/core/providers/instruction_injection_provider.dart';
-import 'package:Kelivo/core/providers/mcp_provider.dart';
-import 'package:Kelivo/core/providers/quick_phrase_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/tag_provider.dart';
-import 'package:Kelivo/core/providers/update_provider.dart';
-import 'package:Kelivo/core/providers/user_provider.dart';
-import 'package:Kelivo/core/providers/world_book_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/media/media_file_store.dart';
-import 'package:Kelivo/core/services/media/media_generation_runner.dart';
-import 'package:Kelivo/features/assistant/pages/assistant_settings_edit_page.dart';
-import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
-import 'package:Kelivo/features/home/pages/app_assistant_page.dart';
-import 'package:Kelivo/features/home/pages/home_desktop_layout.dart';
-import 'package:Kelivo/features/home/pages/home_page.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
-import 'package:Kelivo/features/home/widgets/app_assistant_icon.dart';
-import 'package:Kelivo/features/home/widgets/chat_selection_app_bar.dart';
-import 'package:Kelivo/features/home/widgets/message_list_view.dart';
-import 'package:Kelivo/features/home/widgets/side_drawer.dart';
-import 'package:Kelivo/features/home/widgets/scroll_nav_buttons.dart';
-import 'package:Kelivo/features/home/widgets/user_message_edit_overlay.dart';
-import 'package:Kelivo/features/media/pages/media_creation_page.dart';
-import 'package:Kelivo/features/media/providers/media_creation_controller.dart';
-import 'package:Kelivo/features/search/controllers/conversation_search_controller.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/interactive_drawer.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/media_repository.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/providers/asr_provider.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/backup_reminder_provider.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/providers/instruction_injection_provider.dart';
+import 'package:ryan/core/providers/mcp_provider.dart';
+import 'package:ryan/core/providers/quick_phrase_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/tag_provider.dart';
+import 'package:ryan/core/providers/update_provider.dart';
+import 'package:ryan/core/providers/user_provider.dart';
+import 'package:ryan/core/providers/world_book_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/media/media_file_store.dart';
+import 'package:ryan/core/services/media/media_generation_runner.dart';
+import 'package:ryan/features/assistant/pages/assistant_settings_edit_page.dart';
+import 'package:ryan/features/chat/widgets/chat_message_widget.dart';
+import 'package:ryan/features/chat/widgets/chat_tools_sheet.dart';
+import 'package:ryan/features/home/pages/app_assistant_page.dart';
+import 'package:ryan/features/home/pages/home_desktop_layout.dart';
+import 'package:ryan/features/home/pages/home_page.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/features/home/widgets/chat_input_bar.dart';
+import 'package:ryan/features/home/widgets/app_assistant_icon.dart';
+import 'package:ryan/features/home/widgets/chat_selection_app_bar.dart';
+import 'package:ryan/features/home/widgets/message_list_view.dart';
+import 'package:ryan/features/home/widgets/side_drawer.dart';
+import 'package:ryan/features/home/widgets/scroll_nav_buttons.dart';
+import 'package:ryan/features/home/widgets/user_message_edit_overlay.dart';
+import 'package:ryan/features/media/pages/media_creation_page.dart';
+import 'package:ryan/features/media/providers/media_creation_controller.dart';
+import 'package:ryan/features/media/widgets/creation_gallery.dart';
+import 'package:ryan/features/search/controllers/conversation_search_controller.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/interactive_drawer.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/page_swipe_navigation.dart';
 import 'package:flutter/cupertino.dart' show CupertinoTextField;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -251,10 +256,7 @@ void main() {
             );
           }
           if (scenario == _HomeScenario.turnNavigation) {
-            await settings.setShowMessageNavButtons(true);
-            await settings.setMobileMessageNavButtonsMode(
-              MobileMessageNavButtonsMode.always,
-            );
+            await settings.setMobileMessageNavButtonsEnabled(true);
             await settings.setAutoCollapseThinking(false);
             await settings.setEnableAssistantMarkdown(false);
           }
@@ -265,6 +267,7 @@ void main() {
             await settings.setShowUserAvatar(true);
           }
           if (scenario == _HomeScenario.personalization) {
+            await assistants.addAssistant(name: 'Chat tools test assistant');
             await settings.setEnableUserMarkdown(false);
           }
           if (scenario == _HomeScenario.mediaModels) {
@@ -351,9 +354,15 @@ void main() {
           PathProviderPlatform.instance = oldPaths;
         });
 
+        final swipeHistory =
+            scenario == _HomeScenario.personalization ||
+                scenario == _HomeScenario.drawer
+            ? PageSwipeHistory(allowForwardFromRoot: false)
+            : null;
         await tester.pumpWidget(
           MultiProvider(
             providers: [
+              Provider.value(value: harness.preferences),
               ChangeNotifierProvider.value(value: settings),
               ChangeNotifierProvider.value(value: assistants),
               ChangeNotifierProvider.value(value: chat),
@@ -361,6 +370,10 @@ void main() {
                 ChangeNotifierProvider.value(value: controller),
               ChangeNotifierProvider(create: (_) => ToolApprovalService()),
               ChangeNotifierProvider(create: (_) => WorkspaceRuntimeProvider()),
+              ChangeNotifierProvider(
+                create: (_) =>
+                    EnvironmentProvider(preferences: harness.preferences),
+              ),
               ChangeNotifierProvider(
                 create: (_) => WorkspaceProvider(
                   store: ExtensionEntityStore(harness.database),
@@ -405,6 +418,7 @@ void main() {
               ),
             ],
             child: MaterialApp(
+              navigatorObservers: [if (swipeHistory != null) swipeHistory],
               locale:
                   scenario == _HomeScenario.avatars ||
                       scenario == _HomeScenario.drawer
@@ -412,6 +426,19 @@ void main() {
                   : const Locale('en'),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
+              builder: swipeHistory != null
+                  ? (_, child) => PageSwipeNavigation(
+                      history: swipeHistory,
+                      child: child!,
+                    )
+                  : scenario == _HomeScenario.turnNavigation
+                  ? (context, child) => MediaQuery(
+                      data: MediaQuery.of(
+                        context,
+                      ).copyWith(disableAnimations: true),
+                      child: child!,
+                    )
+                  : null,
               home: defaultTargetPlatform == TargetPlatform.android
                   ? const HomePage()
                   : const DesktopHomePage(),
@@ -484,9 +511,24 @@ void main() {
           expect(tester.getRect(backdrop), tester.getRect(host));
           drawer.jumpTo(0);
           await tester.pump();
+          final bubble = find.byKey(
+            ValueKey('user-message-text-bubble:${list.messages.single.id}'),
+          );
+          final bubbleSwipe = await tester.startGesture(
+            tester.getCenter(bubble),
+          );
+          await bubbleSwipe.moveBy(const Offset(-110, 0));
+          await tester.pump();
+          expect(drawer.value, greaterThan(0));
+          expect(drawer.isOpen, isFalse);
+          await bubbleSwipe.up();
+          await tester.pumpAndSettle();
+          expect(drawer.isOpen, isTrue);
+          await drawer.close();
+          await tester.pumpAndSettle();
           await tester.timedDragFrom(
-            const Offset(24, 350),
-            const Offset(286, 0),
+            const Offset(95, 350),
+            const Offset(215, 0),
             const Duration(milliseconds: 280),
           );
           await tester.pumpAndSettle();
@@ -497,6 +539,15 @@ void main() {
           Finder label(String name) =>
               find.descendant(of: sidebar, matching: find.text(name));
           expect(label('聊天记录'), findsNothing);
+          expect(
+            find.descendant(
+              of: find.byKey(
+                const ValueKey('conversation-group-header-pinned'),
+              ),
+              matching: find.byType(Divider),
+            ),
+            findsOneWidget,
+          );
           expect(label('草稿'), findsNothing);
           expect(
             find.descendant(
@@ -587,28 +638,71 @@ void main() {
           await tester.tap(label('创作台'));
           await _pumpUntil(tester, () => drawer.isClosed);
           expect(find.byType(MediaCreationPage), findsOneWidget);
-          final works = find.byTooltip(l10n.creationWorksPage);
+          final works = find.byType(CreationGallery);
           expect(works, findsNothing);
-          await tester.dragFrom(const Offset(120, 320), const Offset(160, 0));
+          await tester.dragFrom(
+            Offset(size.width - 54, 320),
+            const Offset(-160, 0),
+          );
           await tester.pumpAndSettle();
+          expect(drawer.isClosed, isTrue);
           expect(works, findsOneWidget);
-          await tester.tap(find.byTooltip(l10n.creationSearchGallery));
-          await tester.pumpAndSettle();
-          expect(works, findsNothing);
+          expect(find.byTooltip(l10n.creationSearchGallery), findsNothing);
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
-          expect(works, findsOneWidget);
-          await tester.binding.handlePopRoute();
-          await tester.pumpAndSettle();
           expect(works, findsNothing);
-          expect(find.byTooltip(l10n.creationSearchTopics), findsOneWidget);
+          expect(find.byTooltip(l10n.creationSearchTopics), findsNothing);
           expect(find.byType(MediaCreationPage), findsOneWidget);
           expect(find.byType(ChatInputBar), findsNothing);
-          drawer.open();
+          final workbenchBack = find.descendant(
+            of: find.byType(MediaCreationPage),
+            matching: find.byTooltip(l10n.sideDrawerHistory),
+          );
+          await tester.tap(workbenchBack);
           await tester.pumpAndSettle();
+          expect(drawer.isOpen, isTrue);
+          expect(label('创作台').hitTestable(), findsOneWidget);
+          expect(find.byType(MediaCreationPage), findsOneWidget);
+          expect(find.byType(ChatInputBar), findsNothing);
+          await tester.tap(label('创作台'));
+          await _pumpUntil(tester, () => drawer.isClosed);
+          final edgeSwipe = await tester.startGesture(const Offset(185, 320));
+          await edgeSwipe.moveBy(const Offset(100, 0));
+          await tester.pump();
+          expect(drawer.value, greaterThan(0));
+          final workbenchBackdrop = find.ancestor(
+            of: find.byType(MediaCreationPage),
+            matching: find.byType(ImageFiltered),
+          );
+          expect(
+            tester.widget<ImageFiltered>(workbenchBackdrop).enabled,
+            isTrue,
+          );
+          expect(find.byType(MediaCreationPage), findsOneWidget);
+          expect(find.byType(ChatInputBar), findsNothing);
+          await edgeSwipe.up();
+          await tester.pumpAndSettle();
+          expect(drawer.isOpen, isTrue);
+          await tester.dragFrom(
+            Offset(size.width - 54, 675),
+            const Offset(-145, 0),
+          );
+          await tester.pumpAndSettle();
+          expect(drawer.isClosed, isTrue);
+          expect(find.byType(MediaCreationPage), findsOneWidget);
+          await tester.dragFrom(const Offset(54, 320), const Offset(160, 0));
+          await tester.pumpAndSettle();
+          expect(drawer.isOpen, isTrue);
+          expect(find.byType(MediaCreationPage), findsOneWidget);
+          expect(find.byType(ChatInputBar), findsNothing);
           await tester.tap(newChat);
           await _pumpUntil(tester, () => drawer.isClosed);
           expect(find.byType(MediaCreationPage), findsNothing);
+          expect(find.byType(ChatInputBar), findsOneWidget);
+          await tester.tap(find.byTooltip(l10n.sideDrawerHistory));
+          await tester.pumpAndSettle();
+          expect(drawer.isOpen, isTrue);
+          expect(label('创作台').hitTestable(), findsOneWidget);
           expect(find.byType(ChatInputBar), findsOneWidget);
           return;
         }
@@ -628,18 +722,90 @@ void main() {
 
           await tester.tap(find.text('Selection test'));
           await tester.pumpAndSettle();
+          final settingsLabels = AppLocalizations.of(
+            tester.element(find.byType(HomePage)),
+          )!;
+          expect(
+            find.text(settingsLabels.ryanConversationSettings),
+            findsOneWidget,
+          );
+          await tester.tap(find.text(settingsLabels.chatInputBarToolsTooltip));
+          await tester.pumpAndSettle();
+          final tools = tester.widget<ChatToolsSheet>(
+            find.byType(ChatToolsSheet),
+          );
+          expect(tools.conversationId, id);
+          expect(
+            tools.assistantId,
+            assistants
+                .resolveConversationAssistant(
+                  chat.getConversation(id)?.assistantId,
+                )
+                ?.id,
+          );
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Selection test'));
+          await tester.pumpAndSettle();
           await tester.tap(find.text('Personalization'));
           await tester.pumpAndSettle();
           expect(find.byType(RyanPersonalizationPage), findsOneWidget);
           Map<String, dynamic> extras() => chat.getConversation(id)!.extras;
           await tester.tap(find.text('Chat Background'));
+          await tester.pumpAndSettle();
+          final l10n = AppLocalizations.of(
+            tester.element(find.text('Chat Background')),
+          )!;
+          await tester.runAsync(
+            () => tester.tap(find.text(l10n.assistantEditChooseImageButton)),
+          );
           await _pumpUntil(
             tester,
-            () => extras().containsKey(ConversationAppearance.wallpaperKey),
+            () => find.byType(RawImage).evaluate().isNotEmpty,
+          );
+          await tester.runAsync(
+            () => tester.tap(find.text(l10n.imageEditorDone)),
+          );
+          await _pumpUntil(
+            tester,
+            () =>
+                extras().containsKey(ConversationAppearance.wallpaperKey) &&
+                find.byType(LinearProgressIndicator).evaluate().isEmpty,
           );
           final stored = ConversationAppearance.fromExtras(extras()).wallpaper!;
           expect(gallery.selections, 1);
           expect(SandboxPathResolver.resolveForIo(stored), isNot(path));
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(l10n.ryanBubbleBackground));
+          await tester.pumpAndSettle();
+
+          ChatBubbleStyleOverrides? bubble(String key) {
+            final value = extras()[key];
+            return value is Map<String, dynamic>
+                ? ChatBubbleStyleOverrides.fromJson(value)
+                : null;
+          }
+
+          Future<void> setBubble(
+            String tab,
+            String key,
+            String style,
+            String textureLabel,
+            ChatBubbleTexture texture,
+            ChatBubbleBackgroundKind kind,
+          ) async {
+            await tester.tap(find.text(tab));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text(textureLabel));
+            await _pumpUntil(tester, () => bubble(key)?.texture == texture);
+            await tester.ensureVisible(find.text(style));
+            await tester.tap(find.text(style));
+            await _pumpUntil(
+              tester,
+              () => bubble(key)?.customBackground?.kind == kind,
+            );
+          }
 
           Future<void> pickColor(
             String title,
@@ -647,7 +813,14 @@ void main() {
             String hex,
             int argb,
           ) async {
-            await tester.tap(find.text(title));
+            final color = find.text(title);
+            await tester.scrollUntilVisible(
+              color.hitTestable(),
+              100,
+              scrollable: find.byType(Scrollable).last,
+            );
+            await tester.pumpAndSettle();
+            await tester.tap(color.hitTestable());
             await tester.pumpAndSettle();
             final field = find.descendant(
               of: find.byType(HsvColorPicker),
@@ -657,23 +830,56 @@ void main() {
             await tester.testTextInput.receiveAction(TextInputAction.done);
             await tester.pumpAndSettle();
             await tester.tap(find.text('Save'));
-            await _pumpUntil(tester, () => extras()[key] == argb);
+            await _pumpUntil(
+              tester,
+              () => bubble(key)?.customBackground?.colorArgb == argb,
+            );
           }
 
+          await setBubble(
+            l10n.ryanConversationMyBubble,
+            ConversationAppearance.userBubbleKey,
+            l10n.displaySettingsPageChatMessageBackgroundSolid,
+            l10n.ryanBubbleTexturePaper,
+            ChatBubbleTexture.paper,
+            ChatBubbleBackgroundKind.solid,
+          );
           await pickColor(
-            'My bubble',
+            l10n.messageStyleSettingsPageBackgroundColor,
             ConversationAppearance.userBubbleKey,
             '#112233',
             0xff112233,
           );
+          await tester.drag(find.byType(ListView).last, const Offset(0, 650));
+          await tester.pumpAndSettle();
+          await setBubble(
+            l10n.ryanConversationAssistantBubble,
+            ConversationAppearance.assistantBubbleKey,
+            l10n.ryanBubbleGradient,
+            l10n.ryanBubbleTextureGlass,
+            ChatBubbleTexture.glass,
+            ChatBubbleBackgroundKind.gradient,
+          );
           await pickColor(
-            'Assistant bubble',
+            l10n.ryanBubbleGradientStart,
             ConversationAppearance.assistantBubbleKey,
             '#99AABB',
             0xff99aabb,
           );
+          expect(settings.userChatBubbleStyleOverrides.isDefault, isTrue);
+          expect(settings.assistantChatBubbleStyleOverrides.isDefault, isTrue);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
 
-          await tester.tap(find.text('Assistant persona'));
+          expect(
+            tester.getCenter(find.text(l10n.ryanConversationPersona)).dy,
+            lessThan(
+              tester
+                  .getCenter(find.text(l10n.assistantEditChatBackgroundTitle))
+                  .dy,
+            ),
+          );
+          await tester.tap(find.text(l10n.ryanConversationPersona));
           await tester.pumpAndSettle();
           final prompt = find.descendant(
             of: find.byKey(const ValueKey('conversation-system-prompt-input')),
@@ -693,6 +899,14 @@ void main() {
             ).effectiveSystemPrompt(assistants.currentAssistant),
             contains('Answer as a friendly mentor.'),
           );
+          await tester.tap(
+            find.text(l10n.displaySettingsPageShowUserAvatarTitle),
+          );
+          await _pumpUntil(
+            tester,
+            () => extras()[ConversationAppearance.showUserAvatarKey] == true,
+          );
+          expect(settings.showUserAvatar, isFalse);
 
           await tester.ensureVisible(find.text('Chat fonts'));
           await tester.tap(find.text('Chat fonts'));
@@ -701,7 +915,9 @@ void main() {
           await _pumpUntil(
             tester,
             () =>
-                ConversationAppearance.fromExtras(extras()).fonts.chinese ==
+                ConversationAppearance.fromExtras(
+                  extras(),
+                ).fontsFor(RyanChatTextRole.assistant).chinese ==
                 'source-han-serif',
           );
           expect(settings.ryanChatFontId(RyanChatFontScript.chinese), isNull);
@@ -715,26 +931,57 @@ void main() {
               .element(find.byType(MessageListView))
               .read<ConversationAppearance>();
           expect(appearance.wallpaper, stored);
-          expect(appearance.userBubble, 0xff112233);
-          expect(appearance.assistantBubble, 0xff99aabb);
+          expect(
+            appearance.userBubble?.customBackground?.colorArgb,
+            0xff112233,
+          );
+          expect(appearance.userBubble?.texture, ChatBubbleTexture.paper);
+          expect(
+            appearance.assistantBubble?.customBackground?.colorArgb,
+            0xff99aabb,
+          );
+          expect(
+            appearance.assistantBubble?.customBackground?.kind,
+            ChatBubbleBackgroundKind.gradient,
+          );
+          expect(appearance.assistantBubble?.texture, ChatBubbleTexture.glass);
+          expect(appearance.showUserAvatar, isTrue);
           for (final text in ['Select this message', 'Assistant reply']) {
             final rendered = renderedParagraphsWith(text, exact: true);
             expect(rendered, hasLength(1), reason: text);
             expect(
               rendered.single.text.style?.fontFamily,
-              'Ryan Source Han Serif',
+              text == 'Assistant reply'
+                  ? 'Ryan Source Han Serif'
+                  : isNot('Ryan Source Han Serif'),
             );
+          }
+          final message = find.byKey(
+            ValueKey('user-message-text-bubble:${list.messages.first.id}'),
+          );
+          final bubbleCenter = tester.getCenter(message);
+          for (final start in [
+            bubbleCenter,
+            Offset(size.width - 10, bubbleCenter.dy),
+          ]) {
+            await tester.dragFrom(start, const Offset(-190, 0));
+            await tester.pumpAndSettle();
+            expect(find.byType(RyanPersonalizationPage), findsNothing);
+            expect(find.byType(MessageListView), findsOneWidget);
           }
           return;
         }
         if (scenario == _HomeScenario.turnNavigation) {
-          Finder button(IconData icon) => find.descendant(
-            of: find.byType(ScrollNavButtonsPanel),
-            matching: find.byIcon(icon),
-          );
+          final panel = find.byType(ScrollNavButtonsPanel);
+          Finder button(IconData icon) =>
+              find.descendant(of: panel, matching: find.byIcon(icon));
           final question = find.byKey(
             ValueKey('user-message-text-bubble:${list.messages.first.id}'),
           );
+          expect(tester.widget<ScrollNavButtonsPanel>(panel).visible, isFalse);
+          await tester.drag(find.byType(MessageListView), const Offset(0, 120));
+          await tester.pumpAndSettle();
+          expect(tester.widget<ScrollNavButtonsPanel>(panel).visible, isTrue);
           expect(button(Lucide.ChevronUp), findsOneWidget);
           expect(button(Lucide.ChevronDown), findsOneWidget);
           await tester.tap(button(Lucide.ChevronsUp));
@@ -745,6 +992,17 @@ void main() {
           await tester.pumpAndSettle();
           final position = list.scrollController.position;
           expect(position.pixels, closeTo(position.maxScrollExtent, 1));
+          await tester.pump(const Duration(milliseconds: 2200));
+          await tester.pumpAndSettle();
+          expect(tester.widget<ScrollNavButtonsPanel>(panel).visible, isFalse);
+          await _finishIo(
+            tester,
+            settings.setMobileMessageNavButtonsEnabled(false),
+          );
+          await tester.pumpAndSettle();
+          await tester.drag(find.byType(MessageListView), const Offset(0, 120));
+          await tester.pumpAndSettle();
+          expect(panel, findsNothing);
           return;
         }
         if (scenario == _HomeScenario.avatars) {
@@ -769,9 +1027,33 @@ void main() {
             ),
             matching: avatar,
           );
-          await tester.tap(avatarFor('user'));
-          await _pumpUntil(tester, () => user.avatarType == 'file');
-          await tester.tap(avatarFor('assistant'));
+          Future<void> chooseAvatar(String role) async {
+            await tester.runAsync(() => tester.tap(avatarFor(role)));
+            final done = find
+                .widgetWithText(FilledButton, l10n.imageEditorDone)
+                .hitTestable();
+            await _pumpUntil(
+              tester,
+              () =>
+                  done.evaluate().isNotEmpty &&
+                  tester.widget<FilledButton>(done).onPressed != null,
+            );
+            await tester.runAsync(() => tester.tap(done));
+          }
+
+          await chooseAvatar('user');
+          await _pumpUntil(
+            tester,
+            () =>
+                ConversationAppearance.fromExtras(
+                  chat
+                      .getConversation(list.messages.first.conversationId)!
+                      .extras,
+                ).userAvatar?.type.name ==
+                'file',
+          );
+          expect(user.avatarType, isNot('file'));
+          await chooseAvatar('assistant');
           await _pumpUntil(
             tester,
             () =>
@@ -859,14 +1141,8 @@ void main() {
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
           await tester.tap(find.byTooltip('Image'));
-          await tester.pumpAndSettle();
-          await tester.tap(
-            find.descendant(
-              of: find.byType(BottomSheet),
-              matching: find.byTooltip('Image'),
-            ),
-          );
           await _pumpUntil(tester, () => title('gpt-4o').evaluate().isNotEmpty);
+          expect(find.byType(BottomSheet), findsNothing);
           expect(find.byTooltip('Create'), findsOneWidget);
           await tester.tap(find.byTooltip('Create'));
           await tester.pumpAndSettle();
@@ -884,14 +1160,8 @@ void main() {
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
           await tester.tap(find.byTooltip('Video'));
-          await tester.pumpAndSettle();
-          await tester.tap(
-            find.descendant(
-              of: find.byType(BottomSheet),
-              matching: find.byTooltip('Video'),
-            ),
-          );
           await _pumpUntil(tester, () => title('gpt-4o').evaluate().isNotEmpty);
+          expect(find.byType(BottomSheet), findsNothing);
           expect(
             chat
                 .getConversation(list.messages.single.conversationId)
@@ -1014,29 +1284,28 @@ void main() {
           final l10n = AppLocalizations.of(
             tester.element(find.byType(HomePage)),
           )!;
-          await tester.tap(
-            AppBrand.isVio
-                ? find.descendant(
-                    of: find.byType(SideDrawer),
-                    matching: find.byTooltip(l10n.conversationSearchHint),
-                  )
-                : find.text(l10n.conversationSearchHint),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 100));
-          final keyboard = tester.testTextInput;
-          expect(keyboard.isVisible, isTrue);
-          final afterOpen = keyboard.log.length;
-          await tester.pumpAndSettle();
-          final field = tester.widget<EditableText>(find.byType(EditableText));
-          expect(field.focusNode.hasPrimaryFocus, isTrue);
-          expect(keyboard.isVisible, isTrue);
-          expect(
-            keyboard.log.skip(afterOpen).map((call) => call.method),
-            isNot(contains('TextInput.hide')),
-          );
-          await tester.tap(find.text(l10n.conversationSearchCancel));
-          await tester.pumpAndSettle();
+          if (AppBrand.isVio) {
+            expect(find.byTooltip(l10n.conversationSearchHint), findsNothing);
+          } else {
+            await tester.tap(find.text(l10n.conversationSearchHint));
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+            final keyboard = tester.testTextInput;
+            expect(keyboard.isVisible, isTrue);
+            final afterOpen = keyboard.log.length;
+            await tester.pumpAndSettle();
+            final field = tester.widget<EditableText>(
+              find.byType(EditableText),
+            );
+            expect(field.focusNode.hasPrimaryFocus, isTrue);
+            expect(keyboard.isVisible, isTrue);
+            expect(
+              keyboard.log.skip(afterOpen).map((call) => call.method),
+              isNot(contains('TextInput.hide')),
+            );
+            await tester.tap(find.text(l10n.conversationSearchCancel));
+            await tester.pumpAndSettle();
+          }
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
           expect(drawer.isClosed, isTrue);

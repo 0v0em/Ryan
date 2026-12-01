@@ -1,13 +1,13 @@
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/response_speed.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/features/home/controllers/generation_controller.dart';
-import 'package:Kelivo/features/home/controllers/stream_controller.dart' as sc;
-import 'package:Kelivo/features/home/services/message_builder_service.dart';
-import 'package:Kelivo/features/home/services/message_generation_service.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/response_speed.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/features/home/controllers/generation_controller.dart';
+import 'package:ryan/features/home/controllers/stream_controller.dart' as sc;
+import 'package:ryan/features/home/services/message_builder_service.dart';
+import 'package:ryan/features/home/services/message_generation_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -4,15 +4,15 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/api_keys.dart';
-import 'package:Kelivo/core/models/model_spec.dart';
-import 'package:Kelivo/core/models/reasoning_request.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/chat_api_helpers.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
-import 'package:Kelivo/core/services/api_key_manager.dart';
-import 'package:Kelivo/core/services/model_spec/model_spec_resolver.dart';
-import 'package:Kelivo/features/provider/widgets/share_provider_sheet.dart';
+import 'package:ryan/core/models/api_keys.dart';
+import 'package:ryan/core/models/model_spec.dart';
+import 'package:ryan/core/models/reasoning_request.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/chat_api_helpers.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/services/api_key_manager.dart';
+import 'package:ryan/core/services/model_spec/model_spec_resolver.dart';
+import 'package:ryan/features/provider/widgets/share_provider_sheet.dart';
 
 void main() {
   test('only exact Grok or xAI keys default to the xAI endpoint', () {
@@ -32,8 +32,8 @@ void main() {
     }
   });
 
-  test('KelivoIN defaults expose the requested models and capabilities', () {
-    final config = ProviderConfig.defaultsFor('KelivoIN');
+  test('RyanIN defaults expose the requested models and capabilities', () {
+    final config = ProviderConfig.defaultsFor('RyanIN');
     expect(config.baseUrl, 'https://api.psycheas.top/v1');
     expect(config.chatPath, '/chat/completions');
     expect(config.useResponseApi, isFalse);
@@ -54,8 +54,8 @@ void main() {
     );
   });
 
-  test('KelivoIN resolves its token without storing it in settings', () {
-    final config = ProviderConfig.defaultsFor('KelivoIN');
+  test('RyanIN resolves its token without storing it in settings', () {
+    final config = ProviderConfig.defaultsFor('RyanIN');
     final restored = ProviderConfig.fromJson(config.toJson());
     expect(config.apiKey, isEmpty);
     expect(config.toJson()['apiKey'], isEmpty);
@@ -68,8 +68,8 @@ void main() {
     expect(apiKeyForRequest(restored, 'auto'), key);
   });
 
-  test('the built-in token is limited to the Kelivo HTTPS endpoint', () {
-    final config = ProviderConfig.defaultsFor('KelivoIN');
+  test('the built-in token is limited to the Ryan HTTPS endpoint', () {
+    final config = ProviderConfig.defaultsFor('RyanIN');
     final manager = ApiKeyManager();
     for (final baseUrl in [
       'https://example.test/v1',
@@ -86,8 +86,8 @@ void main() {
     }
   });
 
-  test('shared KelivoIN configurations keep authentication after import', () {
-    final config = ProviderConfig.defaultsFor('KelivoIN');
+  test('shared RyanIN configurations keep authentication after import', () {
+    final config = ProviderConfig.defaultsFor('RyanIN');
     final shared =
         jsonDecode(
               utf8.decode(
@@ -102,7 +102,7 @@ void main() {
     expect(shared['apiKey'], isEmpty);
     final imported = ProviderConfig.fromJson({
       ...shared,
-      'id': 'OpenAI - KelivoIN',
+      'id': 'OpenAI - RyanIN',
     });
     expect(effectiveApiKey(imported), effectiveApiKey(config));
     expect(effectiveApiKey(imported.copyWith(apiKey: 'user-key')), 'user-key');
@@ -110,7 +110,7 @@ void main() {
 
   test('explicit keys and multi-key selection take precedence', () {
     final config = ProviderConfig.defaultsFor(
-      'KelivoIN',
+      'RyanIN',
     ).copyWith(apiKey: 'user-key');
     expect(effectiveApiKey(config), 'user-key');
     final multiKey = config.copyWith(
@@ -168,7 +168,7 @@ void main() {
         );
         await request.response.close();
       });
-      final config = ProviderConfig.defaultsFor('KelivoIN').copyWith(
+      final config = ProviderConfig.defaultsFor('RyanIN').copyWith(
         apiKey: 'user-key',
         baseUrl: 'http://${server.address.address}:${server.port}/v1',
       );

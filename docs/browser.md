@@ -1,7 +1,7 @@
 # In-app browser
 
 The browser is a self-contained UI pilot. It does not change the appearance of
-other Kelivo pages. Open it from the chat attachment menu or chat tools menu;
+other Ryan pages. Open it from the chat attachment menu or chat tools menu;
 desktop chat tools also contain an **Open browser** entry. On desktop this opens
 a resizable browser beside chat; its expand action opens the full browser route.
 Browser tool results return to the corresponding conversation's browser.
@@ -177,7 +177,7 @@ text is marked as untrusted content. This marker is not a security sandbox.
 
 DOM-generated input is synthetic. Sites requiring trusted native input,
 cross-origin frame interaction, CAPTCHA or embedded-browser-restricted login
-require the user to take over, or use the system browser. Kelivo does not expose
+require the user to take over, or use the system browser. Ryan does not expose
 an unrestricted remote debugging port or a native app command bridge to pages.
 Website camera/microphone permission requests are currently denied; sites that
 need those permissions must be opened in the system browser.
@@ -255,7 +255,7 @@ upstream automation research.
 dart analyze --fatal-infos lib test
 flutter test test/core/services/browser test/features/browser
 flutter test test/view_image_provider_test.dart
-KELIVO_PLAYWRIGHT_MODULE=/path/to/playwright node tool/browser_dom_smoke.mjs
+RYAN_PLAYWRIGHT_MODULE=/path/to/playwright node tool/browser_dom_smoke.mjs
 flutter run -d macos --profile -t tool/browser_smoke.dart
 flutter run -d <ios-or-android-device> -t tool/browser_smoke.dart
 ```
@@ -326,7 +326,7 @@ the browser route to verify retained DOM state.
   material's appearance still require the user's Release-build verification.
 - `flutter build ios --release --no-codesign --no-pub` passed
   (`/tmp/browser-ios18-release-build.log`). The unsigned device IPA is
-  `build/ios/ipa/Kelivo-browser-ios18-20261017-unsigned.ipa` (43 MiB); archive
+  `build/ios/ipa/Ryan-browser-ios18-20261017-unsigned.ipa` (43 MiB); archive
   integrity verification passed. SHA-256:
   `a6af4c783d8e5d9b5bc8b83d9f2ce413db52196c6cd60dc2bb03f6fe6b8a0fad`.
   No physical-device installation or temperature/frame-rate measurement was
@@ -456,13 +456,13 @@ the browser route to verify retained DOM state.
   Android installation reported Success.
   Logs use `/tmp/browser-layout-repair-{ios,macos,android}-*`. After unlocking,
   the iOS app was launched and the final macOS constraint build was restarted.
-  The Kelivo website rendered in the resized sidebar and full page; its actual
+  The Ryan website rendered in the resized sidebar and full page; its actual
   favicon also rendered. A read-only native snapshot confirmed that the host,
   WKWebView, internal content view and clipping layer all had matching nonzero
   `(0, 0, 1404, 788)` geometry in full-page mode. Evidence:
   `/tmp/browser-view-geometry-constraints-final.log`. The final macOS profile
   build also passed (`/tmp/browser-final-hit-footprint-macos-build.log`) and
-  was launched from this worktree. In the running app, the selected Kelivo
+  was launched from this worktree. In the running app, the selected Ryan
   website and its icon survived sidebar → full page → sidebar; the explicit
   dock action worked, and a subsequent divider drag kept the rendered page
   aligned with the sidebar edge. The app was left running in the chat sidebar.
@@ -741,7 +741,7 @@ the browser route to verify retained DOM state.
   the timeline ring buffer; it is retained as partial and is not a menu baseline.
   Complete replacement captures are described below. All VM timeline flags
   were restored. A matching CUA drag also failed to scroll Safari; it is not
-  treated as a Kelivo-only bug. Physical finger scrolling remains unverified.
+  treated as a Ryan-only bug. Physical finger scrolling remains unverified.
 - `integration_test/browser_motion_bench.dart` has now completed matched before
   and after runs on the iPhone 17 / iOS 26.5 debug simulator. Each has **36/36
   complete phases**: three materials × three measured rounds × menu open,
@@ -793,7 +793,7 @@ the browser route to verify retained DOM state.
   waits for the visible viewport geometry before starting smooth scrolling;
   scrolling during headless-to-visible transfer is not a stable test setup.
 - **Validation incident:** early `flutter drive` runs used its default cleanup,
-  which uninstalled Kelivo from this iOS simulator and removed its prior data
+  which uninstalled Ryan from this iOS simulator and removed its prior data
   container. No matching task backup or local Time Machine snapshot was found;
   that prior simulator data has not been recovered. The physical phone was not
   touched. Later runs use `--keep-app-running`. The Android emulator's existing
@@ -881,7 +881,7 @@ the browser route to verify retained DOM state.
   without a new manual gesture or optical-material acceptance pass.
 - A signed iOS device profile build also passed, including deep/strict signature
   verification (`build/ios/iphoneos/Runner.app`, 129.6 MB). The paired iPhone 14 Pro
-  Max already has Kelivo 1.3.1 installed. Installing this worktree build on that
+  Max already has Ryan 1.3.1 installed. Installing this worktree build on that
   physical phone was declined by the user, so it was not installed. Further
   investigation stays on simulators; building the package establishes no
   device-performance result.
@@ -1022,13 +1022,13 @@ checked all theme/clear combinations on iOS 26.5 Simulator. A separate native
 visual probe displayed live checkerboard/color-line edge distortion with
 legible light/dark foregrounds; its image is
 `build/browser_validation/ios18-legacy-mesh-probe.png`. The disposable probe app
-was removed after inspection, without touching Kelivo data. The main simulator
+was removed after inspection, without touching Ryan data. The main simulator
 app was updated in place: the parent bookmark row remained visible with its
 submenu open, and the tab Done control rendered fully. This does not establish
 physical iOS 18 rendering, frame rate or thermal improvement.
 
 The unsigned Release build succeeded (`Runner.app` 113.2 MB). Self-signing
-artifact: `build/ios/ipa/Kelivo-browser-ios18-20261017-r2-unsigned.ipa` (43 MiB).
+artifact: `build/ios/ipa/Ryan-browser-ios18-20261017-r2-unsigned.ipa` (43 MiB).
 Archive integrity passed; SHA-256:
 `4018d2edf714e04b2f8e1fa2016ccc5279983dc7274f9a92a234924c505d694c`.
 No physical-device installation or signing was performed. No commit or push.
@@ -1115,7 +1115,7 @@ and actual WebView metrics are the available scroll-path evidence.
 
 Unsigned Release build succeeded (`Runner.app` 113.2 MB), targeting
 `lib/main.dart`, bundle `psyche.kelivo`, version 1.3.1 (80). Artifact:
-`build/ios/ipa/Kelivo-browser-ios18-20261018-r3-unsigned.ipa` (44,725,051 bytes).
+`build/ios/ipa/Ryan-browser-ios18-20261018-r3-unsigned.ipa` (44,725,051 bytes).
 Archive integrity passed; SHA-256:
 `112092bd7346689ac0ea0d4dacec09f7cace305ca5ed6b3779fa002a65c53f86`.
 Build log: `/tmp/browser-round3-release-build.log`. No physical-device install,
@@ -1179,7 +1179,7 @@ same directory. The bookmark editor's left close button was also increased to
 48/23 points; its five targeted tests were rerun successfully. Fatal-info
 analysis and diff/format checks pass. The full repository suite was not rerun.
 
-Unsigned Release: `build/ios/ipa/Kelivo-browser-ios18-20261018-r4-unsigned.ipa`
+Unsigned Release: `build/ios/ipa/Ryan-browser-ios18-20261018-r4-unsigned.ipa`
 (44,729,873 bytes), bundle `psyche.kelivo`, version 1.3.1 (80), normal
 `lib/main.dart` target. Archive integrity passed. SHA-256:
 `5e68fb4def2d5c462c7fe8fcbad9ba4552acabfbd4a217e9d8b64064233989ba`.
@@ -1266,7 +1266,7 @@ The normal simulator application was rebuilt and updated in place, preserving
 its data. The actual history header, on-demand search, cancellation and return
 were checked in that app. Screenshot: `build/browser_validation/history-r5-final.png`.
 
-Unsigned Release: `build/ios/ipa/Kelivo-browser-ios18-20261018-r5-unsigned.ipa`
+Unsigned Release: `build/ios/ipa/Ryan-browser-ios18-20261018-r5-unsigned.ipa`
 (44,748,061 bytes), bundle `psyche.kelivo`, version 1.3.1 (80),
 normal `lib/main.dart` target. ZIP integrity and bundle metadata passed. SHA-256:
 `b99be09577ebb3880c7c4e777e85470b9f2fc025c1597b30bcea1b05308a094f`.
@@ -1360,7 +1360,7 @@ Captures: `build/browser_validation/history-r6-final.png` and
 the UI session before the final manual card selection; actual tab selection
 and return remain covered by the completed native runtime probe above.
 
-Unsigned Release: `build/ios/ipa/Kelivo-browser-ios18-20261018-r6-unsigned.ipa` (44743735 bytes), bundle `psyche.kelivo`, version 1.3.1 (80), normal `lib/main.dart`. ZIP integrity and bundle metadata passed. SHA-256: `92a9a761e7d2b4459a06c665537ddcad4f5bc594cf5ab2093cbda230dee913f3`.
+Unsigned Release: `build/ios/ipa/Ryan-browser-ios18-20261018-r6-unsigned.ipa` (44743735 bytes), bundle `psyche.kelivo`, version 1.3.1 (80), normal `lib/main.dart`. ZIP integrity and bundle metadata passed. SHA-256: `92a9a761e7d2b4459a06c665537ddcad4f5bc594cf5ab2093cbda230dee913f3`.
 
 No physical-device installation, signing, commit or push was performed. Build logs: `/tmp/browser-r6-release-build.log` and `/tmp/browser-r6-simulator-build.log`. Physical iPhone 14 Pro Max / iOS 18.2.1 remains necessary to assess perceived motion and heating.
 
@@ -1402,9 +1402,9 @@ suite was not rerun.
 
 Android Profile arm64 build and in-place installation succeeded on the existing Pixel_10 AVD (Android 16/API 36). It is shown in Android Studio Running Devices; existing app data was preserved. The connected physical Android device was not used. Runtime log confirms Impeller OpenGLES; the webpage and translucent material were visibly rendered. UI checks covered loading kelivo.psycheas.top, Find highlight and next-match traversal, closing Find, adding/editing/saving the site bookmark, dragging Save without activation, and opening/selecting the tab. The bookmark title is neutral without an underline. Evidence: `build/browser_validation/find-r7-android.png`, `bookmark-r7-android.png`, and `android-r7-runtime.log`. No physical-device FPS or thermal claim follows from these emulator checks.
 
-android: `build/app/outputs/flutter-apk/Kelivo-browser-20261018-r7-profile-arm64.apk`, 85351281 bytes, SHA-256 `598f0a2f6cc79e2654e356a3038955813f718a3ebded3f1490b86fef63ae9164`; ZIP integrity passed.
+android: `build/app/outputs/flutter-apk/Ryan-browser-20261018-r7-profile-arm64.apk`, 85351281 bytes, SHA-256 `598f0a2f6cc79e2654e356a3038955813f718a3ebded3f1490b86fef63ae9164`; ZIP integrity passed.
 
-ios: `build/ios/ipa/Kelivo-browser-ios18-20261018-r7-unsigned.ipa`, 44763194 bytes, SHA-256 `2edb59a1a4cfc4e22be01c0facdf3e902c397c05ccf1d241d317bd5e05cbda6f`; ZIP integrity passed.
+ios: `build/ios/ipa/Ryan-browser-ios18-20261018-r7-unsigned.ipa`, 44763194 bytes, SHA-256 `2edb59a1a4cfc4e22be01c0facdf3e902c397c05ccf1d241d317bd5e05cbda6f`; ZIP integrity passed.
 
 Both builds use normal `lib/main.dart`. Build logs: `/tmp/browser-r7-android-build.log` and `/tmp/browser-r7-ios-release-build.log`. iOS Release is unsigned; it was not installed on a physical phone. No commit or push was performed.
 
@@ -1462,7 +1462,7 @@ final native UI check, so this round's visual proof is the completed GPU probe,
 not a claim of post-installation manual interaction. The connected physical
 Android was not used.
 
-Artifact: `build/app/outputs/flutter-apk/Kelivo-browser-20261018-r8-profile-arm64.apk` (85349830 bytes), SHA-256
+Artifact: `build/app/outputs/flutter-apk/Ryan-browser-20261018-r8-profile-arm64.apk` (85349830 bytes), SHA-256
 `40f6c84f5c7240b7957c1b7634d53373ac49f3b6ea0cf4fabf96c7a93dec3e79`; ZIP integrity passed. Build log:
 `/tmp/browser-r8-android-build.log`; metadata:
 `build/browser_validation/release-r8.json`. No iOS rebuild, commit or push was
@@ -1596,7 +1596,7 @@ Swift compiled in the probe. The full suite and performance benchmark were not
 rerun for this color adjustment.
 
 Normal main.dart simulator build also passed and was installed in place with
-app data retained. The browser was opened to the existing Kelivo website tab.
+app data retained. The browser was opened to the existing Ryan website tab.
 Build log: `/tmp/browser-r10-main-build.log`. No IPA packaging, physical-device
 installation, commit or push was performed.
 
@@ -1664,7 +1664,7 @@ Report: `final-expanded-report.json`; captures: `white-expanded-final.png`,
 `color-expanded-final.png`, `black-expanded-final.png`; log:
 `/tmp/browser-r11-visual-expanded.log`. The normal main.dart simulator app also
 built successfully and was installed in place, retaining browser data. Its
-Kelivo webpage and More menu were checked on screen (`normal-after.png`,
+Ryan webpage and More menu were checked on screen (`normal-after.png`,
 `normal-menu-after.png`), then left on the webpage for user inspection.
 Build log: `/tmp/browser-r11-main-build.log`. No IPA, physical-device install,
 commit or push was performed. A separate read-only review found no actionable
@@ -1823,9 +1823,9 @@ avoid scroll/overscroll channel messages without Dart subscribers. Native
 scrolling, content quality and system refresh requests are unchanged.
 
 The user's initial manual comparison was captured on Android 11/API 30,
-1080x2400 at an actual 120 Hz. In this capture, Kelivo's Android main-thread
+1080x2400 at an actual 120 Hz. In this capture, Ryan's Android main-thread
 Choreographer span p95 was 7.40 ms versus Bothub's 5.76 ms, and
-syncAndDrawFrame p95 was 5.23 ms versus 1.91 ms. Kelivo had 3,553 DrawFrame spans
+syncAndDrawFrame p95 was 5.23 ms versus 1.91 ms. Ryan had 3,553 DrawFrame spans
 for 1,776 WebView draws, versus Bothub's 2,071/2,071. These are Android trace
 costs, not end-to-end Flutter FPS or a controlled lab benchmark; interactions
 were manually performed and aggregate gfxinfo jank includes input-latency
@@ -2184,7 +2184,7 @@ Changes:
   underlying native browser stationary. A uniform frosted settings sample
   skips its redundant blur; two pixel checks confirm the same appearance.
 
-Physical-device evidence: Xiaomi 2112123AC, Android 11/API 30, same public Kelivo
+Physical-device evidence: Xiaomi 2112123AC, Android 11/API 30, same public Ryan
 homepage, profile/AOT, two menu/address/scroll rounds per style plus settings
 and tabs. Input goes through Android InputDispatcher, not WidgetTester taps.
 Each style switch checks an ordinary native Activity for taps, horizontal and
@@ -2243,7 +2243,7 @@ The probe's diagnostic Activity was moved to the profile source set before its
 normal-entry Release build, so that application contains no input-test Activity.
 
 The normally launchable independent ARM64 Release was installed successfully as
-`com.psyche.kelivo.browserprobe`, label `Kelivo Browser Probe`, version code 2080.
+`com.psyche.kelivo.browserprobe`, label `Ryan Browser Probe`, version code 2080.
 APK SHA-256: `f1ce1ccb27a5f4901665cc420455134d801713d51cf8a38a8a266186e5418409`.
 Its debug signing certificate matches the isolated profile package; it cannot
 replace the separately identified normal application. Launch completed (1079ms
@@ -2309,7 +2309,7 @@ SHA-256 `5e71a8fff88c37ac743f9ae13e2fd55b14587b989340c123a0ec3a06c3866ef6`.
 Both DEX and `lib/arm64-v8a/libapp.so` were checked for absence of the unintended
 2.5.x JNI registrar, and root dependency locks matched before/after build.
 Two cold launches were visually verified at the real New Conversation home
-screen. The Kelivo website/browser menu was subsequently observed with the
+screen. The Ryan website/browser menu was subsequently observed with the
 foreground package confirmed as `com.psyche.kelivo.browserprobe`; input automation
 was stopped for manual use. The installed normal package hash still exactly
 matches R18. No data-reset or recovery action was performed. Performance

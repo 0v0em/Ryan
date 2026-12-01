@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import '../../../features/browser/models/browser_models.dart';
 
-/// Native window integration identifies only Kelivo's own browser WKWebView.
+/// Native window integration identifies only Ryan's own browser WKWebView.
 /// Encode even restored IDs so this inert script cannot terminate its comment.
 String browserTabUserScriptMarker(String tabId) =>
     '/* kelivo-browser-tab:${base64Url.encode(utf8.encode(tabId))} */';

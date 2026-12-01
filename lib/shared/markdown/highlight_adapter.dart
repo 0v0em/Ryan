@@ -6,8 +6,8 @@ import 'package:flutter_highlight/themes/github.dart';
 import 'package:flutter_highlight/themes/atom-one-dark-reasonable.dart';
 import 'package:re_highlight/re_highlight.dart';
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/shared/cache/byte_lru_cache.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/shared/cache/byte_lru_cache.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 import 'lazy_highlight.dart';
 
@@ -39,15 +39,15 @@ void debugResetHighlightNodeCache() {
   debugHighlightParseCount = 0;
 }
 
-class KelivoCodeHighlighter implements CodeHighlighter {
-  const KelivoCodeHighlighter({this.wallpaper = false});
+class RyanCodeHighlighter implements CodeHighlighter {
+  const RyanCodeHighlighter({this.wallpaper = false});
   final bool wallpaper;
 
-  factory KelivoCodeHighlighter.forTheme(MarkstreamTheme theme) =>
+  factory RyanCodeHighlighter.forTheme(MarkstreamTheme theme) =>
       theme.backdrop == MarkstreamBackdrop.wallpaper ||
           theme.backdrop == MarkstreamBackdrop.frostedBubble
-      ? const KelivoCodeHighlighter(wallpaper: true)
-      : const KelivoCodeHighlighter();
+      ? const RyanCodeHighlighter(wallpaper: true)
+      : const RyanCodeHighlighter();
   @override
   FutureOr<TextSpan> highlight(
     String source, {

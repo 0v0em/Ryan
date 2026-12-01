@@ -22,6 +22,31 @@ class OpenAiImagesAdapter implements MediaAdapter {
   static bool _isGpt(String id) =>
       id.startsWith('gpt-image-') || id.startsWith('chatgpt-image-');
 
+  static final _highResolutionModel = RegExp(
+    r'^gpt-image-2(?:\.[56]-(?:sunburst|flare))?(?:-\d{4}-\d{2}-\d{2})?$',
+  );
+
+  static const standardResolution = '1K';
+  static const _highResolutionSizes = {
+    '2K': {
+      'auto': '2048x2048',
+      '1:1': '2048x2048',
+      '3:2': '2048x1360',
+      '2:3': '1360x2048',
+      '4:3': '2048x1536',
+      '3:4': '1536x2048',
+      '16:9': '2048x1152',
+      '9:16': '1152x2048',
+      '21:9': '2048x880',
+    },
+    '4K': {
+      'auto': '3840x2160',
+      '16:9': '3840x2160',
+      '9:16': '2160x3840',
+      '21:9': '3840x1648',
+    },
+  };
+
   static String? sizeForRatio(String modelId, String ratio) {
     final legacyWide = modelId.toLowerCase() == 'dall-e-3';
     return switch (ratio) {
@@ -54,6 +79,7 @@ class OpenAiImagesAdapter implements MediaAdapter {
         id.startsWith('agnes-image-') ||
         id == 'sensenova-u1-fast';
     final gpt = _isGpt(id);
+    final highResolution = _highResolutionModel.hasMatch(id);
     final ratios = legacySquare
         ? const ['1:1']
         : legacyWide && AppBrand.isVio
@@ -61,6 +87,14 @@ class OpenAiImagesAdapter implements MediaAdapter {
         : const ['auto', '1:1', '3:2', '2:3'];
     return MediaCapabilities(
       aspectRatios: ratios,
+      resolutions: highResolution
+          ? [standardResolution, ..._highResolutionSizes.keys]
+          : const [],
+      ratiosByResolution: {
+        if (highResolution)
+          for (final entry in _highResolutionSizes.entries)
+            entry.key: entry.value.keys.toList(),
+      },
       customImageEndpoint:
           !_isOfficial(provider) && !codex && !legacySquare && !legacyWide,
       maxPerRequest: codex || legacyWide ? 1 : 10,
@@ -98,7 +132,23 @@ class OpenAiImagesAdapter implements MediaAdapter {
     final ref = request.references;
     final editing = ref.isNotEmpty;
     final explicitSize = request.parameters['size'];
-    var size = explicitSize ?? sizeForRatio(model, request.aspectRatio);
+    final resolution = request.resolution;
+    final highResolution =
+        resolution != null && resolution != standardResolution;
+    final highResolutionSize =
+        _highResolutionSizes[resolution]?[request.aspectRatio];
+    if (highResolution &&
+        (!_highResolutionModel.hasMatch(model.toLowerCase()) ||
+            highResolutionSize == null)) {
+      throw const MediaFailure(
+        MediaFailureKind.parameters,
+        'Unsupported image resolution or aspect ratio',
+      );
+    }
+    var size =
+        highResolutionSize ??
+        explicitSize ??
+        sizeForRatio(model, request.aspectRatio);
     if (size == null &&
         AppBrand.isVio &&
         RegExp(r'^[1-9]\d{0,2}:[1-9]\d{0,2}$').hasMatch(request.aspectRatio) &&

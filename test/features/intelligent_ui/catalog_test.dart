@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:Kelivo/features/intelligent_ui/catalog/ui_budgets.dart';
-import 'package:Kelivo/features/intelligent_ui/catalog/ui_catalog.dart';
-import 'package:Kelivo/features/intelligent_ui/protocol/ui_ir.dart';
+import 'package:ryan/features/intelligent_ui/catalog/ui_budgets.dart';
+import 'package:ryan/features/intelligent_ui/catalog/ui_catalog.dart';
+import 'package:ryan/features/intelligent_ui/protocol/ui_ir.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

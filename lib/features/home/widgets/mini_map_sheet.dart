@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import 'package:flutter/material.dart';
 import '../../../core/models/chat_message.dart';
@@ -22,7 +23,7 @@ Future<MiniMapSelection?> showMiniMapSheet(
     !selecting || (selectedMessageIds != null && onToggleSelection != null),
     'Mini map selection mode requires selectedMessageIds and onToggleSelection.',
   );
-  return await showModalBottomSheet<MiniMapSelection>(
+  return await showFloatingPanel<MiniMapSelection>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

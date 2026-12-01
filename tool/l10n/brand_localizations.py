@@ -18,7 +18,7 @@ def render():
     for arb in L10N.glob('app_*.arb'):
         labels.update(
             key for key, value in json.loads(arb.read_text(encoding='utf-8')).items()
-            if not key.startswith('@') and ('Kelivo' in value or '@kelivo/fetch' in value)
+            if not key.startswith('@') and ('Ryan' in value or '@kelivo/fetch' in value)
         )
 
     source = (L10N / 'app_localizations.dart').read_text(encoding='utf-8')

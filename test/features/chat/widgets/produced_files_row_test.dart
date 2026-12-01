@@ -1,14 +1,14 @@
-import 'package:Kelivo/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
 import 'package:provider/provider.dart';
 import '../../../support/business_test_harness.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/services/workspace/workspace_tool_metadata.dart';
-import 'package:Kelivo/core/services/workspace/file_link_resolver.dart';
-import 'package:Kelivo/features/chat/widgets/produced_files_row.dart';
-import 'package:Kelivo/features/chat/widgets/workspace_tool_ui.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/services/workspace/workspace_tool_metadata.dart';
+import 'package:ryan/core/services/workspace/file_link_resolver.dart';
+import 'package:ryan/features/chat/widgets/produced_files_row.dart';
+import 'package:ryan/features/chat/widgets/workspace_tool_ui.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 
 WorkspaceToolPart _write({required List<String> links, List<String>? files}) {
   return WorkspaceToolPart(
@@ -23,7 +23,7 @@ WorkspaceToolPart _write({required List<String> links, List<String>? files}) {
           WorkspaceToolFile(
             path: files != null && i < files.length
                 ? files[i]
-                : KelivoLink.tryParse(links[i])?.relativePath ?? links[i],
+                : RyanLink.tryParse(links[i])?.relativePath ?? links[i],
             link: links[i],
             role: WorkspaceFileRole.modified,
           ),

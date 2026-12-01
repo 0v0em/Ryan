@@ -1,7 +1,8 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:async';
 import 'dart:io';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -13,8 +14,8 @@ import '../../../icons/lucide_adapter.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../../../shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
 
 class NetworkProxyPage extends StatefulWidget {
   const NetworkProxyPage({super.key});
@@ -376,7 +377,7 @@ class _ProxyTypeSheetField extends StatelessWidget {
     }
 
     Future<void> openSheet() async {
-      final selected = await showModalBottomSheet<String>(
+      final selected = await showFloatingPanel<String>(
         context: context,
         backgroundColor: context.overlaySurface,
         shape: const RoundedRectangleBorder(

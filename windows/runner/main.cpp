@@ -21,7 +21,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   // Enforce a single running instance on Windows using a named mutex.
   HANDLE instance_mutex =
-      ::CreateMutexW(nullptr, TRUE, L"KelivoMutex");
+      ::CreateMutexW(nullptr, TRUE, L"RyanMutex");
   if (instance_mutex != nullptr && ::GetLastError() == ERROR_ALREADY_EXISTS) {
     // Another instance is already running; try to bring its window to front
     // instead of creating a new one.
@@ -47,7 +47,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     FlutterWindow window(project, autostart);
     Win32Window::Point origin(10, 10);
     Win32Window::Size size(1280, 720);
-    if (window.Create(L"kelivo", origin, size)) {
+    if (window.Create(L"Ryan", origin, size)) {
       window.SetQuitOnClose(true);
 
       ::MSG msg;

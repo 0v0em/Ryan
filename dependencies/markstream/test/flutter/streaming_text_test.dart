@@ -183,8 +183,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     background.dispose();
   });
-  const visualFont = String.fromEnvironment('KELIVO_VISUAL_FONT');
-  const emojiFont = String.fromEnvironment('KELIVO_VISUAL_EMOJI_FONT');
+  const visualFont = String.fromEnvironment('RYAN_VISUAL_FONT');
+  const emojiFont = String.fromEnvironment('RYAN_VISUAL_EMOJI_FONT');
   setUpAll(() async {
     if (visualFont.isNotEmpty) {
       final loader = FontLoader('VisualFont');

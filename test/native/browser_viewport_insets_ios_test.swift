@@ -1,7 +1,7 @@
 // Compile with ios/Runner/BrowserGlassView.swift and the simulator Flutter
 // framework, then run the executable with `xcrun simctl spawn <device> <path>`.
 // Pass browser_viewport_anchor.dart, then 2000px or 200dvh; optionally add overflow.
-// Real WKWebViews exercise the bridge without launching Kelivo or taking images.
+// Real WKWebViews exercise the bridge without launching Ryan or taking images.
 import Flutter
 import UIKit
 import WebKit

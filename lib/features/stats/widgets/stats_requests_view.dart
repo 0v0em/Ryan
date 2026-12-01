@@ -8,8 +8,8 @@ import '../models/stats_models.dart';
 import '../utils/stats_format.dart';
 import 'stats_labels.dart';
 import 'stats_section_card.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 typedef StatsRequestLoader =
     Future<List<UsageRequestRow>> Function(UsageRequestRow? after, int limit);

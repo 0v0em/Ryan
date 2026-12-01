@@ -1,8 +1,8 @@
-import 'package:Kelivo/core/providers/tts_provider.dart';
-import 'package:Kelivo/core/services/tts/tts_playback_models.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/app_overlays.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:ryan/core/providers/tts_provider.dart';
+import 'package:ryan/core/services/tts/tts_playback_models.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/app_overlays.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart' as lucide;

@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import '../../../core/app_brand.dart';
 import '../../intelligent_ui/host/ui_copy_actions.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/models/chat_message.dart';
 // import '../pages/select_copy_page.dart';
 import 'select_copy_sheet.dart';
+import '../../../shared/widgets/anchored_popover.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import '../../../core/services/haptics.dart';
@@ -20,8 +22,8 @@ import '../../../utils/markdown_media_sanitizer.dart';
 import '../../../shared/pages/webview_page.dart';
 import '../../../desktop/html_preview_dialog.dart';
 import 'dart:convert';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../../shared/widgets/ios_text_button.dart';
 import 'context_dialog.dart';
@@ -29,6 +31,7 @@ import 'context_dialog.dart';
 enum MessageVersionDeleteScope { current, others, all }
 
 enum MessageMoreAction {
+  saveArticle,
   edit,
   fork,
   deleteCurrentVersion(MessageVersionDeleteScope.current),
@@ -110,13 +113,33 @@ Future<MessageMoreAction?> showMessageMoreSheet(
   required bool canCreateBranch,
   bool canSetContextStart = false,
   bool isContextStart = false,
+  bool canSaveArticle = false,
+  Offset? anchor,
 }) async {
   final isDesktop =
       defaultTargetPlatform == TargetPlatform.macOS ||
       defaultTargetPlatform == TargetPlatform.windows ||
       defaultTargetPlatform == TargetPlatform.linux;
   if (!isDesktop) {
-    return showModalBottomSheet<MessageMoreAction?>(
+    Widget menu(BuildContext menuContext) => _MessageMoreSheet(
+      message: message,
+      parentContext: context,
+      hasMultipleVersions: hasMultipleVersions,
+      canCreateBranch: canCreateBranch,
+      canSetContextStart: canSetContextStart,
+      isContextStart: isContextStart,
+      canSaveArticle: canSaveArticle,
+      floating: AppBrand.isVio,
+    );
+    if (AppBrand.isVio && anchor != null) {
+      return showPositionedPopover<MessageMoreAction>(
+        context,
+        globalPosition: anchor,
+        width: 280,
+        builder: menu,
+      );
+    }
+    return showFloatingPanel<MessageMoreAction>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -124,14 +147,7 @@ Future<MessageMoreAction?> showMessageMoreSheet(
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => _MessageMoreSheet(
-        message: message,
-        parentContext: context,
-        hasMultipleVersions: hasMultipleVersions,
-        canCreateBranch: canCreateBranch,
-        canSetContextStart: canSetContextStart,
-        isContextStart: isContextStart,
-      ),
+      builder: menu,
     );
   }
 
@@ -144,6 +160,12 @@ Future<MessageMoreAction?> showMessageMoreSheet(
     globalPosition: DesktopMenuAnchor.positionOrCenter(context),
     compact: true,
     items: [
+      if (canSaveArticle)
+        DesktopContextMenuItem(
+          icon: Lucide.BookOpen,
+          label: l10n.creationSaveArticle,
+          onTap: () => selected = MessageMoreAction.saveArticle,
+        ),
       DesktopContextMenuItem(
         icon: Lucide.TextSelect,
         label: l10n.messageMoreSheetSelectCopy,
@@ -272,6 +294,8 @@ class _MessageMoreSheet extends StatefulWidget {
     required this.canCreateBranch,
     required this.canSetContextStart,
     required this.isContextStart,
+    required this.canSaveArticle,
+    required this.floating,
   });
   final ChatMessage message;
   final BuildContext parentContext;
@@ -279,6 +303,8 @@ class _MessageMoreSheet extends StatefulWidget {
   final bool canCreateBranch;
   final bool canSetContextStart;
   final bool isContextStart;
+  final bool canSaveArticle;
+  final bool floating;
 
   @override
   State<_MessageMoreSheet> createState() => _MessageMoreSheetState();
@@ -414,6 +440,12 @@ class _MessageMoreSheetState extends State<_MessageMoreSheet> {
     );
 
     final advanced = [
+      if (widget.canSaveArticle)
+        _actionItem(
+          icon: Lucide.BookOpen,
+          label: l10n.creationSaveArticle,
+          onTap: () => select(MessageMoreAction.saveArticle),
+        ),
       if (hasText || !simplified)
         _actionItem(
           icon: Lucide.Code,
@@ -480,6 +512,16 @@ class _MessageMoreSheetState extends State<_MessageMoreSheet> {
     ];
 
     final maxHeight = MediaQuery.sizeOf(context).height * 0.8;
+    if (widget.floating) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (advanced.isNotEmpty) _actionGroup(advanced),
+          if (isUser) _actionGroup([edit()]),
+          _actionGroup(deleteScopes),
+        ],
+      );
+    }
     return SafeArea(
       top: false,
       child: ConstrainedBox(

@@ -1,7 +1,7 @@
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/features/home/pages/app_assistant_page.dart';
-import 'package:Kelivo/features/home/services/app_assistant_actions.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/features/home/pages/app_assistant_page.dart';
+import 'package:ryan/features/home/services/app_assistant_actions.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +21,8 @@ void main() {
         preferences: createBusinessTestPreferences(),
       );
       addTearDown(assistants.dispose);
+      final highContrast = ValueNotifier(false);
+      addTearDown(highContrast.dispose);
       final expanded = ValueNotifier<bool?>(true);
       addTearDown(expanded.dispose);
       var chatTaps = 0;
@@ -31,6 +33,16 @@ void main() {
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => ValueListenableBuilder<bool>(
+              valueListenable: highContrast,
+              child: child,
+              builder: (context, enabled, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(highContrast: enabled, disableAnimations: enabled),
+                child: child!,
+              ),
+            ),
             home: Scaffold(
               body: ValueListenableBuilder<bool?>(
                 valueListenable: expanded,
@@ -80,6 +92,17 @@ void main() {
         ),
       );
       expect(tester.widget<Material>(panel).color!.a, lessThan(1));
+      final glass = find.descendant(
+        of: assistant,
+        matching: find.byType(BackdropFilter),
+      );
+      expect(glass, findsOneWidget);
+      highContrast.value = true;
+      await tester.pump();
+      expect(tester.widget<Material>(panel).color!.a, 1);
+      expect(glass, findsNothing);
+      highContrast.value = false;
+      await tester.pump();
       expect(
         tester.getBottomLeft(input).dy,
         lessThan(tester.getTopLeft(chat).dy),
@@ -88,12 +111,12 @@ void main() {
       expect(chatTaps, 1);
       await tester.enterText(input, 'Make the text bigger');
       final initialPanelRect = tester.getRect(panel);
-      final leftEdge = initialPanelRect.centerLeft + const Offset(5, 0);
-      await tester.dragFrom(leftEdge, const Offset(-28, 110));
+      final title = tester.getCenter(find.text(l10n.ryanAppAssistant));
+      await tester.dragFrom(title, const Offset(-28, 110));
       await tester.pump();
       expect(tester.getRect(panel), initialPanelRect);
 
-      final hold = await tester.startGesture(leftEdge);
+      final hold = await tester.startGesture(title);
       await tester.pump(kLongPressTimeout);
       const movement = Offset(-28, 110);
       await hold.moveBy(movement);

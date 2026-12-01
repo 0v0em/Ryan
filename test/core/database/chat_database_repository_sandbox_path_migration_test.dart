@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/utils/kelivo_file_uri.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/utils/ryan_file_uri.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
@@ -346,13 +346,13 @@ void main() {
       await repository.migrateSandboxPaths(
         targetVersion: 1,
         targetRoot: '/old-root',
-        rewriteUri: (uri) => KelivoFileUri.isKelivoFileUri(uri) ? uri : uri,
+        rewriteUri: (uri) => RyanFileUri.isRyanFileUri(uri) ? uri : uri,
       );
 
       final result = await repository.migrateSandboxPaths(
         targetVersion: 1,
         targetRoot: directory.path,
-        rewriteUri: (uri) => KelivoFileUri.isKelivoFileUri(uri)
+        rewriteUri: (uri) => RyanFileUri.isRyanFileUri(uri)
             ? uri
             : SandboxPathResolver.fix(uri),
       );
@@ -406,13 +406,13 @@ void main() {
       await repository.migrateSandboxPaths(
         targetVersion: 1,
         targetRoot: '/previous-root',
-        rewriteUri: (uri) => KelivoFileUri.isKelivoFileUri(uri) ? uri : uri,
+        rewriteUri: (uri) => RyanFileUri.isRyanFileUri(uri) ? uri : uri,
       );
 
       await repository.migrateSandboxPaths(
         targetVersion: 1,
         targetRoot: directory.path,
-        rewriteUri: (uri) => KelivoFileUri.isKelivoFileUri(uri)
+        rewriteUri: (uri) => RyanFileUri.isRyanFileUri(uri)
             ? uri
             : SandboxPathResolver.fix(uri),
       );

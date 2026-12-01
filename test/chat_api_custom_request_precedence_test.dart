@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
-import 'package:Kelivo/core/services/api/request_tool_declarations.dart';
-import 'package:Kelivo/features/home/services/local_tools_service.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/services/api/request_tool_declarations.dart';
+import 'package:ryan/features/home/services/local_tools_service.dart';
 import 'support/collect_generation.dart';
 
 ProviderConfig _config(ProviderKind kind, String baseUrl, String modelId) =>

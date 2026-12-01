@@ -219,7 +219,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storageSpaceClearDisplacedDatabasesConfirmMessage =>
-      '이 보관된 이전 데이터베이스를 삭제할까요? Kelivo가 데이터베이스를 재구축할 때 남긴 것으로, 해당 채팅 기록과 설정의 유일한 사본일 수 있습니다. 삭제 후에는 복구할 수 없습니다.';
+      '이 보관된 이전 데이터베이스를 삭제할까요? Ryan가 데이터베이스를 재구축할 때 남긴 것으로, 해당 채팅 기록과 설정의 유일한 사본일 수 있습니다. 삭제 후에는 복구할 수 없습니다.';
 
   @override
   String get storageSpaceRestoreTracesHint =>
@@ -1654,7 +1654,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupPageChooseExternalFolder =>
-      'iCloud Drive 또는 \'내 iPhone > Kelivo\' 외부의 폴더를 선택하세요. Kelivo 폴더의 파일은 앱과 함께 삭제됩니다. 백업이 저장되지 않았습니다.';
+      'iCloud Drive 또는 \'내 iPhone > Ryan\' 외부의 폴더를 선택하세요. Ryan 폴더의 파일은 앱과 함께 삭제됩니다. 백업이 저장되지 않았습니다.';
 
   @override
   String get backupPageChooseNewFile => '백업을 저장할 새 파일 이름이나 다른 폴더를 선택하세요.';
@@ -1737,23 +1737,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupPageRestartContent =>
-      '가져오기에 성공했습니다. 안전하게 적용하려면 Kelivo를 재시작하세요.';
+      '가져오기에 성공했습니다. 안전하게 적용하려면 Ryan를 재시작하세요.';
 
   @override
   String backupPageRestartContentWithSkipped(int count) {
-    return '가져오기가 완료되었지만 메시지 순서가 잘못된 대화 $count개를 건너뛰었습니다. 가져온 데이터를 안전하게 적용하려면 Kelivo를 재시작하세요.';
+    return '가져오기가 완료되었지만 메시지 순서가 잘못된 대화 $count개를 건너뛰었습니다. 가져온 데이터를 안전하게 적용하려면 Ryan를 재시작하세요.';
   }
 
   @override
   String get restartAppFailedMessage =>
-      'Kelivo를 자동으로 재시작하지 못했습니다. 완전히 종료한 후 다시 실행하세요.';
+      'Ryan를 자동으로 재시작하지 못했습니다. 완전히 종료한 후 다시 실행하세요.';
 
   @override
   String get backupRestoreRolledBackTitle => '복원이 롤백되었습니다';
 
   @override
   String get backupRestoreRolledBackContent =>
-      '복원을 완료하지 못했습니다. Kelivo가 확인 후 기존 데이터를 유지했습니다.';
+      '복원을 완료하지 못했습니다. Ryan가 확인 후 기존 데이터를 유지했습니다.';
 
   @override
   String get backupRestoreDirectoryBlockedTitle => '복원이 폴더 해제를 기다리는 중입니다';
@@ -1770,14 +1770,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupRestoreFailureContent =>
-      'Kelivo가 기존 또는 새 데이터 세트의 완전성을 확인하지 못해 채팅 데이터를 열지 않았습니다. Kelivo를 종료한 후 다시 시도하세요. 문제가 반복되면 지원을 위해 진단 코드를 보관하세요.';
+      'Ryan가 기존 또는 새 데이터 세트의 완전성을 확인하지 못해 채팅 데이터를 열지 않았습니다. Ryan를 종료한 후 다시 시도하세요. 문제가 반복되면 지원을 위해 진단 코드를 보관하세요.';
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableTitle => 'Kelivo가 이미 실행 중입니다';
+  String get backupRestoreBusinessLeaseUnavailableTitle => 'Ryan가 이미 실행 중입니다';
 
   @override
   String get backupRestoreBusinessLeaseUnavailableContent =>
-      'Kelivo의 데이터가 다른 앱 프로세스에서 아직 사용 중입니다. 다른 Kelivo 창을 닫은 후 다시 시작하세요. 현재 프로세스는 채팅 데이터를 열지 않았습니다.';
+      'Ryan의 데이터가 다른 앱 프로세스에서 아직 사용 중입니다. 다른 Ryan 창을 닫은 후 다시 시작하세요. 현재 프로세스는 채팅 데이터를 열지 않았습니다.';
 
   @override
   String get databaseUpgradeTitle => '채팅 데이터베이스 업데이트 중';
@@ -1795,18 +1795,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get databaseUpgradeStageRestore => '업그레이드 전 백업 복원 중';
 
   @override
-  String get databaseUpgradeStageOpen => 'Kelivo 여는 중';
+  String get databaseUpgradeStageOpen => 'Ryan 여는 중';
 
   @override
   String get databaseUpgradeKeepOpen =>
-      '채팅 기록이 많으면 시간이 걸릴 수 있습니다. Kelivo를 열어 두세요.';
+      '채팅 기록이 많으면 시간이 걸릴 수 있습니다. Ryan를 열어 두세요.';
 
   @override
   String get restoreProgressTitle => '백업 복원 중';
 
   @override
   String get restoreProgressWarning =>
-      '완료될 때까지 Kelivo를 열어 두세요. 지금 닫으면 다음 실행 시 처음부터 다시 시작됩니다.';
+      '완료될 때까지 Ryan를 열어 두세요. 지금 닫으면 다음 실행 시 처음부터 다시 시작됩니다.';
 
   @override
   String get restoreProgressStageCheckingBackup => '백업 확인 중';
@@ -1827,7 +1827,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get restoreProgressStageFinishing => '마무리 중';
 
   @override
-  String get backupRestoreFailureRestartButton => 'Kelivo 재시작';
+  String get backupRestoreFailureRestartButton => 'Ryan 재시작';
 
   @override
   String get backupRestoreFailureCopyButton => '진단 코드 복사';
@@ -1867,14 +1867,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startupRecoveryResetFailed =>
-      '초기화에 실패했습니다. Kelivo를 완전히 종료한 후 다시 열어 주세요.';
+      '초기화에 실패했습니다. Ryan를 완전히 종료한 후 다시 열어 주세요.';
 
   @override
   String get startupRecoveryResetDialogTitle => '빈 채팅 목록으로 시작할까요?';
 
   @override
   String get startupRecoveryResetDialogContent =>
-      '이 작업은 이전 채팅을 복구하지 않습니다. Kelivo는 현재 데이터베이스와 기존 사본을 유지하고 새로운 빈 채팅 목록을 시작합니다. 채팅을 되찾으려면 취소하고 로컬 사본을 선택하세요.';
+      '이 작업은 이전 채팅을 복구하지 않습니다. Ryan는 현재 데이터베이스와 기존 사본을 유지하고 새로운 빈 채팅 목록을 시작합니다. 채팅을 되찾으려면 취소하고 로컬 사본을 선택하세요.';
 
   @override
   String get startupRecoveryResetDialogConfirm => '사본 유지하고 새로 시작';
@@ -1988,18 +1988,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startupRecoveryDangerBody =>
-      '새로 시작하면 현재 데이터가 표시되지 않습니다. Kelivo는 복구를 위해 기존 데이터베이스와 기존 사본을 보존합니다. 가능하면 먼저 데이터 사본을 내보내세요.';
+      '새로 시작하면 현재 데이터가 표시되지 않습니다. Ryan는 복구를 위해 기존 데이터베이스와 기존 사본을 보존합니다. 가능하면 먼저 데이터 사본을 내보내세요.';
 
   @override
   String get startupRecoveryResetAcknowledge =>
       '지금 채팅을 복구하지 않고 빈 채팅 목록으로 계속 진행하는 데 동의합니다.';
 
   @override
-  String get startupDatabaseUpdateRequiredTitle => '계속하려면 Kelivo를 업데이트하세요';
+  String get startupDatabaseUpdateRequiredTitle => '계속하려면 Ryan를 업데이트하세요';
 
   @override
   String get startupDatabaseUpdateRequiredContent =>
-      '이 기기의 채팅 데이터베이스는 더 새로운 버전의 Kelivo에서 생성되어 현재 버전에서는 열 수 없습니다. 데이터는 변경되지 않았습니다. 최신 버전의 Kelivo를 설치한 후 다시 열어 주세요.';
+      '이 기기의 채팅 데이터베이스는 더 새로운 버전의 Ryan에서 생성되어 현재 버전에서는 열 수 없습니다. 데이터는 변경되지 않았습니다. 최신 버전의 Ryan를 설치한 후 다시 열어 주세요.';
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeTitle => '이전 버전이 필요한 경우';
@@ -2010,7 +2010,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeStep1 =>
-      '최신 버전의 Kelivo를 설치하고 열어서 설정 → 백업에서 백업 파일을 내보내세요.';
+      '최신 버전의 Ryan를 설치하고 열어서 설정 → 백업에서 백업 파일을 내보내세요.';
 
   @override
   String startupDatabaseUpdateRequiredDowngradeStep2(String url) {
@@ -2069,7 +2069,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String backupPageForwardCompatBody(int backupVersion, int currentVersion) {
-    return '이 백업은 더 새로운 버전의 Kelivo에서 생성되었습니다(데이터 형식 $backupVersion, 현재 버전 지원 $currentVersion). 이전 버전에서 읽을 수 있는지 여부는 명시되지 않았습니다.\n\n계속할 수 있습니다. 현재 버전이 인식하지 못하는 내용은 건너뛰며 백업 파일 자체는 수정되지 않습니다. 하지만 새 버전에서 기존 데이터 저장 방식을 변경했다면 일부 내용이 잘못 가져와질 수 있습니다.\n\nKelivo를 먼저 업데이트하는 것이 더 안전합니다.';
+    return '이 백업은 더 새로운 버전의 Ryan에서 생성되었습니다(데이터 형식 $backupVersion, 현재 버전 지원 $currentVersion). 이전 버전에서 읽을 수 있는지 여부는 명시되지 않았습니다.\n\n계속할 수 있습니다. 현재 버전이 인식하지 못하는 내용은 건너뛰며 백업 파일 자체는 수정되지 않습니다. 하지만 새 버전에서 기존 데이터 저장 방식을 변경했다면 일부 내용이 잘못 가져와질 수 있습니다.\n\nRyan를 먼저 업데이트하는 것이 더 안전합니다.';
   }
 
   @override
@@ -2080,7 +2080,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupPageSchemaTooNewMessage =>
-      '이 백업은 더 새로운 버전의 Kelivo에서 생성되어 현재 버전에서는 읽을 수 없습니다. Kelivo를 업데이트한 후 다시 시도하세요.';
+      '이 백업은 더 새로운 버전의 Ryan에서 생성되어 현재 버전에서는 읽을 수 없습니다. Ryan를 업데이트한 후 다시 시도하세요.';
 
   @override
   String get backupPageBackupUploaded => '백업 업로드됨';
@@ -2221,7 +2221,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupPageImportFromOtherAppsSubtitle =>
-      '최신 Chatbox 및 Cherry Studio 2.x 백업과 ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat, LobeChat을 지원합니다. 브라우저에서 로컬로 Kelivo 백업으로 변환하며 파일은 업로드되지 않습니다.';
+      '최신 Chatbox 및 Cherry Studio 2.x 백업과 ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat, LobeChat을 지원합니다. 브라우저에서 로컬로 Ryan 백업으로 변환하며 파일은 업로드되지 않습니다.';
 
   @override
   String get backupPageOpenImportToolbox => '도구 상자 열기';
@@ -2314,19 +2314,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupPageIosSystemBackupNote =>
-      'Kelivo의 로컬 데이터는 iCloud 기기 백업에 포함되지 않습니다. 기기를 변경하거나 앱을 삭제하기 전에 iCloud Drive 또는 Kelivo 외부의 폴더에 백업하세요. \'내 iPhone > Kelivo\'의 파일은 앱과 함께 삭제됩니다.';
+      'Ryan의 로컬 데이터는 iCloud 기기 백업에 포함되지 않습니다. 기기를 변경하거나 앱을 삭제하기 전에 iCloud Drive 또는 Ryan 외부의 폴더에 백업하세요. \'내 iPhone > Ryan\'의 파일은 앱과 함께 삭제됩니다.';
 
   @override
   String get backupPageImportFromCherryStudio => 'Cherry Studio에서 가져오기';
 
   @override
   String backupPageCherryStudioUnsupportedBackupVersion(String version) {
-    return 'Cherry Studio 2.x 백업(형식 버전 $version)으로, 앱에서 직접 가져올 수 없습니다. 공식 도구 상자에서 Kelivo 백업으로 변환한 뒤 \'백업 파일 가져오기\'에서 \'병합\'을 선택하세요. 변환은 브라우저에서 로컬로 이루어지며 파일은 업로드되지 않습니다.';
+    return 'Cherry Studio 2.x 백업(형식 버전 $version)으로, 앱에서 직접 가져올 수 없습니다. 공식 도구 상자에서 Ryan 백업으로 변환한 뒤 \'백업 파일 가져오기\'에서 \'병합\'을 선택하세요. 변환은 브라우저에서 로컬로 이루어지며 파일은 업로드되지 않습니다.';
   }
 
   @override
   String backupPageChatboxUnsupportedBackupVersion(String version) {
-    return '최신 Chatbox 백업(형식 버전 $version)으로, 앱에서 직접 가져올 수 없습니다. 공식 도구 상자에서 Kelivo 백업으로 변환한 뒤 \'백업 파일 가져오기\'에서 \'병합\'을 선택하세요. 변환은 브라우저에서 로컬로 이루어지며 파일은 업로드되지 않습니다.';
+    return '최신 Chatbox 백업(형식 버전 $version)으로, 앱에서 직접 가져올 수 없습니다. 공식 도구 상자에서 Ryan 백업으로 변환한 뒤 \'백업 파일 가져오기\'에서 \'병합\'을 선택하세요. 변환은 브라우저에서 로컬로 이루어지며 파일은 업로드되지 않습니다.';
   }
 
   @override
@@ -3336,19 +3336,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatInputBarVoiceCancelTooltip => '녹음 취소';
 
   @override
-  String get chatInputBarVoiceStopTooltip => '중지하고 텍스트로 변환';
-
-  @override
-  String get chatInputBarVoiceSendTooltip => '텍스트로 변환 후 전송';
+  String get chatInputBarVoiceStopTooltip => '텍스트로 변환해 입력란에 추가';
 
   @override
   String get chatInputBarVoiceTranscribing => '인식 중…';
 
   @override
-  String get chatInputBarVoiceAttachAudioTooltip => '중지하고 오디오로 첨부';
-
-  @override
-  String get chatInputBarVoiceSendAudioTooltip => '녹음 전송';
+  String get chatInputBarVoiceAttachAudioTooltip => '녹음을 첨부 파일로 추가';
 
   @override
   String get chatInputBarVoiceSavingAudio => '오디오 저장 중…';
@@ -5347,13 +5341,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutPageEasterEggButton => '좋아요!';
 
   @override
-  String get aboutPageKelivoSearchUnlocked => '이름 없는 문이 살짝 열렸습니다. 설정에서 찾아보세요.';
+  String get aboutPageRyanSearchUnlocked => '이름 없는 문이 살짝 열렸습니다. 설정에서 찾아보세요.';
 
   @override
-  String get aboutPageKelivoSearchAlreadyUnlocked => '이미 이 문을 열어본 적이 있습니다.';
+  String get aboutPageRyanSearchAlreadyUnlocked => '이미 이 문을 열어본 적이 있습니다.';
 
   @override
-  String get aboutPageAppName => 'Kelivo';
+  String get aboutPageAppName => 'Ryan';
 
   @override
   String get aboutPageAppDescription => '오픈소스 AI 어시스턴트';
@@ -5411,13 +5405,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutPageJoinQQGroup => 'QQ 그룹 참여';
 
   @override
-  String get aboutPageQQGroupOne => 'Kelivo 1그룹';
+  String get aboutPageQQGroupOne => 'Ryan 1그룹';
 
   @override
-  String get aboutPageQQGroupTwo => 'Kelivo 2그룹';
+  String get aboutPageQQGroupTwo => 'Ryan 2그룹';
 
   @override
-  String get aboutPageQQGroupThree => 'Kelivo 3그룹';
+  String get aboutPageQQGroupThree => 'Ryan 3그룹';
 
   @override
   String get aboutPageJoinDiscord => 'Discord에서 참여하기';
@@ -5750,7 +5744,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get desktopShowWindowPinButtonDescription =>
-      '창 고정은 직접 해제하거나 Kelivo를 종료할 때까지 유지되며, 버튼을 숨겨도 계속 적용됩니다.';
+      '창 고정은 직접 해제하거나 Ryan를 종료할 때까지 유지되며, 버튼을 숨겨도 계속 적용됩니다.';
 
   @override
   String get desktopPinWindow => '창을 항상 위에 유지';
@@ -6497,7 +6491,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get settingsShare => 'Kelivo - 오픈 소스 AI 어시스턴트';
+  String get settingsShare => 'Ryan - 오픈 소스 AI 어시스턴트';
 
   @override
   String get searchProviderBingLocalDescription =>
@@ -6728,7 +6722,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '최대 토큰 수는 1024에서 32768 사이여야 합니다.';
 
   @override
-  String get searchServiceNameKelivo => 'Kelivo';
+  String get searchServiceNameRyan => 'Ryan';
 
   @override
   String get searchServicesDialogCountryOptional => '국가/지역 (선택 사항)';
@@ -7007,7 +7001,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthDataSettingsDescription =>
-      '현재 어시스턴트가 일상 대화에서 사용할 수 있는 HealthKit 신호입니다. 스위치는 Kelivo가 읽기를 시도할 수 있는 범위를 제어하며, 실제 접근 권한은 여전히 iOS가 관리합니다.';
+      '현재 어시스턴트가 일상 대화에서 사용할 수 있는 HealthKit 신호입니다. 스위치는 Ryan가 읽기를 시도할 수 있는 범위를 제어하며, 실제 접근 권한은 여전히 iOS가 관리합니다.';
 
   @override
   String healthDataSettingsBadge(int selected, int total) {
@@ -8329,7 +8323,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get legacyMemoryExport => '내보내기';
 
   @override
-  String get legacyMemoryExportTitle => 'Kelivo 레거시 메모리 내보내기';
+  String get legacyMemoryExportTitle => 'Ryan 레거시 메모리 내보내기';
 
   @override
   String legacyMemoryAssistantHeader(String name) {
@@ -8912,7 +8906,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get migrationIntroSubtitle =>
-      'Kelivo가 채팅 기록을 더 빠른 SQLite 데이터베이스로 이전합니다. 데이터 일관성을 유지하기 위해 앱이 열리기 전에 업그레이드가 실행됩니다.';
+      'Ryan가 채팅 기록을 더 빠른 SQLite 데이터베이스로 이전합니다. 데이터 일관성을 유지하기 위해 앱이 열리기 전에 업그레이드가 실행됩니다.';
 
   @override
   String get migrationBackupNote =>
@@ -8956,14 +8950,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get migrationBackingUpSubtitle =>
-      '설정, 채팅 기록, 업로드된 파일, 이미지, 글꼴을 내보내는 중입니다. 완료될 때까지 Kelivo를 열어 두세요.';
+      '설정, 채팅 기록, 업로드된 파일, 이미지, 글꼴을 내보내는 중입니다. 완료될 때까지 Ryan를 열어 두세요.';
 
   @override
   String get migrationMigratingTitle => 'SQLite로 마이그레이션 중';
 
   @override
   String get migrationMigratingSubtitle =>
-      '대용량 기록이 메모리를 과부하시키지 않도록 대화와 메시지를 일괄로 기록하는 중입니다. 마이그레이션이 완료될 때까지 Kelivo를 포그라운드에 유지하세요.';
+      '대용량 기록이 메모리를 과부하시키지 않도록 대화와 메시지를 일괄로 기록하는 중입니다. 마이그레이션이 완료될 때까지 Ryan를 포그라운드에 유지하세요.';
 
   @override
   String migrationBackingUpDetail(String fileName) {
@@ -9022,7 +9016,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get migrationCompleteSubtitle =>
-      '채팅 기록이 이제 SQLite에 저장됩니다. 업그레이드된 앱으로 들어가려면 Kelivo를 다시 시작하세요.';
+      '채팅 기록이 이제 SQLite에 저장됩니다. 업그레이드된 앱으로 들어가려면 Ryan를 다시 시작하세요.';
 
   @override
   String get migrationConversationCount => '대화';
@@ -9040,7 +9034,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get migrationMissingFilesCount => '누락된 파일';
 
   @override
-  String get migrationRestartButton => 'Kelivo 재시작';
+  String get migrationRestartButton => 'Ryan 재시작';
 
   @override
   String get migrationFailedTitle => '마이그레이션 실패';
@@ -9066,7 +9060,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get migrationSkipDialogMessage =>
-      'Kelivo가 빈 채팅 데이터베이스로 시작됩니다. 기존 채팅 기록은 디스크에 남아 있지만(.retired 접미사로 이름 변경) 마이그레이션되지 않으며 앱에 표시되지 않습니다. 나중에 복구하려면 백업 ZIP을 사용하세요.';
+      'Ryan가 빈 채팅 데이터베이스로 시작됩니다. 기존 채팅 기록은 디스크에 남아 있지만(.retired 접미사로 이름 변경) 마이그레이션되지 않으며 앱에 표시되지 않습니다. 나중에 복구하려면 백업 ZIP을 사용하세요.';
 
   @override
   String get migrationSkipDialogCancel => '취소';
@@ -9503,7 +9497,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localSnapshotEnabledSubtitle =>
-      'Kelivo가 이 기기에 데이터베이스 사본을 주기적으로 저장하여 데이터가 단 하나만 존재하지 않도록 합니다.';
+      'Ryan가 이 기기에 데이터베이스 사본을 주기적으로 저장하여 데이터가 단 하나만 존재하지 않도록 합니다.';
 
   @override
   String get localSnapshotIntervalTitle => '주기';
@@ -9612,7 +9606,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localSnapshotCopiesScopeNote =>
-      '로컬 복사본은 이 기기에만 저장됩니다. 앱 내 데이터 손상이나 실수로 인한 삭제는 방지할 수 있지만, 기기 분실이나 Kelivo 제거로 인한 손실은 방지할 수 없습니다. 이를 위해서는 WebDAV 또는 S3 백업을 사용하세요.';
+      '로컬 복사본은 이 기기에만 저장됩니다. 앱 내 데이터 손상이나 실수로 인한 삭제는 방지할 수 있지만, 기기 분실이나 Ryan 제거로 인한 손실은 방지할 수 없습니다. 이를 위해서는 WebDAV 또는 S3 백업을 사용하세요.';
 
   @override
   String get localSnapshotOriginAutomatic => '자동';
@@ -10343,7 +10337,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get workspaceEnvUpToDate => '최신 상태입니다';
 
   @override
-  String get workspaceEnvRestartBanner => '완료하려면 Kelivo를 재시작하세요';
+  String get workspaceEnvRestartBanner => '완료하려면 Ryan를 재시작하세요';
 
   @override
   String get workspaceEnvDetectingMirrors => '가장 빠른 미러 감지 중…';
@@ -10437,7 +10431,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get workspaceEnvRepairRestartBanner =>
-      '제한 시간 내에 샌드박스 복구가 중지되었는지 확인하지 못했습니다. 다시 시도하기 전에 Kelivo를 완전히 종료한 후 다시 여세요. 기존 샌드박스는 유지되었습니다.';
+      '제한 시간 내에 샌드박스 복구가 중지되었는지 확인하지 못했습니다. 다시 시도하기 전에 Ryan를 완전히 종료한 후 다시 여세요. 기존 샌드박스는 유지되었습니다.';
 
   @override
   String get workspaceEnvErrorCancelled => '설치가 취소되었습니다.';
@@ -10464,7 +10458,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get workspaceEnvNativeExplanation =>
-      '데스크톱에서 Kelivo는 Linux 샌드박스 대신 시스템 셸을 사용합니다.';
+      '데스크톱에서 Ryan는 Linux 샌드박스 대신 시스템 셸을 사용합니다.';
 
   @override
   String workspaceEnvNativeShellPath(String path) {
@@ -11375,8 +11369,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get workspaceDesktopFolderMissing => '기존 폴더를 선택하거나 절대 경로를 입력하세요.';
 
   @override
-  String get workspaceDesktopManagedHint =>
-      'Kelivo가 이 프로젝트를 위한 폴더를 생성하고 관리합니다.';
+  String get workspaceDesktopManagedHint => 'Ryan가 이 프로젝트를 위한 폴더를 생성하고 관리합니다.';
 
   @override
   String get workspaceDesktopHostHint => '파일과 명령이 이 컴퓨터에서 실행됩니다.';
@@ -11651,7 +11644,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get workspaceExternalStorageMessage =>
-      '작업 공간과 Shell에서 외부 폴더를 읽고 쓰려면 Android 설정에서 Kelivo의 파일 관리 권한을 허용하세요. Android 11 이상에서는 \'모든 파일 접근 권한\'을 켠 다음, 마운트할 기기 내 폴더를 선택하세요.';
+      '작업 공간과 Shell에서 외부 폴더를 읽고 쓰려면 Android 설정에서 Ryan의 파일 관리 권한을 허용하세요. Android 11 이상에서는 \'모든 파일 접근 권한\'을 켠 다음, 마운트할 기기 내 폴더를 선택하세요.';
 
   @override
   String get workspaceExternalGrantAccess => '권한 허용';
@@ -11873,7 +11866,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backgroundSettingsTitle => '백그라운드 작업';
 
   @override
-  String get backgroundTaskTitle => 'Kelivo 작업';
+  String get backgroundTaskTitle => 'Ryan 작업';
 
   @override
   String get backgroundCompleted => '생성 완료';
@@ -12007,7 +12000,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backgroundOverlayIcon => '플로팅 아이콘';
 
   @override
-  String get backgroundIconDefault => 'Kelivo 아이콘';
+  String get backgroundIconDefault => 'Ryan 아이콘';
 
   @override
   String get backgroundIconImage => '이미지 선택';
@@ -12029,7 +12022,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '배터리 사용을 제한 없이 허용하면 백그라운드 작업이 더 안정적으로 실행됩니다.';
 
   @override
-  String get backgroundAutostart => '자동 시작 및 백그라운드 실행';
+  String get backgroundAutostart => '앱 시작 관리';
 
   @override
   String get backgroundAutostartDetail =>
@@ -12221,7 +12214,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startupRecoverySnapshotBody =>
-      '데이터베이스를 열 수 없더라도 이 기기의 스냅샷을 선택해 대화와 설정을 복구할 수 있습니다. Kelivo를 제거하지 마세요. 제거하면 이 스냅샷도 함께 삭제됩니다.';
+      '데이터베이스를 열 수 없더라도 이 기기의 스냅샷을 선택해 대화와 설정을 복구할 수 있습니다. Ryan를 제거하지 마세요. 제거하면 이 스냅샷도 함께 삭제됩니다.';
 
   @override
   String get startupRecoverySnapshotEmpty =>
@@ -12232,7 +12225,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String startupRecoverySnapshotConfirm(String when) {
-    return '대화와 설정을 $when 스냅샷으로 복구할까요? 이 스냅샷 이후의 변경 사항은 포함되지 않습니다. 기존 첨부 파일과 스냅샷은 유지되며, 복구를 완료하려면 Kelivo가 다시 시작됩니다.';
+    return '대화와 설정을 $when 스냅샷으로 복구할까요? 이 스냅샷 이후의 변경 사항은 포함되지 않습니다. 기존 첨부 파일과 스냅샷은 유지되며, 복구를 완료하려면 Ryan가 다시 시작됩니다.';
   }
 
   @override
@@ -12242,7 +12235,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startupRecoverySnapshotReady =>
-      '스냅샷이 준비되었습니다. 복구를 완료하려면 Kelivo를 다시 시작하세요.';
+      '스냅샷이 준비되었습니다. 복구를 완료하려면 Ryan를 다시 시작하세요.';
 
   @override
   String get scheduledTasksTitle => '예약 작업';
@@ -12315,7 +12308,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scheduledTasksReliability =>
-      '더 안정적인 실행을 위해 배터리 설정에서 Kelivo를 제한 없이 사용하도록 설정하세요. 앱을 강제 중지하면 다시 열 때까지 알람이 취소됩니다. 놓친 실행은 건너뛰며, 작업은 기기 시간대를 따릅니다.';
+      '더 안정적인 실행을 위해 배터리 설정에서 Ryan를 제한 없이 사용하도록 설정하세요. 앱을 강제 중지하면 다시 열 때까지 알람이 취소됩니다. 놓친 실행은 건너뛰며, 작업은 기기 시간대를 따릅니다.';
 
   @override
   String get scheduledTasksExecutionDetail =>
@@ -12496,7 +12489,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scheduledTasksDesktopReliability =>
-      '작업은 Kelivo가 실행 중일 때만 실행되며, 최소화되거나 시스템 트레이에 있을 때도 포함됩니다. 앱 종료 또는 컴퓨터 절전 중 놓친 시간은 건너뜁니다. Kelivo는 자동으로 시작되지 않습니다.';
+      '작업은 Ryan가 실행 중일 때만 실행되며, 최소화되거나 시스템 트레이에 있을 때도 포함됩니다. 앱 종료 또는 컴퓨터 절전 중 놓친 시간은 건너뜁니다. Ryan는 자동으로 시작되지 않습니다.';
 
   @override
   String get scheduledTasksDesktopExecutionDetail =>
@@ -12875,7 +12868,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scheduledTasksIOSDetail =>
-      'iOS 백그라운드 제한으로 인해 Kelivo는 지정된 시간에 자동으로 깨어나 모델을 실행할 수 없습니다. 대신 앱이 실행될 수 있을 때 콘텐츠를 미리 준비하고, 시스템이 예정된 시간에 알림을 표시합니다. 다음 한 번의 결과만 준비됩니다. 앱을 나간 후에는 준비가 완료되지 않을 수 있으며, 이후 작업은 Kelivo를 다시 열어야 준비됩니다.';
+      'iOS 백그라운드 제한으로 인해 Ryan는 지정된 시간에 자동으로 깨어나 모델을 실행할 수 없습니다. 대신 앱이 실행될 수 있을 때 콘텐츠를 미리 준비하고, 시스템이 예정된 시간에 알림을 표시합니다. 다음 한 번의 결과만 준비됩니다. 앱을 나간 후에는 준비가 완료되지 않을 수 있으며, 이후 작업은 Ryan를 다시 열어야 준비됩니다.';
 
   @override
   String get scheduledTasksContextPolicy => '대화 컨텍스트';
@@ -12939,8 +12932,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scheduledTasksCancelled => '취소됨';
 
   @override
-  String get scheduledTasksReminderBody =>
-      '예약된 작업 시간이 되었습니다. Kelivo를 열어 계속하세요.';
+  String get scheduledTasksReminderBody => '예약된 작업 시간이 되었습니다. Ryan를 열어 계속하세요.';
 
   @override
   String get scheduledTasksResultBody => '예약된 작업 결과가 준비되었습니다.';
@@ -12954,7 +12946,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scheduledTasksAllowPreparationTip =>
-      'Kelivo가 실행될 수 있을 때 다음 작업 결과를 미리 생성하며, 만료 전에는 채팅에 표시되지 않습니다. 텍스트만 사용하고 도구, 첨부 파일 또는 사용자 지정 요청 본문은 사용하지 않습니다. 모델 호출로 비용이 발생할 수 있습니다.';
+      'Ryan가 실행될 수 있을 때 다음 작업 결과를 미리 생성하며, 만료 전에는 채팅에 표시되지 않습니다. 텍스트만 사용하고 도구, 첨부 파일 또는 사용자 지정 요청 본문은 사용하지 않습니다. 모델 호출로 비용이 발생할 수 있습니다.';
 
   @override
   String get scheduledTasksContextPolicyTip =>
@@ -12962,7 +12954,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scheduledTasksPreparationWindowTip =>
-      '작업 시간 전 최대 24시간까지 준비를 시작할 수 있습니다. 예를 들어 다음 날 아침 알림이라면 전날 정오에 Kelivo를 열었을 때 준비할 기회가 생깁니다. 시간이 길수록 준비 기회는 많아지지만 내용이 더 일찍 오래될 수 있습니다. 작업 시간을 변경하지 않으며 백그라운드 정기 실행을 보장하지도 않습니다. 「지금 준비」는 이 자동 대기 시간과 모든 시도 제한을 우회합니다.';
+      '작업 시간 전 최대 24시간까지 준비를 시작할 수 있습니다. 예를 들어 다음 날 아침 알림이라면 전날 정오에 Ryan를 열었을 때 준비할 기회가 생깁니다. 시간이 길수록 준비 기회는 많아지지만 내용이 더 일찍 오래될 수 있습니다. 작업 시간을 변경하지 않으며 백그라운드 정기 실행을 보장하지도 않습니다. 「지금 준비」는 이 자동 대기 시간과 모든 시도 제한을 우회합니다.';
 
   @override
   String get scheduledTasksPreparationAttemptsTip =>
@@ -12974,7 +12966,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get scheduledTasksUnavailableTip =>
-      '사용 가능한 준비 결과가 없고 작업 시간에 작업을 실행할 수 없으면 알림을 보내거나 이번 회차를 건너뜁니다. 알림에는 모델이 생성한 답변이 포함되지 않으며 알림이 활성화되어 있어야 합니다. 작업 시간에 Kelivo가 열려 있으면 그때 작업을 실행할 수 있습니다.';
+      '사용 가능한 준비 결과가 없고 작업 시간에 작업을 실행할 수 없으면 알림을 보내거나 이번 회차를 건너뜁니다. 알림에는 모델이 생성한 답변이 포함되지 않으며 알림이 활성화되어 있어야 합니다. 작업 시간에 Ryan가 열려 있으면 그때 작업을 실행할 수 있습니다.';
 
   @override
   String get scheduledTasksNotifyTip =>
@@ -13157,14 +13149,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get phoneControlAssistantHint =>
-      '두 가지 권한이 모두 필요합니다: 시스템 접근성 설정에서 Kelivo 휴대폰 제어를 활성화한 다음, 어시스턴트의 로컬 도구에서 휴대폰 제어를 활성화하세요(대화 도구 메뉴에서도 가능). 각 어시스턴트는 개별적으로 구성됩니다. 작업을 실행하는 동안 휴대폰 잠금을 해제해 두세요.';
+      '두 가지 권한이 모두 필요합니다: 시스템 접근성 설정에서 Ryan 휴대폰 제어를 활성화한 다음, 어시스턴트의 로컬 도구에서 휴대폰 제어를 활성화하세요(대화 도구 메뉴에서도 가능). 각 어시스턴트는 개별적으로 구성됩니다. 작업을 실행하는 동안 휴대폰 잠금을 해제해 두세요.';
 
   @override
   String get phoneControlRestrictedTitle => '접근성 스위치를 사용할 수 없나요?';
 
   @override
   String get phoneControlRestrictedHint =>
-      '일부 다운로드한 APK의 경우 Android에서 먼저 앱 정보 메뉴에서 \'제한된 설정 허용\'이 필요합니다. 탭하여 Kelivo 앱 정보를 연 다음 접근성 설정으로 돌아오세요.';
+      '일부 다운로드한 APK의 경우 Android에서 먼저 앱 정보 메뉴에서 \'제한된 설정 허용\'이 필요합니다. 탭하여 Ryan 앱 정보를 연 다음 접근성 설정으로 돌아오세요.';
 
   @override
   String get phoneControlEnableAssistant => '이 어시스턴트가 휴대폰 제어를 사용하도록 허용';
@@ -13359,7 +13351,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recoveryMissingDataBody =>
-      'Kelivo가 현재 채팅 데이터베이스를 찾지 못했습니다. 로딩을 일시 중지했으며 빈 데이터베이스를 새로 만들지 않았습니다. 아래에서 이전 사본을 찾아볼 것이며, 기존 파일은 유지됩니다.';
+      'Ryan가 현재 채팅 데이터베이스를 찾지 못했습니다. 로딩을 일시 중지했으며 빈 데이터베이스를 새로 만들지 않았습니다. 아래에서 이전 사본을 찾아볼 것이며, 기존 파일은 유지됩니다.';
 
   @override
   String get recoveryEmptyDataTitle => '현재 채팅 기록이 비어 있습니다';
@@ -13401,7 +13393,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recoveryStorageFailureBody =>
-      '데이터 업데이트를 완료하지 못했습니다. 원본 데이터는 유지되었습니다. Kelivo를 다시 열거나 아래에서 로컬 사본을 선택해 복구해 보세요.';
+      '데이터 업데이트를 완료하지 못했습니다. 원본 데이터는 유지되었습니다. Ryan를 다시 열거나 아래에서 로컬 사본을 선택해 복구해 보세요.';
 
   @override
   String get recoveryProtectingTitle => '채팅 데이터베이스 보호 중';
@@ -13426,7 +13418,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recoveryStorageInsufficientSpaceBody =>
-      '데이터를 안전하게 준비하기에 저장 공간이 부족합니다. 시스템 설정에서 공간을 확보한 뒤 Kelivo를 다시 열거나 아래 사본을 다시 확인하세요. Kelivo를 설치된 상태로 두고 데이터와 로컬 사본을 그대로 유지하세요.';
+      '데이터를 안전하게 준비하기에 저장 공간이 부족합니다. 시스템 설정에서 공간을 확보한 뒤 Ryan를 다시 열거나 아래 사본을 다시 확인하세요. Ryan를 설치된 상태로 두고 데이터와 로컬 사본을 그대로 유지하세요.';
 
   @override
   String get migrationFreshStartTitle => '새로 시작할 준비가 되었습니다';
@@ -13508,7 +13500,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupEncryptionUnsupported =>
-      '이 암호화된 백업을 사용하려면 더 새로운 버전의 Kelivo가 필요합니다.';
+      '이 암호화된 백업을 사용하려면 더 새로운 버전의 Ryan가 필요합니다.';
 
   @override
   String get backupProgressEncrypting => '백업 암호화 중';
@@ -13671,7 +13663,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get browserRestoreTabs => '탭 복원';
 
   @override
-  String get browserRestoreTabsDescription => 'Kelivo를 시작할 때 탭을 다시 엽니다.';
+  String get browserRestoreTabsDescription => 'Ryan를 시작할 때 탭을 다시 엽니다.';
 
   @override
   String get browserSaveHistory => '방문 기록 저장';
@@ -15401,7 +15393,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '아래 디렉터리의 유지된 사본을 제거할까요? 현재 디렉터리의 데이터는 유지되며, 이동 후 변경된 파일은 삭제되지 않습니다.';
 
   @override
-  String get dataDirectoryMoving => '데이터 이동 및 검증 중… Kelivo를 열어 두세요.';
+  String get dataDirectoryMoving => '데이터 이동 및 검증 중… Ryan를 열어 두세요.';
 
   @override
   String get dataDirectoryStartupFailed => '데이터 디렉터리를 열 수 없습니다';
@@ -15445,7 +15437,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dataDirectoryGenericError =>
-      '작업을 완료하지 못했습니다. 디스크 여유 공간, 폴더 권한, 다른 Kelivo 프로세스 실행 여부를 확인한 후 다시 시도하세요. 기존 데이터는 보관되었습니다.';
+      '작업을 완료하지 못했습니다. 디스크 여유 공간, 폴더 권한, 다른 Ryan 프로세스 실행 여부를 확인한 후 다시 시도하세요. 기존 데이터는 보관되었습니다.';
 
   @override
   String get dataDirectoryCancelHint =>
@@ -15690,7 +15682,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recoveryGuideBody =>
-      'Kelivo가 데이터 로드를 일시 중지했습니다. 로컬 사본을 찾아 복구할 항목을 선택할 수 있도록 합니다. 기존 파일은 유지됩니다.';
+      'Ryan가 데이터 로드를 일시 중지했습니다. 로컬 사본을 찾아 복구할 항목을 선택할 수 있도록 합니다. 기존 파일은 유지됩니다.';
 
   @override
   String get recoverySpaceTitle => '약간의 여유 공간이 필요합니다';
@@ -15711,7 +15703,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recoveryRestoreRetryBody =>
-      '복구를 완료하지 못했습니다. 선택한 사본은 유지되었습니다. 로컬 사본을 다시 확인하거나 Kelivo를 다시 열어 계속하세요.';
+      '복구를 완료하지 못했습니다. 선택한 사본은 유지되었습니다. 로컬 사본을 다시 확인하거나 Ryan를 다시 열어 계속하세요.';
 
   @override
   String recoverySpaceAmount(String required, String available) {
@@ -15720,7 +15712,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get recoveryCopiesNeedUpdate =>
-      '일부 사본은 최신 버전의 Kelivo에서 생성되었습니다. 해당 사본을 복구하려면 Kelivo를 업데이트하세요. 이 사본들은 유지되었습니다.';
+      '일부 사본은 최신 버전의 Ryan에서 생성되었습니다. 해당 사본을 복구하려면 Ryan를 업데이트하세요. 이 사본들은 유지되었습니다.';
 
   @override
   String get imageContextAllowRecall => '모델이 이미지를 다시 불러오도록 허용';
@@ -16373,22 +16365,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String requestBudgetSingleError(int index, String actual, String limit) {
-    return 'Kelivo 로컬 사전 검사: 이미지 $index의 인코딩 크기가 $actual로 단일 이미지 한도 $limit을(를) 초과했습니다.';
+    return 'Ryan 로컬 사전 검사: 이미지 $index의 인코딩 크기가 $actual로 단일 이미지 한도 $limit을(를) 초과했습니다.';
   }
 
   @override
   String requestBudgetTotalError(String actual, String limit) {
-    return 'Kelivo 로컬 사전 검사: 인코딩된 이미지 합계가 $actual로 이미지 예산 $limit을(를) 초과했습니다.';
+    return 'Ryan 로컬 사전 검사: 인코딩된 이미지 합계가 $actual로 이미지 예산 $limit을(를) 초과했습니다.';
   }
 
   @override
   String requestBudgetCountError(String actual, int limit) {
-    return 'Kelivo 로컬 사전 검사: 요청에 이미지가 $actual개 포함되어 한도 $limit개를 초과했습니다.';
+    return 'Ryan 로컬 사전 검사: 요청에 이미지가 $actual개 포함되어 한도 $limit개를 초과했습니다.';
   }
 
   @override
   String requestBudgetBodyError(String actual, String limit) {
-    return 'Kelivo 로컬 사전 검사: 전체 요청 본문이 $actual로 요청 본문 예산 $limit을(를) 초과했습니다.';
+    return 'Ryan 로컬 사전 검사: 전체 요청 본문이 $actual로 요청 본문 예산 $limit을(를) 초과했습니다.';
   }
 
   @override
@@ -16940,14 +16932,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get desktopAutostartTitle => '시작 시 실행';
 
   @override
-  String get desktopAutostartDescription => '이 컴퓨터에 로그인하면 Kelivo를 시작합니다.';
+  String get desktopAutostartDescription => '이 컴퓨터에 로그인하면 Ryan를 시작합니다.';
 
   @override
   String get desktopAutostartHiddenTitle => '자동 시작 시 트레이로 숨기기';
 
   @override
   String get desktopAutostartHiddenDescription =>
-      '시작 시 실행과 트레이 아이콘이 필요합니다. Kelivo를 직접 열면 창이 계속 표시됩니다.';
+      '시작 시 실행과 트레이 아이콘이 필요합니다. Ryan를 직접 열면 창이 계속 표시됩니다.';
 
   @override
   String get desktopAutostartUnsupported => '시작 시 실행은 macOS 13 이상이 필요합니다.';
@@ -17054,7 +17046,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storageAttachmentImageCopiesPending =>
-      '이미지가 삭제되었습니다. Kelivo가 대화 사본 정리를 다시 시도합니다.';
+      '이미지가 삭제되었습니다. Ryan가 대화 사본 정리를 다시 시도합니다.';
 
   @override
   String get storageAttachmentImageFrozen =>
@@ -17352,7 +17344,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupAutoEnableHint =>
-      '예정된 시각이 되면 앱이 포그라운드에 있을 때 Kelivo가 백업합니다. 앱이 닫히거나 종료되면 백업이 계속 실행되지 않으며 이어서 진행되지도 않습니다. 앱을 다시 열었을 때 아직 예정 시각이 지났다면 전체 백업을 한 번만 실행합니다.';
+      '예정된 시각이 되면 앱이 포그라운드에 있을 때 Ryan가 백업합니다. 앱이 닫히거나 종료되면 백업이 계속 실행되지 않으며 이어서 진행되지도 않습니다. 앱을 다시 열었을 때 아직 예정 시각이 지났다면 전체 백업을 한 번만 실행합니다.';
 
   @override
   String get backupAutoDestinationTitle => '자동 백업 위치';
@@ -17401,11 +17393,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupAutoLocalDirUnavailable =>
-      '선택한 폴더에 쓸 수 없습니다. 폴더가 여전히 사용 가능한지 확인하거나 다른 폴더를 선택하세요. Kelivo는 저장된 위치를 임의로 변경하지 않습니다.';
+      '선택한 폴더에 쓸 수 없습니다. 폴더가 여전히 사용 가능한지 확인하거나 다른 폴더를 선택하세요. Ryan는 저장된 위치를 임의로 변경하지 않습니다.';
 
   @override
   String get backupAutoLocalDirPermission =>
-      '선택한 폴더에 쓸 권한이 없습니다. 폴더를 다시 선택하세요. Kelivo는 저장된 위치를 임의로 변경하지 않습니다.';
+      '선택한 폴더에 쓸 권한이 없습니다. 폴더를 다시 선택하세요. Ryan는 저장된 위치를 임의로 변경하지 않습니다.';
 
   @override
   String get backupAutoLocalDirFull =>
@@ -17413,7 +17405,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupAutoLocalBookmarkLost =>
-      'Kelivo가 선택한 폴더에 접근할 수 없습니다. 폴더를 다시 선택하세요. 저장된 위치는 자동으로 변경되지 않습니다.';
+      'Ryan가 선택한 폴더에 접근할 수 없습니다. 폴더를 다시 선택하세요. 저장된 위치는 자동으로 변경되지 않습니다.';
 
   @override
   String get backupAutoNextTitle => '다음 자동 백업';
@@ -17437,7 +17429,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupAutoKeychainUnavailable =>
-      'Kelivo가 백업 비밀번호를 위해 시스템 키체인에 접근할 수 없습니다. 수동으로 백업할 수는 있습니다.';
+      'Ryan가 백업 비밀번호를 위해 시스템 키체인에 접근할 수 없습니다. 수동으로 백업할 수는 있습니다.';
 
   @override
   String get backupAutoSucceeded => '자동 백업 완료';
@@ -17476,14 +17468,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get backupMacKeychainNeedsUnlock =>
-      'macOS에서 로그인 키체인을 잠금 해제하지 못했습니다. 키체인 접근을 열어 \'로그인\'을 잠금 해제한 후 Kelivo에서 다시 시도하세요.';
+      'macOS에서 로그인 키체인을 잠금 해제하지 못했습니다. 키체인 접근을 열어 \'로그인\'을 잠금 해제한 후 Ryan에서 다시 시도하세요.';
 
   @override
   String get backupMacOpenKeychainAccess => '키체인 접근 열기';
 
   @override
   String get backupMacKeychainAccessDenied =>
-      'macOS에서 백업 비밀번호 접근이 거부되었습니다. 시스템 프롬프트가 나타나면 Kelivo의 접근을 허용해 주세요. 키체인 접근에서 기본 키체인과 비밀번호 항목의 권한을 확인할 수도 있습니다.';
+      'macOS에서 백업 비밀번호 접근이 거부되었습니다. 시스템 프롬프트가 나타나면 Ryan의 접근을 허용해 주세요. 키체인 접근에서 기본 키체인과 비밀번호 항목의 권한을 확인할 수도 있습니다.';
 
   @override
   String get worldBookGroupActions => '그룹 작업';
@@ -17544,6 +17536,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sidebarSettingsTitle => '사이드바';
+
+  @override
+  String get sidebarConfirmSwipeDelete => '왼쪽으로 밀어 삭제하기 전에 확인';
 
   @override
   String get sidebarCustomize => '사이드바 사용자 지정';
@@ -17970,11 +17965,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get creationModelKnown =>
-      '기본값은 Kelivo에 내장된 모델 데이터에서 가져옵니다. 변경 사항은 이 모델에만 적용됩니다.';
+      '기본값은 Ryan에 내장된 모델 데이터에서 가져옵니다. 변경 사항은 이 모델에만 적용됩니다.';
 
   @override
   String get creationModelUnknown =>
-      'Kelivo에 이 모델의 정보가 없어 일반적인 매개변수로 채웠습니다. 공급자 문서를 참고하여 수정할 수 있습니다.';
+      'Ryan에 이 모델의 정보가 없어 일반적인 매개변수로 채웠습니다. 공급자 문서를 참고하여 수정할 수 있습니다.';
 
   @override
   String get creationMaxPerRequest => '요청당 최대 생성 수';
@@ -18945,7 +18940,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appUpdateManualMac =>
-      '다운로드한 디스크 이미지를 열고 Kelivo를 응용 프로그램 폴더로 드래그하세요.';
+      '다운로드한 디스크 이미지를 열고 Ryan를 응용 프로그램 폴더로 드래그하세요.';
 
   @override
   String get appUpdateManualDesktop => '다운로드한 패키지를 열어 이 업데이트 설치를 완료하세요.';
@@ -18959,18 +18954,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get appUpdateReopen => 'Kelivo가 자동으로 다시 열립니다';
+  String get appUpdateReopen => 'Ryan가 자동으로 다시 열립니다';
 
   @override
   String get appUpdateAndroidHint =>
-      '메시지가 표시되면 패키지 설치 프로그램을 선택하세요. 설치하는 동안 Kelivo가 종료됩니다. 설치가 완료되면 열기를 눌러 대화로 돌아오세요.';
+      '메시지가 표시되면 패키지 설치 프로그램을 선택하세요. 설치하는 동안 Ryan가 종료됩니다. 설치가 완료되면 열기를 눌러 대화로 돌아오세요.';
 
   @override
-  String get appUpdatePermission => 'Kelivo의 업데이트 설치 허용';
+  String get appUpdatePermission => 'Ryan의 업데이트 설치 허용';
 
   @override
   String get appUpdatePermissionHint =>
-      'Android에서 Kelivo가 자체 업데이트를 설치하려면 “알 수 없는 앱 설치” 권한이 필요합니다.';
+      'Android에서 Ryan가 자체 업데이트를 설치하려면 “알 수 없는 앱 설치” 권한이 필요합니다.';
 
   @override
   String get appUpdatePermissionOpen => '설정 열기';
@@ -18991,7 +18986,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appUpdateBusyHint =>
-      '지금 다시 시작하면 답변이 중단됩니다. 답변이 끝날 때까지 기다린 후 Kelivo가 자동으로 다시 시작하고 업데이트할 수 있습니다.';
+      '지금 다시 시작하면 답변이 중단됩니다. 답변이 끝날 때까지 기다린 후 Ryan가 자동으로 다시 시작하고 업데이트할 수 있습니다.';
 
   @override
   String get appUpdateRestartNow => '그래도 다시 시작';
@@ -19012,7 +19007,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String appUpdateNotes(String version) {
-    return 'Kelivo $version의 새로운 기능';
+    return 'Ryan $version의 새로운 기능';
   }
 
   @override
@@ -19041,7 +19036,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appUpdateManualLinux =>
-      '폴더를 열고 새 AppImage를 Kelivo를 보관하는 쓰기 가능한 위치로 옮긴 후, 그곳에서 실행하세요.';
+      '폴더를 열고 새 AppImage를 Ryan를 보관하는 쓰기 가능한 위치로 옮긴 후, 그곳에서 실행하세요.';
 
   @override
   String get appUpdateOpenFolder => '폴더 열기';
@@ -19196,7 +19191,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get featureHelpProtocol =>
-      '프로토콜은 Kelivo가 제공업체와 통신하는 방식입니다. 제공업체가 형식을 지정하지 않았다면 자동을 선택하세요.';
+      '프로토콜은 Ryan가 제공업체와 통신하는 방식입니다. 제공업체가 형식을 지정하지 않았다면 자동을 선택하세요.';
 
   @override
   String get featureHelpSampling => '답변을 일정하게 유지할지, 매번 더 다양하게 만들지 정합니다.';
@@ -19206,7 +19201,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '일부 제공업체는 다음 메시지와 함께 모델의 이전 사고 과정도 받아야 합니다.';
 
   @override
-  String get featureHelpPricing => '제공업체 요금을 입력하면 Kelivo가 대화 비용을 계산해 줍니다.';
+  String get featureHelpPricing => '제공업체 요금을 입력하면 Ryan가 대화 비용을 계산해 줍니다.';
 
   @override
   String get featureHelpCustomRequest =>
@@ -19230,16 +19225,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get featureHelpApiKey => '제공업체에서 받은 API 키를 붙여넣고 비밀번호처럼 보관하세요.';
 
   @override
-  String get featureHelpRequestBudget => 'Kelivo가 한 번에 보낼 이미지 수와 데이터 크기를 정합니다.';
+  String get featureHelpRequestBudget => 'Ryan가 한 번에 보낼 이미지 수와 데이터 크기를 정합니다.';
 
   @override
   String get featureHelpImageContext => '답변할 때 모델이 이 채팅에서 볼 수 있는 사진을 선택합니다.';
 
   @override
   String get chatComposerModel => '모델';
-
-  @override
-  String get chatComposerMoreTools => '채팅 도구 더 보기';
 
   @override
   String get chatComposerAttachments => '첨부';
@@ -19336,12 +19328,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get creationFalMergedCatalogHint =>
       '＋를 눌러 fal 모델을 보거나 엔드포인트 ID를 입력하세요.';
-
-  @override
-  String get ryanWelcomeTitle => '오늘은 무슨 이야기를 나눌까요?';
-
-  @override
-  String get ryanWelcomeHint => '질문하거나 파일을 첨부하고, 이미지나 동영상도 만들어 보세요.';
 
   @override
   String get ryanWelcomeInput => 'Ryan에게 묻기';
@@ -19516,6 +19502,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ryanVoiceUse => '저장하고 사용';
 
   @override
+  String get ryanVoiceUseBundled => '사용';
+
+  @override
   String get ryanVoicePreviewFailed => '미리 듣기 실패. MiMo 키와 서비스 주소를 확인하세요.';
 
   @override
@@ -19677,6 +19666,16 @@ class AppLocalizationsKo extends AppLocalizations {
       '이미지를 편집하거나 참조 이미지로 생성할 때 사용해요. 자동으로 설정하면 호환 모델을 선택해요.';
 
   @override
+  String get automaticChatMediaTitle => '이미지와 동영상 자동 생성';
+
+  @override
+  String get automaticChatMediaHint =>
+      '채팅 모델이 프롬프트를 작성하고 기본 이미지 또는 동영상 모델을 호출하여 이 채팅에 결과를 표시합니다.';
+
+  @override
+  String get automaticChatMediaInherit => '전역 설정 따르기';
+
+  @override
   String get automaticToolsTitle => '자동 도구 선택';
 
   @override
@@ -19691,9 +19690,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get automaticToolsSelectedFilesHint =>
       '모델이 필요할 때 이 메시지에 첨부한 파일을 읽습니다.';
-
-  @override
-  String get ryanThinkingDepth => '사고 깊이';
 
   @override
   String get ryanConversationSettings => '대화 설정';
@@ -19728,7 +19724,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ryanPersonalization => '개인 설정';
 
   @override
-  String get ryanBubbleBackground => '채팅 말풍선 배경';
+  String get ryanBubbleBackground => '말풍선 설정';
 
   @override
   String get ryanBubbleBackgroundReset => '채팅 말풍선 배경을 초기화할까요?';
@@ -19758,7 +19754,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ryanConversationAssistantBubble => '어시스턴트 말풍선';
 
   @override
-  String get ryanConversationPersona => '어시스턴트 캐릭터 설정';
+  String get ryanConversationPersona => '설정';
 
   @override
   String get ryanConversationPersonaHint => '이 대화에서 어시스턴트가 맡을 역할과 말투를 적어 주세요.';
@@ -19811,7 +19807,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themePaletteEveningGold => '저녁 금빛';
 
   @override
-  String get creationClearWorkbench => '작업대 비우기';
+  String get creationClearWorkbench => '작업대 정리';
 
   @override
   String get ryanBubbleTexture => '질감';
@@ -19872,4 +19868,117 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ryanAvatarHistoryEmpty => '이전 아바타가 없습니다';
+
+  @override
+  String get ryanWelcomeLateNight => '밤이 깊었네요.';
+
+  @override
+  String get ryanWelcomeMorning => '좋은 아침이에요.';
+
+  @override
+  String get ryanWelcomeAfternoon => '좋은 오후예요.';
+
+  @override
+  String get ryanWelcomeEvening => '좋은 저녁이에요.';
+
+  @override
+  String get ryanWelcomeQuoteWrite => '적어 보면, 내가 무슨 생각을 하는지 더 또렷해져요.';
+
+  @override
+  String get backgroundAutostartManual =>
+      '시스템 설정에서 ‘앱 시작 관리’ 또는 ‘자동 시작’을 검색한 후 이 앱을 찾으세요.';
+
+  @override
+  String get ryanWelcomeQuoteUncertainty => '모른다는 사실을 인정하는 데서 이해가 시작돼요.';
+
+  @override
+  String get ryanWelcomeQuoteAssumptions => '어떤 답은 질문의 전제 속에 숨어 있어요.';
+
+  @override
+  String get ryanWelcomeQuoteTime => '생각에는 시간을 주고, 자신에게도 조금 여유를 남겨요.';
+
+  @override
+  String get ryanWelcomeQuotePerspective => '어떤 관점이든 보이는 것이 있고 놓치는 것도 있어요.';
+
+  @override
+  String get creationReferenceGallery => '갤러리';
+
+  @override
+  String get creationReferenceRecent => '최근';
+
+  @override
+  String get ryanVoiceBuiltIn => '내장 음성';
+
+  @override
+  String get ryanVoiceMale => '남성 음성';
+
+  @override
+  String get ryanVoiceFemale => '여성 음성';
+
+  @override
+  String get ryanVoiceYouthful => '젊고 경쾌한';
+
+  @override
+  String get ryanVoiceClear => '젊고 또렷한';
+
+  @override
+  String get ryanVoiceLively => '밝고 활기찬 성인';
+
+  @override
+  String get ryanVoiceSteady => '성숙하고 안정적인';
+
+  @override
+  String get ryanVoiceMellow => '연륜이 느껴지는 느긋한';
+
+  @override
+  String get ryanVoiceAdvancedSettings => '추가 설정';
+
+  @override
+  String get ryanConversationAiName => 'AI 별명';
+
+  @override
+  String get ryanConversationShowModel => '모델 표시';
+
+  @override
+  String get ryanThemePalette => '색상 팔레트';
+
+  @override
+  String get ryanInterfaceGradientOriginHint => '미리 보기를 눌러 그라데이션의 시작점을 지정하세요.';
+
+  @override
+  String get ryanPersonalTheme => '개인 테마';
+
+  @override
+  String get ryanSystemWallpaper => '화면 배경';
+
+  @override
+  String get ryanPersonalizationReset => '기본 모양 복원';
+
+  @override
+  String get ryanPersonalizationResetDescription =>
+      '채팅 배경, 말풍선, 글꼴, 글자색, 아바타 표시, 화면 모양을 기본값으로 복원합니다. 개별 채팅 설정은 유지됩니다.';
+
+  @override
+  String get ryanInterfaceSectionColor => '섹션 카드 색상';
+
+  @override
+  String get ryanDisplayReset => '화면 설정 초기화';
+
+  @override
+  String get ryanDisplayResetDone => '화면 설정을 기본값으로 복원했어요';
+
+  @override
+  String get ryanDisplayResetFailed => '화면 설정을 초기화하지 못했어요';
+
+  @override
+  String get ryanFontSize => '글자 크기';
+
+  @override
+  String get creationSaveArticle => '작품에 저장';
+
+  @override
+  String get creationArticleSaved => '작품에 저장했습니다';
+
+  @override
+  String get creationUntitledArticle => '제목 없는 글';
 }

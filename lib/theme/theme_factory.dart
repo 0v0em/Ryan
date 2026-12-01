@@ -1,12 +1,12 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 import 'app_heading_style.dart';
 import '../core/app_brand.dart';
 import '../utils/platform_utils.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/theme/surface_ladder.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/surface_ladder.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
 

@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -46,7 +47,7 @@ Future<T?> showReasoningPickerSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
 }) {
-  return showModalBottomSheet<T>(
+  return showFloatingPanel<T>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

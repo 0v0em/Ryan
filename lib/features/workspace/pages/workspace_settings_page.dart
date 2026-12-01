@@ -1,23 +1,23 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/features/workspace/pages/workspaces_page.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_labels.dart';
-import 'package:Kelivo/features/workspace/workspace_navigation.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/features/workspace/workspace_layout.dart';
-import 'package:Kelivo/shared/widgets/ios_settings_rows.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/shared/widgets/feature_help_button.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/utils/platform_utils.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/features/workspace/pages/workspaces_page.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_labels.dart';
+import 'package:ryan/features/workspace/workspace_navigation.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/features/workspace/workspace_layout.dart';
+import 'package:ryan/shared/widgets/ios_settings_rows.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/shared/widgets/feature_help_button.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/utils/platform_utils.dart';
 
 /// Mobile settings hub for workspaces and the sandbox environment.
 class WorkspaceSettingsPage extends StatefulWidget {

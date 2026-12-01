@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../database/app_database.dart';
 import '../../database/media_repository.dart';
 import '../../models/media_creation.dart';
@@ -82,7 +82,7 @@ class MediaGenerationRunner extends ChangeNotifier {
   Future<void> _initialize() async {
     final interrupted = await repository.markInterrupted();
     for (final id in interrupted) {
-      if (!KelivoFileUri.isGenerationId(id)) continue;
+      if (!RyanFileUri.isGenerationId(id)) continue;
       try {
         final batch = await repository.batch(id);
         final items = await repository.itemsForBatch(id);
@@ -147,6 +147,9 @@ class MediaGenerationRunner extends ChangeNotifier {
         !provider.enabledModels.contains(request.modelId) ||
         request.count < 1 ||
         request.count > maxCount ||
+        (request.mode == MediaMode.image &&
+            request.resolution != null &&
+            !caps.resolutions.contains(request.resolution)) ||
         (caps.requiresPrompt && request.prompt.trim().isEmpty) ||
         (!caps.ratiosFor(request.resolution).contains(request.aspectRatio) &&
             !(request.mode == MediaMode.video &&

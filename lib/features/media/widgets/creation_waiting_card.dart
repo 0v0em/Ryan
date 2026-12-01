@@ -49,6 +49,27 @@ int creationFakeProgress(Duration elapsed) {
   return 90;
 }
 
+class CreationWaitingPlayback extends InheritedWidget {
+  const CreationWaitingPlayback({
+    super.key,
+    required this.elapsed,
+    required this.playing,
+    required this.onToggle,
+    required super.child,
+  });
+
+  final ValueListenable<double> elapsed;
+  final bool playing;
+  final VoidCallback onToggle;
+
+  static CreationWaitingPlayback? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CreationWaitingPlayback>();
+
+  @override
+  bool updateShouldNotify(CreationWaitingPlayback oldWidget) =>
+      playing != oldWidget.playing || elapsed != oldWidget.elapsed;
+}
+
 class CreationWaitingCard extends StatefulWidget {
   const CreationWaitingCard({
     super.key,
@@ -102,6 +123,7 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
   bool _draggingPaddle = false;
   bool _registered = false;
   bool _foreground = true;
+  CreationWaitingPlayback? _playback;
   Uint8List? _preview;
   int _previewRevision = 0;
 
@@ -128,7 +150,6 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
     super.initState();
     _decodePreview();
     _focus.addListener(_focusChanged);
-    _syncRegistration();
   }
 
   @override
@@ -143,6 +164,8 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _playback = CreationWaitingPlayback.maybeOf(context);
+    _syncRegistration();
     _tickerMode = TickerMode.valuesOf(context).enabled;
     if (widget.result != null && MediaQuery.disableAnimationsOf(context)) {
       _previewRevision++;
@@ -223,7 +246,7 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
           binding.lifecycleState == null ||
           binding.lifecycleState == AppLifecycleState.resumed;
       binding.addObserver(this);
-      _WaitingGameCards.add(this);
+      if (_playback == null) _WaitingGameCards.add(this);
     } else {
       binding.removeObserver(this);
       _WaitingGameCards.remove(this);
@@ -531,11 +554,14 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
         ),
       );
     }
-    _gamePreference = context
-        .select<MediaCreationController?, CreationWaitGame>(
-          (controller) =>
-              controller?.waitGame ?? MediaCreationController.defaultWaitGame,
-        );
+    final playback = _playback;
+    if (playback == null) {
+      _gamePreference = context
+          .select<MediaCreationController?, CreationWaitGame>(
+            (controller) =>
+                controller?.waitGame ?? MediaCreationController.defaultWaitGame,
+          );
+    }
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final started = widget.batch.startedAt;
@@ -558,7 +584,7 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
     final radius = BorderRadius.circular(
       ResponsiveHelper.isDesktop(context) ? 16 : 14,
     );
-    return VisibilityDetector(
+    final card = VisibilityDetector(
       key: _visibilityKey,
       onVisibilityChanged: _visibilityChanged,
       child: DecoratedBox(
@@ -590,7 +616,16 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
                               narrow ? 8 : 10,
                             )
                           : const EdgeInsets.all(12),
-                      child: _board(context, percent, animated),
+                      child: playback == null
+                          ? _board(context, percent, animated)
+                          : CreationDotField(
+                              progress: percent,
+                              paused: !animated || !playback.playing,
+                              animation: playback.elapsed,
+                              color: _preview == null
+                                  ? null
+                                  : Colors.white.withValues(alpha: .92),
+                            ),
                     );
                   },
                 ),
@@ -609,7 +644,7 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
                       child: Align(
                         alignment: AlignmentDirectional.topStart,
                         child: ThinkingSheen(
-                          enabled: animated,
+                          enabled: animated && playback == null,
                           child: Text(
                             label,
                             maxLines: 1,
@@ -715,6 +750,18 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
             ],
           ),
         ),
+      ),
+    );
+    if (playback == null || !widget.batch.status.isActive) return card;
+    return Semantics(
+      button: true,
+      toggled: playback.playing,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: MediaQuery.disableAnimationsOf(context)
+            ? null
+            : playback.onToggle,
+        child: card,
       ),
     );
   }
@@ -862,6 +909,20 @@ class _CreationWaitingCardState extends State<CreationWaitingCard>
                                 : (details) => _moveDrag(details.localPosition);
                           },
                         ),
+                    if (AppBrand.isVio)
+                      HorizontalDragGestureRecognizer:
+                          GestureRecognizerFactoryWithHandlers<
+                            HorizontalDragGestureRecognizer
+                          >(HorizontalDragGestureRecognizer.new, (recognizer) {
+                            recognizer.dragStartBehavior =
+                                DragStartBehavior.down;
+                            recognizer.gestureSettings =
+                                const DeviceGestureSettings(touchSlop: 6);
+                            recognizer.onStart = (details) =>
+                                _beginDrag(details.localPosition);
+                            recognizer.onUpdate = (details) =>
+                                _moveDrag(details.localPosition);
+                          }),
                     if (_phase == _GamePhase.playing)
                       PanGestureRecognizer:
                           GestureRecognizerFactoryWithHandlers<
@@ -1067,30 +1128,37 @@ class CreationDotField extends StatelessWidget {
     this.thumbnail = false,
     this.paused = false,
     this.color,
+    this.animation,
   });
 
   final double progress;
   final bool thumbnail, paused;
   final Color? color;
+  final ValueListenable<double>? animation;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    return RepaintBoundary(
-      child: StatusAnimation.elapsed(
-        paused: paused || thumbnail || reduced,
-        builder: (context, animation) => CustomPaint(
-          painter: _Dots(
-            color: color ?? cs.primary,
-            progress: progress,
-            spacing: thumbnail ? 6 : 40 / 3,
-            animation: animation,
-            reduced: reduced || thumbnail,
-          ),
-          child: const SizedBox.expand(),
-        ),
+    final shared = animation;
+    final staticField = reduced || thumbnail || (shared != null && paused);
+    Widget dots(ValueListenable<double> elapsed) => CustomPaint(
+      painter: _Dots(
+        color: color ?? cs.primary,
+        progress: progress,
+        spacing: thumbnail ? 6 : 40 / 3,
+        animation: staticField ? const AlwaysStoppedAnimation(0.0) : elapsed,
+        reduced: staticField,
       ),
+      child: const SizedBox.expand(),
+    );
+    return RepaintBoundary(
+      child: shared != null
+          ? dots(shared)
+          : StatusAnimation.elapsed(
+              paused: paused || thumbnail || reduced,
+              builder: (_, elapsed) => dots(elapsed),
+            ),
     );
   }
 }

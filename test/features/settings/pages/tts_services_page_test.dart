@@ -1,15 +1,18 @@
 import 'dart:async';
 
 import "../../../support/business_test_harness.dart";
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/tts_provider.dart';
-import 'package:Kelivo/core/services/tts/network_tts.dart';
-import 'package:Kelivo/desktop/setting/tts_services_pane.dart';
-import 'package:Kelivo/features/settings/pages/tts_services_page.dart';
-import 'package:Kelivo/features/settings/widgets/voice_service_widgets.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/tts_provider.dart';
+import 'package:ryan/core/services/asr/asr_service_options.dart';
+import 'package:ryan/core/services/tts/network_tts.dart';
+import 'package:ryan/core/services/mobile_background.dart';
+import 'package:ryan/desktop/setting/tts_services_pane.dart';
+import 'package:ryan/features/settings/pages/tts_services_page.dart';
+import 'package:ryan/features/settings/widgets/voice_service_widgets.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,12 +26,15 @@ void main() {
 
   const ttsChannel = MethodChannel('flutter_tts');
   const audioGlobalChannel = MethodChannel('xyz.luan/audioplayers.global');
+  const audioGlobalEvents = MethodChannel(
+    'xyz.luan/audioplayers.global/events',
+  );
   const audioChannel = MethodChannel('xyz.luan/audioplayers');
   final geminiModelField = find.byWidgetPredicate(
     (w) => w is TextField && w.controller?.text == 'gemini-3.8-flash-lite-tts',
   );
 
-  setUp(() {
+  setUp(() async {
     SharedPreferences.setMockInitialValues(const {});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(ttsChannel, (call) async {
@@ -46,7 +52,11 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(audioGlobalChannel, (_) async => null);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(audioGlobalEvents, (_) async => null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(audioChannel, (_) async => null);
+    // Initialize the shared player before any widget test enters fake time.
+    await AudioPlayer.global.ensureInitialized();
   });
 
   tearDown(() {
@@ -55,7 +65,52 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(audioGlobalChannel, null);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(audioGlobalEvents, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(audioChannel, null);
+  });
+
+  testWidgets('mobile recognition actions align with the system TTS row', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final settings = SettingsProvider(createBusinessTestPreferences());
+    final tts = TtsProvider(preferences: createBusinessTestPreferences());
+    addTearDown(settings.dispose);
+    addTearDown(tts.dispose);
+    await settings.loaded;
+    await settings.setAsrServices([SystemAsrOptions(id: 'system-asr')]);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: tts),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TtsServicesPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    double actionX(String row, IconData icon) =>
+        tester.getCenter(_iconBeside(row, icon)).dx;
+    expect(
+      actionX('System', Lucide.Trash2),
+      actionX('System TTS', Lucide.Volume2),
+    );
+    expect(
+      actionX('System', Lucide.Settings2),
+      actionX('System TTS', Lucide.Settings2),
+    );
+    expect(
+      actionX('System', Lucide.Check),
+      actionX('System TTS', Lucide.Check),
+    );
   });
 
   testWidgets('mobile add network TTS opens a full page editor', (
@@ -209,15 +264,33 @@ void main() {
       const engine = 'com.psyche.kelivo.fork_0v0em';
       const bundled = MethodChannel('app.bundled_voice');
       final messenger = tester.binding.defaultBinaryMessenger;
+      void mockAudioEvents(String name) {
+        final events = MethodChannel(name);
+        messenger.setMockMethodCallHandler(events, (_) async => null);
+        addTearDown(() => messenger.setMockMethodCallHandler(events, null));
+      }
+
+      messenger.setMockMethodCallHandler(audioChannel, (call) async {
+        if (call.method == 'create') {
+          final player = (call.arguments as Map)['playerId'];
+          mockAudioEvents('xyz.luan/audioplayers/events/$player');
+        }
+        return null;
+      });
       messenger.setMockMethodCallHandler(bundled, (call) async {
         expect(call.method, 'engineId');
         return engine;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(bundled, null));
       final engineChanges = <String>[];
+      final nativeCalls = <String>[];
+      var acceptVoice = false;
+      String? nativeVoice;
+      final spokenVoice = Completer<String?>.sync();
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         ttsChannel,
         (call) async {
+          nativeCalls.add(call.method);
           switch (call.method) {
             case 'getLanguages':
               return ['zh-CN'];
@@ -229,6 +302,14 @@ void main() {
               return true;
             case 'setEngine':
               engineChanges.add(call.arguments as String);
+              nativeVoice = null;
+              return 1;
+            case 'setVoice':
+              if (!acceptVoice) return 0;
+              nativeVoice = (call.arguments as Map)['name'] as String;
+              return 1;
+            case 'speak':
+              if (!spokenVoice.isCompleted) spokenVoice.complete(nativeVoice);
               return 1;
             default:
               return null;
@@ -236,9 +317,19 @@ void main() {
         },
       );
       final (settings, tts) = (await tester.runAsync(() async {
-        final settings = SettingsProvider(createBusinessTestPreferences());
+        final preferences = createBusinessTestPreferences();
+        final settings = SettingsProvider(preferences);
         await settings.loaded;
-        final tts = TtsProvider(preferences: createBusinessTestPreferences());
+        await settings.setTtsServices([_tts('online', 'Online voice')]);
+        await settings.setSelectedTtsServiceId('online');
+        final background = MobileBackgroundCoordinator(
+          platform: TargetPlatform.android,
+        );
+        addTearDown(background.dispose);
+        final tts = TtsProvider(
+          preferences: preferences,
+          background: background,
+        );
         final ready = Completer<void>();
         void notifyReady() {
           if ((tts.isAvailable || tts.error != null) && !ready.isCompleted) {
@@ -257,6 +348,7 @@ void main() {
       }))!;
       addTearDown(settings.dispose);
       addTearDown(tts.dispose);
+      expect(tts.isAvailable, isTrue, reason: tts.error);
       await tester.pumpWidget(
         MultiProvider(
           providers: [
@@ -277,34 +369,119 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final nailong = find.widgetWithText(ListTile, '奶龙');
-      expect(tester.widget<ListTile>(nailong).selected, isFalse);
-      Future<void> selectEngine(Finder row) async {
+      expect(find.text('奶龙'), findsNothing);
+      Future<void> selectEngine(Finder row, bool Function() ready) async {
         await tester.runAsync(() async {
           final updated = Completer<void>();
           void onUpdate() {
-            if (!updated.isCompleted) updated.complete();
+            if (ready() && !updated.isCompleted) updated.complete();
           }
 
           tts.addListener(onUpdate);
+          settings.addListener(onUpdate);
           try {
             await tester.tap(row);
             await updated.future.timeout(const Duration(seconds: 5));
           } finally {
             tts.removeListener(onUpdate);
+            settings.removeListener(onUpdate);
           }
         });
         await tester.pumpAndSettle();
       }
 
-      await selectEngine(nailong);
-      expect(tester.widget<ListTile>(nailong).selected, isTrue);
-      expect(settings.ttsServices, isEmpty);
-      expect(engineChanges, [engine]);
+      final builtIn = find.widgetWithText(ListTile, 'Built-in voices');
+      final ttsCard = find.ancestor(
+        of: builtIn,
+        matching: find.byType(VoiceServiceCardSliver),
+      );
+      expect(ttsCard, findsOneWidget);
+      for (final label in ['Clone a voice', 'Design a voice', 'System TTS']) {
+        expect(
+          find.descendant(of: ttsCard, matching: find.text(label)),
+          findsOneWidget,
+        );
+      }
+      expect(
+        tester.getBottomLeft(find.text('Text-to-Speech')).dy,
+        lessThan(tester.getTopLeft(builtIn).dy),
+      );
+      await tester.tap(builtIn);
+      await tester.pumpAndSettle();
+      expect(find.text('Male voices'), findsOneWidget);
+      expect(
+        find.widgetWithText(ListTile, 'Youthful and bright'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(ListTile, 'Older and unhurried'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Female voices'));
+      await tester.pumpAndSettle();
+      final female = find.widgetWithText(ListTile, 'Adult and lively');
+      await tester.tap(female);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ListTile>(female).selected, isTrue);
+      expect(tts.usingBundledVoice, isFalse);
+      final apply = find.text('Use');
+      await tester.runAsync(() => tester.tap(apply));
+      final button = find.ancestor(
+        of: apply,
+        matching: find.byType(FilledButton),
+      );
+      await tester.pump();
+      for (
+        var i = 0;
+        i < 100 && tester.widget<FilledButton>(button).onPressed == null;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      expect(engineChanges, [
+        engine,
+        'system-tts',
+      ], reason: 'Native calls: $nativeCalls');
+      expect(tts.usingBundledVoice, isFalse);
+      expect(tts.systemVoice, isNull);
+      expect(settings.selectedTtsServiceId, 'online');
+      expect(apply, findsOneWidget);
+      expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
 
-      await selectEngine(find.text('System TTS'));
-      expect(tester.widget<ListTile>(nailong).selected, isFalse);
-      expect(engineChanges, [engine, 'system-tts']);
+      acceptVoice = true;
+      await selectEngine(
+        apply,
+        () =>
+            tts.systemVoice?.name == 'female3-zh' &&
+            settings.selectedTtsServiceId == null,
+      );
+      expect(apply, findsNothing);
+      expect(settings.selectedTtsServiceId, isNull);
+      expect(engineChanges, [engine, 'system-tts', engine]);
+      await tester.runAsync(() async {
+        await tts.speak('你好，这是一条回复。', waitForCompletion: false);
+        expect(tts.playbackState.usingNetwork, isFalse);
+        expect(
+          await spokenVoice.future.timeout(
+            const Duration(seconds: 5),
+            onTimeout: () => throw StateError(
+              'Speech ${tts.playbackState.status}: ${tts.error}. Native calls: $nativeCalls',
+            ),
+          ),
+          'female3-zh',
+        );
+        await tts.stop();
+      });
+      await tester.pumpAndSettle();
+      await selectEngine(find.text('System TTS'), () => !tts.usingBundledVoice);
+      expect(tts.usingBundledVoice, isFalse);
+      expect(engineChanges, [engine, 'system-tts', engine, 'system-tts']);
     },
     skip: !AppBrand.isVio,
     variant: TargetPlatformVariant.only(TargetPlatform.android),

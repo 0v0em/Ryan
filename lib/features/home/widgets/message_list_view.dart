@@ -1,8 +1,8 @@
 import '../../chat/controllers/conversation_find_controller.dart';
 import '../../chat/widgets/conversation_find_highlights.dart';
 import '../../intelligent_ui/host/ui_persistence_host.dart';
-import 'package:Kelivo/features/intelligent_ui/host/ui_runtime_registry.dart';
-import 'package:Kelivo/features/intelligent_ui/widgets/genui_control_region.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_runtime_registry.dart';
+import 'package:ryan/features/intelligent_ui/widgets/genui_control_region.dart';
 import '../../../core/models/context_operation.dart';
 import '../../../core/models/context_compression_task.dart';
 import '../../chat/widgets/context_compression_status.dart';
@@ -22,6 +22,10 @@ import 'package:super_sliver_list/super_sliver_list.dart';
 
 import '../../../core/models/chat_message.dart';
 import '../../../core/app_brand.dart';
+import '../../../core/database/extension_entity_store.dart';
+import '../../../core/database/saved_article_store.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/snackbar.dart';
 import '../../../core/providers/settings_provider.dart'
     show TokenFooterPlacement, TokenFooterItem;
 import '../../../core/models/message_part.dart';
@@ -2628,7 +2632,71 @@ class _MessageListViewState extends State<MessageListView> {
     RetryStatus? retryStatus,
   }) {
     final currentIdx = availableVersions.indexOf(selectedVersion);
+    Future<void> openMore({Offset? anchor}) async {
+      final articleStore = context.read<ExtensionEntityStore?>();
+      final canSaveArticle =
+          AppBrand.isVio &&
+          articleStore != null &&
+          SavedArticleStore.canSave(message);
+      final continuation = SavedArticleStore.continuationSource(
+        widget.messages,
+        index,
+      );
+      final start = ContextHistory.fixedStart(widget.contextOperations);
+      final action = await showMessageMoreSheet(
+        context,
+        message,
+        anchor: anchor,
+        canSaveArticle: canSaveArticle,
+        hasMultipleVersions: hasMultipleVersions,
+        canCreateBranch: widget.onForkConversation != null,
+        canSetContextStart:
+            widget.onSetContextStart != null && !message.isStreaming,
+        isContextStart: start?.anchorGroupId == ContextHistory.group(message),
+      );
+      if (!context.mounted) return;
+      if (action == MessageMoreAction.saveArticle && articleStore != null) {
+        final l10n = AppLocalizations.of(context)!;
+        try {
+          await SavedArticleStore(articleStore).save(
+            message,
+            fallbackTitle: l10n.creationUntitledArticle,
+            continuationOf: continuation,
+          );
+          if (context.mounted) {
+            showAppSnackBar(
+              context,
+              message: l10n.creationArticleSaved,
+              type: NotificationType.success,
+            );
+          }
+        } catch (_) {
+          if (context.mounted) {
+            showAppSnackBar(
+              context,
+              message: l10n.creationActionFailed,
+              type: NotificationType.error,
+            );
+          }
+        }
+      } else if (action == MessageMoreAction.setContextStart) {
+        widget.onSetContextStart?.call(message);
+      } else if (action == MessageMoreAction.cancelContextStart) {
+        if (start != null) widget.onUndoContextOperation?.call(start);
+      } else if (action?.deleteScope case final scope?) {
+        await widget.onDeleteMessage?.call(message, scope);
+      } else if (action == MessageMoreAction.edit) {
+        widget.onEditMessage?.call(message);
+      } else if (action == MessageMoreAction.fork) {
+        await widget.onForkConversation?.call(message);
+      } else if (action == MessageMoreAction.selectMessages) {
+        widget.onSelectMessages?.call(index, widget.messages);
+      }
+    }
+
     return ChatMessageWidget(
+      swipeToOpenDrawer:
+          AppBrand.isVio && PlatformUtils.isMobileTarget && !widget.selecting,
       timelineStorage: _timelineStorage.putIfAbsent(
         message.id,
         PageStorageBucket.new,
@@ -2664,6 +2732,11 @@ class _MessageListViewState extends State<MessageListView> {
       showModelIcon: useAssistAvatar ? false : presentation.showModelIcon,
       useAssistantAvatar: useAssistAvatar && message.role == 'assistant',
       useAssistantName: useAssistName && message.role == 'assistant',
+      conversationAiIdentity:
+          AppBrand.isVio &&
+          PlatformUtils.isMobileTarget &&
+          message.role == 'assistant' &&
+          !widget.selecting,
       assistantName: (useAssistAvatar || useAssistName)
           ? (assistant?.name ?? 'Assistant')
           : null,
@@ -2729,31 +2802,8 @@ class _MessageListViewState extends State<MessageListView> {
               MessageVersionDeleteScope.current,
             )
           : null,
-      onMore: () async {
-        final start = ContextHistory.fixedStart(widget.contextOperations);
-        final action = await showMessageMoreSheet(
-          context,
-          message,
-          hasMultipleVersions: hasMultipleVersions,
-          canCreateBranch: widget.onForkConversation != null,
-          canSetContextStart:
-              widget.onSetContextStart != null && !message.isStreaming,
-          isContextStart: start?.anchorGroupId == ContextHistory.group(message),
-        );
-        if (action == MessageMoreAction.setContextStart) {
-          widget.onSetContextStart?.call(message);
-        } else if (action == MessageMoreAction.cancelContextStart) {
-          if (start != null) widget.onUndoContextOperation?.call(start);
-        } else if (action?.deleteScope case final scope?) {
-          await widget.onDeleteMessage?.call(message, scope);
-        } else if (action == MessageMoreAction.edit) {
-          widget.onEditMessage?.call(message);
-        } else if (action == MessageMoreAction.fork) {
-          await widget.onForkConversation?.call(message);
-        } else if (action == MessageMoreAction.selectMessages) {
-          widget.onSelectMessages?.call(index, widget.messages);
-        }
-      },
+      onMore: () => openMore(),
+      onMobileMenu: (anchor) => openMore(anchor: anchor),
       toolParts: message.role == 'assistant'
           ? widget.toolParts[message.id]
           : null,

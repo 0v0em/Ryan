@@ -27,7 +27,7 @@ enum IncomingShareInbox {
   }
 
   static func root() throws -> URL {
-    guard let group = Bundle.main.object(forInfoDictionaryKey: "KelivoShareAppGroup") as? String,
+    guard let group = Bundle.main.object(forInfoDictionaryKey: "RyanShareAppGroup") as? String,
           let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
     else { throw InboxError.unavailable }
     let root = container.appendingPathComponent("IncomingShares", isDirectory: true)

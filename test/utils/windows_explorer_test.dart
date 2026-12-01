@@ -1,14 +1,14 @@
-import 'package:Kelivo/utils/windows_explorer.dart';
+import 'package:ryan/utils/windows_explorer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('opens managed workspace directories with Windows separators', () {
     expect(
       windowsExplorerArguments(
-        r'C:\Users\Alice\AppData\Roaming\Kelivo/workspaces/workspace-id/files',
+        r'C:\Users\Alice\AppData\Roaming\Ryan/workspaces/workspace-id/files',
         isDirectory: true,
       ),
-      [r'C:\Users\Alice\AppData\Roaming\Kelivo\workspaces\workspace-id\files'],
+      [r'C:\Users\Alice\AppData\Roaming\Ryan\workspaces\workspace-id\files'],
     );
   });
 
@@ -22,10 +22,10 @@ void main() {
   test('selects preview files with a separate normalized path argument', () {
     expect(
       windowsExplorerArguments(
-        r'C:\Users\Alice Smith\Kelivo/workspaces/id/files/报告 1.txt',
+        r'C:\Users\Alice Smith\Ryan/workspaces/id/files/报告 1.txt',
         isDirectory: false,
       ),
-      ['/select,', r'C:\Users\Alice Smith\Kelivo\workspaces\id\files\报告 1.txt'],
+      ['/select,', r'C:\Users\Alice Smith\Ryan\workspaces\id\files\报告 1.txt'],
     );
   });
 

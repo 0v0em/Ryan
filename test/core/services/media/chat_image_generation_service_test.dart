@@ -2,35 +2,36 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/database/media_repository.dart';
-import 'package:Kelivo/core/models/image_context.dart';
-import 'package:Kelivo/core/models/chat_input_data.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/features/home/services/message_generation_service.dart';
-import 'package:Kelivo/features/home/services/chat_image_routing.dart';
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
-import 'package:Kelivo/core/services/api/request_image_context.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk_handler.dart';
-import 'package:Kelivo/core/services/api/tool_call_cancellation.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/media/chat_image_generation_service.dart';
-import 'package:Kelivo/core/services/media/media_file_store.dart';
-import 'package:Kelivo/core/services/media/media_generation_runner.dart';
-import 'package:Kelivo/core/services/media/media_models.dart';
-import 'package:Kelivo/core/services/media/media_request.dart';
-import 'package:Kelivo/core/services/tools/view_image_tool.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
-import 'package:Kelivo/utils/kelivo_file_uri.dart';
-import 'package:Kelivo/core/services/tools/generate_image_tool.dart';
-import 'package:Kelivo/features/home/services/message_builder_service.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
-import 'package:Kelivo/l10n/app_localizations_zh.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/media_repository.dart';
+import 'package:ryan/core/models/image_context.dart';
+import 'package:ryan/core/models/chat_input_data.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/features/home/services/message_generation_service.dart';
+import 'package:ryan/features/home/services/chat_image_routing.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/services/api/request_image_context.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk_handler.dart';
+import 'package:ryan/core/services/api/tool_call_cancellation.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/media/chat_image_generation_service.dart';
+import 'package:ryan/core/services/media/media_file_store.dart';
+import 'package:ryan/core/services/media/media_generation_runner.dart';
+import 'package:ryan/core/services/media/media_models.dart';
+import 'package:ryan/core/services/media/media_request.dart';
+import 'package:ryan/core/services/tools/view_image_tool.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
+import 'package:ryan/utils/ryan_file_uri.dart';
+import 'package:ryan/core/services/tools/generate_image_tool.dart';
+import 'package:ryan/core/services/tools/generate_video_tool.dart';
+import 'package:ryan/features/home/services/message_builder_service.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
+import 'package:ryan/l10n/app_localizations_zh.dart';
 import 'package:flutter/widgets.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
@@ -541,6 +542,65 @@ void main() {
     },
   );
 
+  test('automatic video publishes a playable file in the same reply', () async {
+    final config = provider.copyWith(models: ['gpt-image-2', 'sora-2']);
+    await settings.setProviderConfig(config.id, config);
+    await settings.setCreationModel(CreationModelSlot.video, (
+      providerKey: config.id,
+      modelId: 'sora-2',
+    ));
+    var submissions = 0;
+    final api = service(
+      runner(
+        (_, _) => MockClient((request) async {
+          if (request.method == 'POST') {
+            submissions++;
+            expect(request.url.path, '/v1/videos');
+            expect(
+              latin1.decode(request.bodyBytes),
+              contains('A cat walking through the snow'),
+            );
+            return http.Response('{"id":"job","status":"completed"}', 200);
+          }
+          return http.Response.bytes([
+            0,
+            0,
+            0,
+            12,
+            ...ascii.encode('ftypmp42'),
+          ], 200);
+        }),
+      ),
+    );
+    final result = await api.run(
+      {'prompt': 'A cat walking through the snow'},
+      conversationId: conversationId,
+      context: context,
+      enabled: () => true,
+      toolCallId: 'call-video',
+      mode: MediaMode.video,
+    );
+    expect(submissions, 1);
+    final batchId = result.metadata![GenerateImageTool.batchKey] as String;
+    final recorded = (await media.batch(batchId))!;
+    expect(recorded.messageId, messageId);
+    expect(recorded.mode, MediaMode.video);
+    final handler = StreamChunkHandler();
+    handler.handle(
+      const ToolCallStart(id: 'call-video', toolName: GenerateVideoTool.name),
+    );
+    final chunk = ToolCallResult(
+      id: 'call-video',
+      output: result.content,
+      metadata: result.metadata,
+    );
+    handler.handle(chunk);
+    handler.handle(chunk);
+    final attachment = handler.parts.whereType<FilePart>().single;
+    expect(attachment.mime, 'video/mp4');
+    expect(RyanFileUri.isGenerationFile(attachment.uri, batchId), isTrue);
+  });
+
   test(
     'a generated handle can be viewed during its own turn with recall off',
     () async {
@@ -826,9 +886,9 @@ void main() {
       const prefix = 'restored-e42a034f-d3fe-4fa1-b278-f3e6a9b86ce7-';
       final uri =
           'kelivo-file:///generations/batch/$prefix${prefix}an-image.png';
-      expect(KelivoFileUri.generationImageItemId(uri), 'an-image');
+      expect(RyanFileUri.generationImageItemId(uri), 'an-image');
       expect(
-        KelivoFileUri.generationImageItemId(
+        RyanFileUri.generationImageItemId(
           'kelivo-file:///generations/batch/refs/an-image.png',
         ),
         isNull,
@@ -871,7 +931,7 @@ void main() {
       final refs = [
         for (final f in [stored, independent])
           MediaReference(
-            KelivoFileUri.encodeFromAbsolute(f.path, root: root.path)!,
+            RyanFileUri.encodeFromAbsolute(f.path, root: root.path)!,
           ),
       ];
       await media.updateBatch(

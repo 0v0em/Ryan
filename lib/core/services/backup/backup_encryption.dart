@@ -24,7 +24,7 @@ final class BackupDecryptionException implements Exception {
 /// Each chunk has a 16-byte tag; even an empty file has one authenticated chunk.
 /// New archives use version 3: Argon2id v1.3, 19 MiB, 2 passes, 1 lane,
 /// and a 32-byte key. Version 2 remains readable using PBKDF2-HMAC-SHA256
-/// (600000 iterations, 32-byte key), as shipped in Kelivo 1.3.2.
+/// (600000 iterations, 32-byte key), as shipped in Ryan 1.3.2.
 /// KDF costs are fixed by the format version, never taken from untrusted input.
 /// Nonces are prefix || uint32_be(index); AAD is header || uint32_be(index).
 /// Binding the total length and index prevents truncation and reordering.

@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/core/app_brand.dart';
 import 'package:flutter/services.dart';
 
 import '../models/scheduled_task.dart';

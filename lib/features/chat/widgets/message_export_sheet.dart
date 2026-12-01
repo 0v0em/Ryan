@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import '../../../shared/markdown/quote_syntax.dart';
 import '../utils/message_reasoning_source.dart';
 import 'package:markstream/markstream_core.dart'
@@ -42,7 +43,7 @@ import '../../../utils/sandbox_path_resolver.dart';
 import '../../../utils/platform_utils.dart';
 import '../../../shared/responsive/screen_type_helper.dart';
 import '../../../shared/markdown/markdown_with_code_highlight.dart';
-import 'package:Kelivo/shared/widgets/app_selection_area.dart';
+import 'package:ryan/shared/widgets/app_selection_area.dart';
 import '../../../shared/widgets/export_capture_scope.dart';
 import '../../../shared/widgets/diagram_exporter.dart';
 import '../../../shared/widgets/snackbar.dart';
@@ -52,7 +53,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_font_weights.dart';
 import '../../home/widgets/model_icon.dart';
 import '../utils/thinking_tag_parser.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 import 'chat_message_widget.dart'
     show ChatMessageWidget, ToolUIPart, ReasoningSegment;
 
@@ -1572,7 +1573,7 @@ Future<void> showMessageExportSheet(
     // Fallback to bottom sheet below
   }
   // Mobile: keep bottom sheet
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,
@@ -1610,7 +1611,7 @@ Future<void> showChatExportSheet(
     );
     return;
   }
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

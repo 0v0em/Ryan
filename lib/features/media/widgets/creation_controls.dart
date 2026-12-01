@@ -221,6 +221,8 @@ class _CreationSearchBoxState extends State<CreationSearchBox> {
 }
 
 class CreationMobileBar extends StatelessWidget {
+  static const rowHeight = 52.0;
+
   const CreationMobileBar({
     super.key,
     required this.leading,
@@ -229,26 +231,35 @@ class CreationMobileBar extends StatelessWidget {
     this.trailingWidth = 44,
     this.searching = false,
     this.centerTitle = true,
+    this.standardLeading = false,
   });
   final Widget leading, title;
   final Widget? trailing;
   final double trailingWidth;
   final bool searching;
   final bool centerTitle;
+  final bool standardLeading;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 8),
+    padding: EdgeInsetsDirectional.only(start: standardLeading ? 0 : 8, end: 8),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: const BoxConstraints(minHeight: rowHeight),
       child: Row(
         children: [
           SizedBox(
-            width: searching || !centerTitle ? 44 : trailingWidth,
+            width: standardLeading
+                ? 48
+                : searching || !centerTitle
+                ? 44
+                : trailingWidth,
             child: Align(
-              alignment: AlignmentDirectional.centerStart,
+              alignment: standardLeading
+                  ? Alignment.center
+                  : AlignmentDirectional.centerStart,
               child: SizedBox(width: 44, child: leading),
             ),
           ),
+          if (standardLeading) const SizedBox(width: 8),
           Expanded(
             child: searching || !centerTitle ? title : Center(child: title),
           ),

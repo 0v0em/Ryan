@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
-import 'package:Kelivo/features/home/controllers/scroll_controller.dart';
-import 'package:Kelivo/features/home/widgets/chat_input_overlay_layout.dart';
+import 'package:ryan/features/home/controllers/scroll_controller.dart';
+import 'package:ryan/features/home/widgets/chat_input_overlay_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

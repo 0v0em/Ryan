@@ -1,6 +1,6 @@
 # Parser benchmark
 
-Run from `dependencies/markstream` in the Kelivo checkout:
+Run from `dependencies/markstream` in the Ryan checkout:
 
 ```sh
 dart run test/perf/parse_bench.dart

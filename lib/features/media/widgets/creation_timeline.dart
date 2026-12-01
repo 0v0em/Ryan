@@ -25,6 +25,7 @@ import '../../../desktop/desktop_context_menu.dart';
 import '../../../desktop/desktop_settings_navigation_bus.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/animations/status_animation.dart';
 import '../../../shared/widgets/action_sheet.dart';
 import '../../../shared/widgets/sliding_segmented_tabs.dart';
 import '../../../shared/widgets/ios_tactile.dart';
@@ -40,6 +41,7 @@ import '../../provider/widgets/provider_avatar.dart';
 import '../providers/media_creation_controller.dart';
 import 'creation_lightbox.dart';
 import 'creation_gallery.dart';
+import 'creation_topic_card.dart';
 import 'creation_waiting_card.dart';
 
 class CreationTimeline extends StatefulWidget {
@@ -47,6 +49,7 @@ class CreationTimeline extends StatefulWidget {
     super.key,
     required this.topicId,
     required this.desktop,
+    this.display = CreationTopicView.coverAndTitle,
     this.highlightBatchId,
     this.onClearWorkbench,
   });
@@ -54,6 +57,7 @@ class CreationTimeline extends StatefulWidget {
   final String? topicId;
   final String? highlightBatchId;
   final bool desktop;
+  final CreationTopicView display;
   final VoidCallback? onClearWorkbench;
 
   @override
@@ -77,6 +81,7 @@ class _CreationTimelineState extends State<CreationTimeline>
   double _footerHeight = 0;
   bool _followEnd = false;
   bool _scrolling = false;
+  bool _playingWaitingAnimation = false;
 
   @override
   void didChangeDependencies() {
@@ -108,6 +113,7 @@ class _CreationTimelineState extends State<CreationTimeline>
   @override
   void didUpdateWidget(CreationTimeline previous) {
     super.didUpdateWidget(previous);
+    if (previous.topicId != topicId) _playingWaitingAnimation = false;
     if (previous.topicId != topicId ||
         previous.highlightBatchId != widget.highlightBatchId) {
       _initialPlacement = true;
@@ -219,6 +225,7 @@ class _CreationTimelineState extends State<CreationTimeline>
         ? const <GenerationBatchRow>[]
         : media.batchesFor(topicId!);
     if (batches.isEmpty) {
+      _playingWaitingAnimation = false;
       return CreationEmptyState(desktop: desktop, topicId: topicId);
     }
     final requested = media.lastSubmission(topicId);
@@ -230,8 +237,11 @@ class _CreationTimelineState extends State<CreationTimeline>
       WidgetsBinding.instance.addPostFrameCallback((_) => _placeTimeline());
     }
     final highlight = widget.highlightBatchId;
+    final inlineTopic = AppBrand.isVio && !desktop && topicId != null
+        ? media.topic(topicId!)
+        : null;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    return IgnorePointer(
+    final timeline = IgnorePointer(
       ignoring: _initialPlacement,
       child: Opacity(
         opacity: _initialPlacement ? 0 : 1,
@@ -292,10 +302,21 @@ class _CreationTimelineState extends State<CreationTimeline>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (showDate) _DateDivider(date: batch.createdAt),
+                        if (showDate &&
+                            widget.display != CreationTopicView.covers)
+                          _DateDivider(date: batch.createdAt),
                         _BatchGroup(
                           batch: batch,
                           desktop: desktop,
+                          coversOnly:
+                              widget.display == CreationTopicView.covers,
+                          topicHeader: sourceIndex == 0 ? inlineTopic : null,
+                          onRenameTopic: sourceIndex == 0 && inlineTopic != null
+                              ? () => renameCreationTopic(
+                                  this.context,
+                                  inlineTopic,
+                                )
+                              : null,
                           onPromptCollapsed: () => setState(() {
                             // Rebuild the indexed list so it measures the shorter row.
                           }),
@@ -303,6 +324,8 @@ class _CreationTimelineState extends State<CreationTimeline>
                             batch: batch,
                             items: media.itemsFor(batch.id),
                             desktop: desktop,
+                            singleColumn:
+                                widget.display == CreationTopicView.list,
                           ),
                         ),
                       ],
@@ -331,6 +354,21 @@ class _CreationTimelineState extends State<CreationTimeline>
             },
           ),
         ),
+      ),
+    );
+    if (!AppBrand.isVio) return timeline;
+    if (!batches.any((batch) => batch.status.isActive)) {
+      _playingWaitingAnimation = false;
+    }
+    return StatusAnimation.elapsed(
+      paused: !_playingWaitingAnimation,
+      builder: (context, elapsed) => CreationWaitingPlayback(
+        elapsed: elapsed,
+        playing: _playingWaitingAnimation,
+        onToggle: () => setState(() {
+          _playingWaitingAnimation = !_playingWaitingAnimation;
+        }),
+        child: timeline,
       ),
     );
   }
@@ -667,11 +705,17 @@ class _BatchGroup extends StatefulWidget {
     required this.desktop,
     required this.results,
     required this.onPromptCollapsed,
+    required this.coversOnly,
+    this.topicHeader,
+    this.onRenameTopic,
   });
   final GenerationBatchRow batch;
   final bool desktop;
+  final bool coversOnly;
   final Widget results;
   final VoidCallback onPromptCollapsed;
+  final GenerationTopicRow? topicHeader;
+  final VoidCallback? onRenameTopic;
 
   @override
   State<_BatchGroup> createState() => _BatchGroupState();
@@ -680,6 +724,11 @@ class _BatchGroup extends StatefulWidget {
 class _BatchGroupState extends State<_BatchGroup> {
   bool _expanded = false, _hover = false, _focus = false;
 
+  void _togglePrompt() {
+    setState(() => _expanded = !_expanded);
+    if (!_expanded) widget.onPromptCollapsed();
+  }
+
   @override
   Widget build(BuildContext context) {
     final batch = widget.batch;
@@ -687,7 +736,20 @@ class _BatchGroupState extends State<_BatchGroup> {
     final cs = Theme.of(context).colorScheme;
     final media = context.read<MediaCreationController>();
     final p = _parameters(batch);
+    final ryanMobile = AppBrand.isVio && !widget.desktop;
+    final topic = widget.topicHeader;
+    final prompt = batch.prompt.isEmpty ? batch.modelId : batch.prompt;
+    final title =
+        topic == null || topic.titleSource == GenerationTitleSource.prompt
+        ? prompt
+        : topic.title;
     final visible = !widget.desktop || _hover || _focus;
+    final rename = widget.coversOnly ? widget.onRenameTopic : null;
+    final renameOnArtwork =
+        rename != null &&
+        media
+            .itemsFor(batch.id)
+            .any((item) => item.status == GenerationItemStatus.ready);
     return MouseRegion(
       onEnter: widget.desktop ? (_) => setState(() => _hover = true) : null,
       onExit: widget.desktop ? (_) => setState(() => _hover = false) : null,
@@ -700,77 +762,106 @@ class _BatchGroupState extends State<_BatchGroup> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          setState(() => _expanded = !_expanded);
-                          if (!_expanded) widget.onPromptCollapsed();
-                        },
-                        child: Text(
-                          batch.prompt.isEmpty ? batch.modelId : batch.prompt,
-                          maxLines: _expanded ? null : 2,
-                          overflow: _expanded ? null : TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14.5, height: 1.55),
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 5,
-                        runSpacing: 5,
-                        children: [
-                          Text(
-                            MaterialLocalizations.of(context).formatTimeOfDay(
-                              TimeOfDay.fromDateTime(batch.createdAt),
-                            ),
-                            style: TextStyle(
-                              color: cs.onSurfaceVariant,
-                              fontSize: 12,
-                            ),
-                          ),
-                          _Tag(
-                            batch.modelId,
-                            leading: CurrentModelIcon(
-                              providerKey: batch.providerId,
-                              modelId: batch.modelId,
-                              withBackground: false,
-                              iconScale: 1,
-                              size: 15,
-                            ),
-                          ),
-                          if (p.ratio != 'auto') _Tag(p.ratio),
-                          if (batch.mode == MediaMode.image)
-                            _Tag(l10n.creationImagesCount(p.count)),
-                          if (p.duration case final duration?)
-                            _Tag(creationDurationLabel(l10n, duration)),
-                          if (p.resolution case final resolution?)
-                            _Tag(resolution),
-                          if (batch.parentItemId case final parent?)
-                            _EditedFromTag(
-                              item: media.item(parent),
-                              desktop: widget.desktop,
-                              draftTopicId: batch.topicId,
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                if (batch.status.isActive)
-                  if (AppBrand.isVio && !widget.desktop)
+                if (widget.coversOnly) ...[
+                  const Spacer(),
+                  if (rename != null && !renameOnArtwork)
                     IosIconButton(
-                      icon: Lucide.X,
+                      icon: Lucide.Pencil,
                       minSize: 44,
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).cancelButtonLabel,
-                      onTap: () => media.runner.cancel(batch.id),
-                    )
-                  else
+                      tooltip: l10n.creationRenameTopic,
+                      onTap: rename,
+                    ),
+                ] else
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GestureDetector(
+                          onTap: widget.onRenameTopic ?? _togglePrompt,
+                          onLongPress: topic != null && title == prompt
+                              ? _togglePrompt
+                              : null,
+                          child: Text(
+                            title,
+                            maxLines: _expanded && title == prompt ? null : 2,
+                            overflow: _expanded && title == prompt
+                                ? null
+                                : TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              height: 1.55,
+                            ),
+                          ),
+                        ),
+                        if (title != prompt)
+                          GestureDetector(
+                            onTap: _togglePrompt,
+                            child: Text(
+                              prompt,
+                              maxLines: _expanded ? null : 2,
+                              overflow: _expanded
+                                  ? null
+                                  : TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.45,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 5),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 5,
+                          runSpacing: 5,
+                          children: [
+                            Text(
+                              MaterialLocalizations.of(context).formatTimeOfDay(
+                                TimeOfDay.fromDateTime(batch.createdAt),
+                              ),
+                              style: TextStyle(
+                                color: cs.onSurfaceVariant,
+                                fontSize: 12,
+                              ),
+                            ),
+                            _Tag(
+                              batch.modelId,
+                              leading: CurrentModelIcon(
+                                providerKey: batch.providerId,
+                                modelId: batch.modelId,
+                                withBackground: false,
+                                iconScale: 1,
+                                size: 15,
+                              ),
+                            ),
+                            if (p.ratio != 'auto') _Tag(p.ratio),
+                            if (batch.mode == MediaMode.image)
+                              _Tag(l10n.creationImagesCount(p.count)),
+                            if (p.duration case final duration?)
+                              _Tag(creationDurationLabel(l10n, duration)),
+                            if (p.resolution case final resolution?)
+                              _Tag(resolution),
+                            if (batch.parentItemId case final parent?)
+                              _EditedFromTag(
+                                item: media.item(parent),
+                                desktop: widget.desktop,
+                                draftTopicId: batch.topicId,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(width: 12),
+                if (ryanMobile)
+                  IosIconButton(
+                    icon: Lucide.X,
+                    minSize: 44,
+                    tooltip: l10n.creationDeleteBatch,
+                    onTap: () => _delete(confirm: false),
+                  ),
+                if (batch.status.isActive) ...[
+                  if (!ryanMobile)
                     CreationAction(
                       small: true,
                       onPressed: () => media.runner.cancel(batch.id),
@@ -778,8 +869,8 @@ class _BatchGroupState extends State<_BatchGroup> {
                       child: Text(
                         MaterialLocalizations.of(context).cancelButtonLabel,
                       ),
-                    )
-                else
+                    ),
+                ] else
                   CreationHoverActions(
                     visible: visible,
                     child: Row(
@@ -802,23 +893,41 @@ class _BatchGroupState extends State<_BatchGroup> {
                             onTap: _copy,
                           ),
                         ],
-                        Builder(
-                          builder: (anchor) => IosIconButton(
-                            icon: Lucide.Ellipsis,
-                            size: 16,
-                            minSize: widget.desktop ? 28 : 36,
-                            tooltip: l10n.chatMessageWidgetMoreTooltip,
-                            onTap: () => _menu(anchor),
-                          ),
-                        ),
+                        _buildMenuButton(l10n),
                       ],
                     ),
                   ),
               ],
             ),
             const SizedBox(height: 10),
-            CreationReferenceStrip(batch: batch),
-            widget.results,
+            if (!widget.coversOnly) CreationReferenceStrip(batch: batch),
+            if (renameOnArtwork)
+              Stack(
+                children: [
+                  widget.results,
+                  PositionedDirectional(
+                    start: 4,
+                    top: 4,
+                    child: IosIconButton(
+                      minSize: 44,
+                      tooltip: l10n.creationRenameTopic,
+                      onTap: rename,
+                      builder: (color) => DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: cs.surface.withValues(alpha: .9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(7),
+                          child: Icon(Lucide.Pencil, size: 16, color: color),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
+              widget.results,
             if (!batch.status.isActive &&
                 batch.status != GenerationStatus.succeeded)
               _BatchFailure(batch: batch, desktop: widget.desktop),
@@ -854,7 +963,24 @@ class _BatchGroupState extends State<_BatchGroup> {
     }
   }
 
-  Future<void> _menu(BuildContext anchor) async {
+  Widget _buildMenuButton(AppLocalizations l10n) {
+    Widget button(VoidCallback onTap) => IosIconButton(
+      icon: Lucide.Ellipsis,
+      size: 16,
+      minSize: widget.desktop ? 28 : 36,
+      tooltip: l10n.chatMessageWidgetMoreTooltip,
+      onTap: onTap,
+    );
+    if (AppBrand.isVio && !widget.desktop) {
+      return AnchoredActionMenu(
+        anchorBuilder: (_, toggle) => button(toggle),
+        items: _menuActions,
+      );
+    }
+    return Builder(builder: (anchor) => button(() => _menu(anchor)));
+  }
+
+  List<ActionSheetItem> _menuActions() {
     final l10n = AppLocalizations.of(context)!;
     final batch = widget.batch;
     final media = context.read<MediaCreationController>();
@@ -869,7 +995,7 @@ class _BatchGroupState extends State<_BatchGroup> {
     final draftId = batch.mode == MediaMode.video
         ? FalBatchState.draftIdForMenu(batch.paramsJson)
         : null;
-    final choices = [
+    return [
       if (draftId != null && draftId.isNotEmpty)
         ActionSheetItem(
           icon: Lucide.Copy,
@@ -917,13 +1043,18 @@ class _BatchGroupState extends State<_BatchGroup> {
             desktop: widget.desktop,
           ),
         ),
-      ActionSheetItem(
-        icon: Lucide.Trash2,
-        label: l10n.creationDeleteBatch,
-        destructive: true,
-        onTap: _delete,
-      ),
+      if (!AppBrand.isVio || widget.desktop)
+        ActionSheetItem(
+          icon: Lucide.Trash2,
+          label: l10n.creationDeleteBatch,
+          destructive: true,
+          onTap: _delete,
+        ),
     ];
+  }
+
+  Future<void> _menu(BuildContext anchor) async {
+    final choices = _menuActions();
     if (!widget.desktop) {
       await showCreationActions(context, items: choices);
       return;
@@ -942,48 +1073,53 @@ class _BatchGroupState extends State<_BatchGroup> {
     );
   }
 
-  Future<void> _delete() async {
+  Future<void> _delete({bool confirm = true}) async {
     final l10n = AppLocalizations.of(context)!;
     final media = context.read<MediaCreationController>();
     final count = media.itemsFor(widget.batch.id).length;
-    final confirmed = await showCreationDialog<bool>(
-      context,
-      maxWidth: 380,
-      child: Builder(
-        builder: (dialog) => Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.creationDeleteBatch,
-                style: Theme.of(dialog).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(l10n.creationDeleteBatchBody(count)),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  CreationAction(
-                    onPressed: () => Navigator.of(dialog).pop(false),
-                    child: Text(
-                      MaterialLocalizations.of(dialog).cancelButtonLabel,
-                    ),
+    final confirmed =
+        !confirm ||
+        (await showCreationDialog<bool>(
+              context,
+              maxWidth: 380,
+              child: Builder(
+                builder: (dialog) => Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.creationDeleteBatch,
+                        style: Theme.of(dialog).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(l10n.creationDeleteBatchBody(count)),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          CreationAction(
+                            onPressed: () => Navigator.of(dialog).pop(false),
+                            child: Text(
+                              MaterialLocalizations.of(
+                                dialog,
+                              ).cancelButtonLabel,
+                            ),
+                          ),
+                          CreationAction(
+                            onPressed: () => Navigator.of(dialog).pop(true),
+                            child: Text(l10n.chatHistoryPageDelete),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  CreationAction(
-                    onPressed: () => Navigator.of(dialog).pop(true),
-                    child: Text(l10n.chatHistoryPageDelete),
-                  ),
-                ],
+                ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+            )) ==
+            true;
+    if (!confirmed || !mounted) return;
     try {
       await media.deleteBatch(widget.batch);
     } catch (_) {
@@ -1283,10 +1419,12 @@ class _BatchResults extends StatefulWidget {
     required this.batch,
     required this.items,
     required this.desktop,
+    required this.singleColumn,
   });
   final GenerationBatchRow batch;
   final List<GenerationItemRow> items;
   final bool desktop;
+  final bool singleColumn;
 
   @override
   State<_BatchResults> createState() => _BatchResultsState();
@@ -1344,12 +1482,14 @@ class _BatchResultsState extends State<_BatchResults> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = !desktop || constraints.maxWidth < 400;
-        final columns = total < 3
+        final columns = widget.singleColumn
+            ? 1
+            : total < 3
             ? total
             : compact
             ? 2
             : math.min(total, 4);
-        final limit = total == 1
+        final limit = total == 1 || widget.singleColumn
             ? ratio < 1
                   ? math.min(400.0, 520 * ratio)
                   : ratio == 1
@@ -1360,9 +1500,96 @@ class _BatchResultsState extends State<_BatchResults> {
             : total == 2 && ratio <= 1
             ? 560.0
             : constraints.maxWidth;
-        final width =
-            (math.min(limit, constraints.maxWidth) - (columns - 1) * 8) /
-            columns;
+        final gridWidth = math.min(limit, constraints.maxWidth);
+        final width = (gridWidth - (columns - 1) * 8) / columns;
+        if (AppBrand.isVio &&
+            !desktop &&
+            batch.mode == MediaMode.image &&
+            params.count > 1) {
+          final divider = Theme.of(
+            context,
+          ).colorScheme.outlineVariant.withValues(alpha: .55);
+          final ratios = [
+            for (final item in visible) _itemRatio(item, requestedRatio),
+            for (var index = 0; index < missing + waiting.length; index++)
+              ratio,
+          ];
+          var height = 0.0;
+          for (var index = 0; index < ratios.length; index += columns) {
+            final rowHeight = ratios
+                .skip(index)
+                .take(columns)
+                .fold<double>(
+                  0,
+                  (largest, ratio) =>
+                      math.max(largest, width / ratio.clamp(.3, 4)),
+                );
+            height += rowHeight + (index == 0 ? 0 : 8);
+          }
+          Widget cell(Widget child, double aspectRatio, {Key? key}) => SizedBox(
+            key: key,
+            width: width,
+            child: AspectRatio(
+              aspectRatio: aspectRatio.clamp(.3, 4),
+              child: child,
+            ),
+          );
+          final cells = Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in visible)
+                cell(_artwork(context, item), _itemRatio(item, requestedRatio)),
+              for (var index = 0; index < missing; index++)
+                cell(_DownloadFailure(batch: batch), ratio),
+              for (final ordinal in waiting)
+                cell(
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: divider),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  ratio,
+                  key: ValueKey((batch.id, ordinal)),
+                ),
+            ],
+          );
+          return Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: gridWidth,
+              height: height,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: waiting.isEmpty ? _idle : media.runner,
+                      child: waiting.isEmpty ? cells : null,
+                      builder: (context, result) {
+                        final progress = waiting.isEmpty
+                            ? null
+                            : media.runner.progressFor(batch.id);
+                        return CreationWaitingCard(
+                          batch: batch,
+                          progress: progress?.fraction,
+                          preview: progress?.preview,
+                          queueAhead: waiting.isEmpty
+                              ? 0
+                              : media.runner.queueAhead(batch.id),
+                          result: result,
+                        );
+                      },
+                    ),
+                  ),
+                  if (waiting.isNotEmpty) cells,
+                ],
+              ),
+            ),
+          );
+        }
         Widget slot(
           int ordinal,
           double aspectRatio, {

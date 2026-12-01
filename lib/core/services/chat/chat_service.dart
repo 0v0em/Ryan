@@ -1,5 +1,5 @@
 import '../../database/media_repository.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../features/chat/models/conversation_find_candidate.dart';
 import '../../../features/chat/services/conversation_find_worker.dart';
 import '../../models/carried_original.dart';
@@ -14,7 +14,7 @@ import '../../utils/conversation_fork_title.dart';
 import '../../models/quote_ref.dart';
 import '../../../features/intelligent_ui/host/ui_context_submission.dart';
 import '../../../features/intelligent_ui/models/ui_context_attachment.dart';
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
 import '../../models/composer_draft.dart';
 import '../../../features/intelligent_ui/storage/ui_state_transfer.dart';
 import '../../../features/intelligent_ui/runtime/ui_surface_state.dart';
@@ -2656,11 +2656,11 @@ class ChatService extends ChangeNotifier {
         await StorageAttachmentUsage.deleteUnusedFiles(
           [
             for (final uri in check.identical)
-              KelivoFileUri.resolveToAbsolute(uri, root: targetRoot)!,
+              RyanFileUri.resolveToAbsolute(uri, root: targetRoot)!,
           ],
           referenceDatabase: database,
           creationReferenceCopies: check.identical
-              .where((uri) => KelivoFileUri.isGenerationReferenceSnapshot(uri))
+              .where((uri) => RyanFileUri.isGenerationReferenceSnapshot(uri))
               .toSet(),
         );
         if (!AttachmentFileLock.hasActiveTransientGeneration &&
@@ -5779,7 +5779,7 @@ Future<Set<String>> _prepareCreationOriginals(
   final realRoot = await Directory(root).resolveSymbolicLinks();
   for (final entry in candidates.entries) {
     final original = entry.value;
-    if (KelivoFileUri.generationImageItemId(original.uri) == null) continue;
+    if (RyanFileUri.generationImageItemId(original.uri) == null) continue;
     final existing = await SandboxPathResolver.managedFile(
       original.uri,
       contentRoot: root,
@@ -5788,12 +5788,12 @@ Future<Set<String>> _prepareCreationOriginals(
       prepared.add(entry.key);
       continue;
     }
-    if (KelivoFileUri.decodeToSegments(entry.key)?.first != 'upload') continue;
+    if (RyanFileUri.decodeToSegments(entry.key)?.first != 'upload') continue;
     final old = await SandboxPathResolver.managedFile(
       entry.key,
       contentRoot: root,
     );
-    final path = KelivoFileUri.resolveToAbsolute(original.uri, root: root)!;
+    final path = RyanFileUri.resolveToAbsolute(original.uri, root: root)!;
     if (old == null ||
         await old.length() != original.bytes ||
         await FileSystemEntity.type(path, followLinks: false) !=
@@ -5805,7 +5805,7 @@ Future<Set<String>> _prepareCreationOriginals(
     try {
       // Only create folders underneath the live root, with no link components.
       var parent = Directory(root);
-      final segments = KelivoFileUri.decodeToSegments(original.uri)!;
+      final segments = RyanFileUri.decodeToSegments(original.uri)!;
       for (final component in segments.take(segments.length - 1)) {
         parent = Directory(p.join(parent.path, component));
         await parent.create();
@@ -5851,7 +5851,7 @@ Future<CreationCopyCheck> _identicalCreationCopies(
         contentRoot: root,
       );
       if (a == null) {
-        final path = KelivoFileUri.resolveToAbsolute(entry.key, root: root);
+        final path = RyanFileUri.resolveToAbsolute(entry.key, root: root);
         if (path != null &&
             await FileSystemEntity.type(path, followLinks: false) ==
                 FileSystemEntityType.file) {

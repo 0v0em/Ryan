@@ -8,7 +8,7 @@ import '../../../shared/markdown/markdown_image_sources.dart';
 import '../../../shared/markdown/tool_result_images.dart'
     show parseToolResultImages;
 import '../../../utils/app_directories.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/mcp_structured_image.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../database/app_database.dart';
@@ -142,8 +142,8 @@ _Page _readPage(
 /// bytes or names. Looking up a reference never needs to read image pixels.
 bool _usesImage(String kind, String raw, String root, String path) {
   bool matches(String uri) {
-    if (KelivoFileUri.isKelivoFileUri(uri)) {
-      final resolved = KelivoFileUri.resolveToAbsolute(uri, root: root);
+    if (RyanFileUri.isRyanFileUri(uri)) {
+      final resolved = RyanFileUri.resolveToAbsolute(uri, root: root);
       return resolved != null && p.equals(path, resolved);
     }
     if (p.isAbsolute(uri)) return p.equals(path, uri);

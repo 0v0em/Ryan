@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -21,10 +22,10 @@ import '../utils/four_get_credentials.dart';
 import '../widgets/search_service_avatar.dart';
 import '../widgets/search_service_editor_scope.dart';
 import 'search_api_keys_page.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/shared/widgets/segmented_tabs.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/shared/widgets/segmented_tabs.dart';
 
 class SearchServiceEditorResult {
   const SearchServiceEditorResult.saved(this.service, {this.avatar})
@@ -367,7 +368,7 @@ class _SearchServiceEditorPageState extends State<SearchServiceEditorPage> {
       );
     }
 
-    if (service is BingLocalOptions || service is KelivoOptions) {
+    if (service is BingLocalOptions || service is RyanOptions) {
       return const [];
     }
     if (service is DuckDuckGoOptions) {
@@ -1809,7 +1810,7 @@ class _SearchServiceEditorPageState extends State<SearchServiceEditorPage> {
           extraApiKeys: _extraApiKeys,
         );
       case 'kelivo':
-        return KelivoOptions(id: _serviceId);
+        return RyanOptions(id: _serviceId);
       default:
         return BingLocalOptions(id: _serviceId);
     }
@@ -2151,7 +2152,7 @@ Future<String?> _showSearchEditorOptionSheet(
   required String value,
   required List<({String value, String label})> items,
 }) {
-  return showModalBottomSheet<String>(
+  return showFloatingPanel<String>(
     context: context,
     backgroundColor: context.overlaySurface,
     isScrollControlled: true,
@@ -2799,7 +2800,7 @@ String _typeForService(SearchServiceOptions service) {
   if (service is KimiOptions) return 'kimi';
   if (service is YouSearchOptions) return 'you';
   if (service is KeenableOptions) return 'keenable';
-  if (service is KelivoOptions) return 'kelivo';
+  if (service is RyanOptions) return 'kelivo';
   return 'bing_local';
 }
 
@@ -2864,7 +2865,7 @@ SearchServiceOptions _defaultService(String type, String id) {
     case 'keenable':
       return KeenableOptions(id: id, apiKey: '');
     case 'kelivo':
-      return KelivoOptions(id: id);
+      return RyanOptions(id: id);
     default:
       return BingLocalOptions(id: id);
   }
@@ -2932,7 +2933,7 @@ String _serviceTypeName(BuildContext context, String type) {
     case 'keenable':
       return l10n.searchServiceNameKeenable;
     case 'kelivo':
-      return l10n.searchServiceNameKelivo;
+      return l10n.searchServiceNameRyan;
     default:
       return type;
   }

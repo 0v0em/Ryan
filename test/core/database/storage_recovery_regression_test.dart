@@ -8,23 +8,23 @@ import 'package:path/path.dart' as p;
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/services/storage/storage_space.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/services/storage/storage_space.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/database/database_installation_gate.dart';
-import 'package:Kelivo/core/database/private_data_storage.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/providers/local_snapshot_provider.dart';
-import 'package:Kelivo/core/services/backup/data_sync.dart';
-import 'package:Kelivo/core/services/backup/local_copy_catalog.dart';
-import 'package:Kelivo/core/services/backup/recovery_file_discovery.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/storage/device_storage_probe.dart';
-import 'package:Kelivo/utils/app_directories.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/database_installation_gate.dart';
+import 'package:ryan/core/database/private_data_storage.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/providers/local_snapshot_provider.dart';
+import 'package:ryan/core/services/backup/data_sync.dart';
+import 'package:ryan/core/services/backup/local_copy_catalog.dart';
+import 'package:ryan/core/services/backup/recovery_file_discovery.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/storage/device_storage_probe.dart';
+import 'package:ryan/utils/app_directories.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 import '../../support/recovery_fault_durability.dart';
 import '../../support/recovery_snapshot_fixture.dart';
 
@@ -76,8 +76,8 @@ void main() {
     source = File(p.join(documents.path, 'kelivo.db'));
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
-      appName: 'Kelivo',
-      packageName: 'Kelivo',
+      appName: 'Ryan',
+      packageName: 'Ryan',
       version: '1.3.2',
       buildNumber: '82',
       buildSignature: 'test',

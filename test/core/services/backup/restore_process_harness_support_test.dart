@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:Kelivo/core/services/backup/restore_durability.dart';
+import 'package:ryan/core/services/backup/restore_durability.dart';
 
 import '../../../../integration_test/support/restore_process_control.dart';
 import '../../../../integration_test/support/restore_process_hooks.dart';

@@ -1,23 +1,25 @@
-import 'package:Kelivo/icons/lucide_adapter.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
 import 'dart:async';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/models/ryan_chat_fonts.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/user_provider.dart';
-import 'package:Kelivo/core/services/storage/storage_usage_service.dart';
-import 'package:Kelivo/features/chat/pages/image_editor_page.dart';
-import 'package:Kelivo/features/home/widgets/user_avatar_picker.dart';
-import 'package:Kelivo/features/settings/pages/display_settings_page.dart';
-import 'package:Kelivo/features/settings/pages/ryan_personalization_page.dart';
-import 'package:Kelivo/features/settings/pages/settings_page.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_settings_rows.dart';
-import 'package:Kelivo/theme/chat_bubble_style.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/models/chat_wallpaper_settings.dart';
+import 'package:ryan/core/models/ryan_chat_fonts.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/user_provider.dart';
+import 'package:ryan/core/services/storage/storage_usage_service.dart';
+import 'package:ryan/features/chat/pages/image_editor_page.dart';
+import 'package:ryan/features/chat/widgets/chat_wallpaper_image.dart';
+import 'package:ryan/features/home/widgets/user_avatar_picker.dart';
+import 'package:ryan/features/settings/pages/display_settings_page.dart';
+import 'package:ryan/features/settings/pages/ryan_personalization_page.dart';
+import 'package:ryan/features/settings/pages/settings_page.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_settings_rows.dart';
+import 'package:ryan/theme/chat_bubble_style.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -301,7 +303,7 @@ void main() {
       await tester.tap(find.text(labels.settingsPageDisplay));
       await tester.pumpAndSettle();
       expect(find.byType(DisplaySettingsPage), findsOneWidget);
-      expect(find.text(labels.settingsPageColorMode), findsOneWidget);
+      expect(find.text(labels.settingsPageColorMode), findsNothing);
       expect(
         find.text(labels.displaySettingsPageThemeSettingsTitle),
         findsOneWidget,
@@ -310,9 +312,7 @@ void main() {
       await tester.dragFrom(const Offset(325, 250), const Offset(-140, 0));
       await tester.pumpAndSettle();
       expect(find.byType(DisplaySettingsPage), findsOneWidget);
-      final width =
-          tester.view.physicalSize.width / tester.view.devicePixelRatio;
-      await tester.dragFrom(Offset(width - 6, 250), const Offset(-145, 0));
+      await tester.dragFrom(const Offset(6, 250), const Offset(145, 0));
       await tester.pumpAndSettle();
       expect(find.byType(DisplaySettingsPage), findsNothing);
       await tester.tap(find.text(labels.settingsPageDisplay));
@@ -334,12 +334,12 @@ void main() {
             if (!updated.isCompleted) updated.complete();
           }
 
-          assistants.addListener(onUpdated);
+          settings.addListener(onUpdated);
           try {
             await tester.tap(find.text(label));
             await updated.future.timeout(const Duration(seconds: 5));
           } finally {
-            assistants.removeListener(onUpdated);
+            settings.removeListener(onUpdated);
           }
         });
         final progress = find.byType(LinearProgressIndicator);
@@ -351,7 +351,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 20));
         }
         expect(progress, findsNothing);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 350));
       }
 
       final wallpaperLabels = AppLocalizations.of(
@@ -372,26 +372,82 @@ void main() {
         await tester.pump(const Duration(milliseconds: 20));
       }
       expect(crop, findsOneWidget);
-      expect(assistants.getById(currentId)?.background, isNull);
+      expect(settings.ryanGlobalChatWallpaper?.image, isNull);
       await tester.pumpAndSettle();
       await tapAndWaitForWallpaper(wallpaperLabels.imageEditorDone);
-      final wallpaper = assistants.getById(currentId)?.background;
+      final wallpaper = settings.ryanGlobalChatWallpaper?.image;
       expect(wallpaper, isNotNull);
       expect(wallpaper, isNot(pickedImage.path));
-      expect(File(wallpaper!).existsSync(), isTrue);
-      final decoded = image.decodePng(File(wallpaper).readAsBytesSync())!;
+      final wallpaperFile = File(SandboxPathResolver.fix(wallpaper!));
+      expect(wallpaperFile.existsSync(), isTrue);
+      final decoded = image.decodePng(wallpaperFile.readAsBytesSync())!;
       expect([decoded.width, decoded.height], contains(1440));
       expect(decoded.getPixel(0, 0).a, 255);
       expect(assistants.getById(otherId)?.background, isNull);
 
       await tapAndWaitForWallpaper(wallpaperLabels.ryanWallpaperGradient);
+      expect(settings.ryanGlobalChatWallpaper?.image, wallpaper);
+      expect(find.byType(ChatWallpaperImage), findsOneWidget);
       await tapAndWaitForWallpaper(wallpaperLabels.ryanWallpaperEdges);
       await tapAndWaitForWallpaper(
         wallpaperLabels.displaySettingsPageChatMessageBackgroundSolid,
       );
-      await tapAndWaitForWallpaper(wallpaperLabels.ryanWallpaperGradient);
+      expect(settings.ryanGlobalChatWallpaper?.image, wallpaper);
+      expect(find.byType(ChatWallpaperImage), findsNothing);
       expect(
-        assistants.getById(currentId)?.wallpaperSettings.direction.name,
+        find.text(wallpaperLabels.assistantEditChooseImageButton),
+        findsNothing,
+      );
+      await tester.runAsync(
+        () => tester.tap(
+          find.text(wallpaperLabels.messageStyleSettingsPageBackgroundColor),
+        ),
+      );
+      await tester.pumpAndSettle();
+      tester.widget<TextField>(find.byType(TextField)).onSubmitted!('#335577');
+      await tapAndWaitForWallpaper(wallpaperLabels.customThemeSave);
+      expect(settings.ryanGlobalChatWallpaper?.settings.solidColor, 0xFF335577);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ColoredBox && widget.color == const Color(0xFF335577),
+        ),
+        findsOneWidget,
+      );
+      await tapAndWaitForWallpaper(wallpaperLabels.ryanBubbleGradient);
+      expect(settings.ryanGlobalChatWallpaper?.settings.solidGradient, isTrue);
+      expect(find.text(wallpaperLabels.ryanBubbleGradientEnd), findsOneWidget);
+      await tapAndWaitForWallpaper(wallpaperLabels.ryanWallpaperDiagonal);
+      expect(
+        settings.ryanGlobalChatWallpaper?.settings.solidDirection,
+        ChatWallpaperGradientDirection.diagonal,
+      );
+      expect(find.byType(ChatWallpaperImage), findsNothing);
+      final horizontal = find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label ==
+                wallpaperLabels.assistantEditGradientHorizontal,
+      );
+      final slider = find.descendant(
+        of: horizontal,
+        matching: find.byType(Slider),
+      );
+      await tester.ensureVisible(slider);
+      tester.widget<Slider>(slider).onChanged!(.5);
+      await tester.pump();
+      expect(tester.widget<Slider>(slider).value, .5);
+      await tester.runAsync(() async {
+        tester.widget<Slider>(slider).onChangeEnd!(.5);
+        await fixture.preferences.flushPendingWrites();
+      });
+      expect(settings.ryanGlobalChatWallpaper?.settings.solidGradientX, .5);
+      await tester.pumpAndSettle();
+      await tapAndWaitForWallpaper(wallpaperLabels.ryanWallpaperGradient);
+      expect(settings.ryanGlobalChatWallpaper?.image, wallpaper);
+      expect(find.byType(ChatWallpaperImage), findsOneWidget);
+      expect(
+        settings.ryanGlobalChatWallpaper?.settings.direction.name,
         'edges',
       );
       await tester.tap(find.byIcon(Lucide.AppBack));
@@ -400,7 +456,7 @@ void main() {
         tester.element(find.byType(RyanPersonalizationPage)),
       )!;
       await tapAndWaitForWallpaper(l10n.assistantEditClearButton);
-      expect(assistants.getById(currentId)?.background ?? '', isEmpty);
+      expect(settings.ryanGlobalChatWallpaper, defaultChatWallpaper);
 
       final avatarLabel = l10n.displaySettingsPageShowUserAvatarTitle;
       final avatarRow = find.byWidgetPredicate(
@@ -415,6 +471,8 @@ void main() {
       expect(settings.showUserAvatar, isFalse);
       expect(tester.widget<IosSwitchRow>(avatarRow).value, isFalse);
 
+      await tester.tap(find.text(l10n.ryanChatFonts));
+      await tester.pumpAndSettle();
       await tester.runAsync(
         () => tester.tap(find.text(l10n.messageStyleSettingsPageTextColor)),
       );
@@ -423,7 +481,9 @@ void main() {
       await tester.runAsync(() async {
         final saved = Completer<void>();
         void onChanged() {
-          if (settings.ryanChatTextColor == 0xFF224466 && !saved.isCompleted) {
+          if (settings.ryanChatTextColorFor(RyanChatTextRole.assistant) ==
+                  0xFF224466 &&
+              !saved.isCompleted) {
             saved.complete();
           }
         }
@@ -438,9 +498,15 @@ void main() {
         }
       });
       await tester.pumpAndSettle();
-      expect(settings.ryanChatTextColor, 0xFF224466);
+      expect(
+        settings.ryanChatTextColorFor(RyanChatTextRole.assistant),
+        0xFF224466,
+      );
+      expect(settings.ryanChatTextColorFor(RyanChatTextRole.user), isNull);
+      await tester.tap(find.byIcon(Lucide.AppBack));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Chat bubble background'));
+      await tester.tap(find.text(l10n.ryanBubbleBackground));
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(
@@ -453,7 +519,10 @@ void main() {
         settings.chatMessageBackgroundStyleFor(ChatBubbleStyleTarget.assistant),
         ChatMessageBackgroundStyle.solid,
       );
-      expect(settings.ryanChatTextColor, 0xFF224466);
+      expect(
+        settings.ryanChatTextColorFor(RyanChatTextRole.assistant),
+        0xFF224466,
+      );
       expect(
         settings.chatMessageBackgroundStyleFor(ChatBubbleStyleTarget.user),
         ChatMessageBackgroundStyle.defaultStyle,
@@ -537,6 +606,48 @@ void main() {
         );
         expect(photo.isInUse, isTrue);
       });
+      await tester.tap(find.byIcon(Lucide.AppBack));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Lucide.AppBack));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.settingsPageDisplay));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.ryanPersonalTheme), findsOneWidget);
+      expect(find.text(l10n.ryanInterfaceFonts), findsOneWidget);
+      final fonts = find.text(l10n.ryanInterfaceFonts);
+      final background = find.text(l10n.displaySettingsPageThemeSettingsTitle);
+      expect(
+        tester.getCenter(fonts).dy,
+        greaterThan(tester.getCenter(background).dy),
+      );
+      await tester.tap(background);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.ryanThemePalette), findsOneWidget);
+      expect(find.text(l10n.ryanInterfaceSectionColor), findsOneWidget);
+      expect(settings.ryanGlobalChatWallpaper, defaultChatWallpaper);
+      await tester.tap(find.byIcon(Lucide.AppBack));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Lucide.AppBack));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.ryanPersonalization));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => tester.tap(find.byTooltip(l10n.ryanPersonalizationReset)),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.text(l10n.messageStyleSettingsPageReset));
+      });
+      await tester.pumpAndSettle();
+      expect(settings.ryanInterfaceWallpaper, isNull);
+      expect(settings.ryanInterfaceBackdrop, isNull);
+      expect(settings.assistantChatBubbleStyleOverrides.isDefault, isTrue);
+      expect(settings.ryanChatTextColorFor(RyanChatTextRole.assistant), isNull);
+      await tester.runAsync(
+        () => fixture.preferences.flushPendingWrites().timeout(
+          const Duration(seconds: 5),
+        ),
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     },
     skip: !AppBrand.isVio,
@@ -584,22 +695,32 @@ void main() {
           providers: [
             ChangeNotifierProvider.value(value: assistants),
             ChangeNotifierProvider.value(value: settings),
+            ChangeNotifierProvider(
+              create: (_) => UserProvider(preferences: fixture.preferences),
+            ),
           ],
           child: const MaterialApp(
             locale: Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: RyanPersonalizationPage(),
+            home: SettingsPage(),
           ),
         ),
       );
+      final labels = AppLocalizations.of(
+        tester.element(find.byType(SettingsPage)),
+      )!;
+      await tester.tap(find.text(labels.ryanPersonalization));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Chat fonts'));
       await tester.pumpAndSettle();
       final preview = find.textContaining('A quieter way');
       const chinese = RyanChatFontScript.chinese;
       const english = RyanChatFontScript.english;
+      const assistantRole = RyanChatTextRole.assistant;
 
       Future<void> selectFont(String name) async {
+        await tester.ensureVisible(find.text(name));
         await tester.runAsync(() async {
           await tester.tap(find.text(name));
           await fixture.preferences.flushPendingWrites();
@@ -625,7 +746,10 @@ void main() {
       await tester.runAsync(() async {
         final selected = Completer<void>();
         void onChange() {
-          if (settings.ryanChatFontId(chinese)?.endsWith('.ttf') == true &&
+          if (settings
+                      .ryanChatFontId(chinese, role: assistantRole)
+                      ?.endsWith('.ttf') ==
+                  true &&
               !selected.isCompleted) {
             selected.complete();
           }
@@ -644,10 +768,17 @@ void main() {
         try {
           await reloaded.loaded;
           expect(
-            reloaded.ryanChatFontId(chinese),
-            settings.ryanChatFontId(chinese),
+            reloaded.ryanChatFontId(chinese, role: assistantRole),
+            settings.ryanChatFontId(chinese, role: assistantRole),
           );
-          expect(reloaded.ryanChatFontId(english), 'niconne');
+          expect(
+            reloaded.ryanChatFontId(english, role: assistantRole),
+            'niconne',
+          );
+          expect(
+            reloaded.ryanChatFontId(english, role: RyanChatTextRole.user),
+            isNull,
+          );
           expect(reloaded.ryanChatFonts(chinese).last.name, 'My handwriting');
         } finally {
           reloaded.dispose();
@@ -656,38 +787,52 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('My handwriting'), findsOneWidget);
 
-      final width =
-          tester.view.physicalSize.width / tester.view.devicePixelRatio;
-      await tester.dragFrom(Offset(width - 6, 250), const Offset(-145, 0));
+      await tester.dragFrom(const Offset(6, 250), const Offset(145, 0));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Interface fonts'));
+      await tester.tap(find.byIcon(Lucide.AppBack));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(labels.settingsPageDisplay));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(labels.ryanInterfaceFonts));
       await tester.pumpAndSettle();
       final interfacePreview = find.textContaining(
         'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
       );
       await selectFont('龙藏体');
       expect(
-        tester.widget<Text>(interfacePreview).style!.fontFamily,
-        'Ryan Long Cang',
+        tester.widget<Text>(interfacePreview).style!.fontFamilyFallback,
+        contains('Ryan Long Cang'),
       );
-      expect(settings.ryanChatFontId(chinese), endsWith('.ttf'));
-      expect(settings.ryanChatFontId(english), 'niconne');
+      expect(
+        settings.ryanChatFontId(chinese, role: assistantRole),
+        endsWith('.ttf'),
+      );
+      expect(settings.ryanChatFontId(english, role: assistantRole), 'niconne');
 
       await tester.scrollUntilVisible(find.text('My handwriting'), 120);
       await selectFont('My handwriting');
       expect(
-        settings.appFontFamily,
+        settings.ryanAppTypeface.chinese,
         settings.ryanChatFonts(chinese).last.family,
+      );
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+      await selectFont('Niconne');
+      final dualStyle = tester.widget<Text>(interfacePreview).style!;
+      expect(dualStyle.fontFamily, 'Ryan Niconne');
+      expect(
+        dualStyle.fontFamilyFallback,
+        contains(settings.ryanAppTypeface.chinese),
       );
       await tester.runAsync(() async {
         final reloaded = SettingsProvider(fixture.preferences);
         try {
           await reloaded.loaded;
           expect(
-            reloaded.appFontFamily,
+            reloaded.ryanAppTypeface.chinese,
             reloaded.ryanChatFonts(chinese).last.family,
           );
-          expect(reloaded.appFontFamily, settings.appFontFamily);
+          expect(reloaded.ryanAppTypeface, settings.ryanAppTypeface);
         } finally {
           reloaded.dispose();
         }

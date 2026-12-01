@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/asr/asr_service_options.dart';
-import 'package:Kelivo/core/services/asr/sherpa_model_manager.dart';
-import 'package:Kelivo/features/settings/widgets/asr_services_section.dart';
-import 'package:Kelivo/features/settings/widgets/voice_service_widgets.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/asr/asr_service_options.dart';
+import 'package:ryan/core/services/asr/sherpa_model_manager.dart';
+import 'package:ryan/features/settings/widgets/asr_services_section.dart';
+import 'package:ryan/features/settings/widgets/voice_service_widgets.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -29,6 +29,7 @@ void main() {
       final preferences = createBusinessTestPreferences();
       final settings = SettingsProvider(preferences);
       await settings.loaded;
+      await settings.setAsrServices([]);
       return (preferences, settings);
     }))!;
     final fixture = _ModelManagerFixture.create();
@@ -438,7 +439,7 @@ void main() {
         segmentDurationSec: 17,
         enableItn: false,
         enableTimestamp: true,
-        hotwords: const ['Kelivo', 'ASR'],
+        hotwords: const ['Ryan', 'ASR'],
       ),
       MimoAsrOptions(
         id: 'mimo-test',
@@ -467,7 +468,7 @@ void main() {
     expect(step.segmentDurationSec, 17);
     expect(step.enableItn, isFalse);
     expect(step.enableTimestamp, isTrue);
-    expect(step.hotwords, const ['Kelivo', 'ASR']);
+    expect(step.hotwords, const ['Ryan', 'ASR']);
 
     await tester.tap(find.byTooltip('Edit').at(1));
     await tester.pumpAndSettle();
@@ -488,7 +489,7 @@ void main() {
           id: 'openai-test',
           name: 'OpenAI custom',
           apiKey: 'openai-key',
-          prompt: 'Kelivo vocabulary',
+          prompt: 'Ryan vocabulary',
           sampleRate: 48000,
           vadThreshold: 0.42,
           prefixPaddingMs: 420,
@@ -518,7 +519,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final openAi = settings.asrServices.first as OpenAiRealtimeAsrOptions;
-      expect(openAi.prompt, 'Kelivo vocabulary');
+      expect(openAi.prompt, 'Ryan vocabulary');
       expect(openAi.sampleRate, 48000);
       expect(openAi.vadThreshold, 0.42);
       expect(openAi.prefixPaddingMs, 420);

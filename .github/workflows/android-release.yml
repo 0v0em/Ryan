@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: kelivo-fork-android-publish
+  group: ryan-android-publish
   cancel-in-progress: false
 
 permissions:
@@ -59,7 +59,7 @@ jobs:
               "$keyfile" "$SIGNING_PASSWORD" "$SIGNING_PASSWORD" > android/key.properties
           elif [[ -z "$SIGNING_STORE_BASE64" && -z "$SIGNING_PASSWORD" ]]; then
             echo '::notice::No signing secrets configured. Keeping this build as an unsigned Actions artifact.'
-            export KELIVO_UNSIGNED_CI_BUILD=true
+            export RYAN_UNSIGNED_CI_BUILD=true
           else
             echo 'Configure both dedicated signing secrets together.' >&2
             exit 1
@@ -70,7 +70,7 @@ jobs:
           bash tool/build_fork_android.sh "$VERSION_CODE" android-arm,android-arm64,android-x64
           mkdir -p release
           apk="Ryan-Android-$VERSION_CODE.apk"
-          if [[ "${KELIVO_UNSIGNED_CI_BUILD:-}" == 'true' ]]; then
+          if [[ "${RYAN_UNSIGNED_CI_BUILD:-}" == 'true' ]]; then
             apk="Ryan-Android-$VERSION_CODE-unsigned.apk"
             cp build/app/outputs/flutter-apk/app-release.apk "release/$apk"
           else
@@ -86,7 +86,7 @@ jobs:
           (cd release && sha256sum "$apk" > "$apk.sha256")
       - uses: actions/upload-artifact@v4
         with:
-          name: kelivo-android-release
+          name: ryan-android-release
           path: release/
           if-no-files-found: error
 
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: kelivo-android-release
+          name: ryan-android-release
           path: release
       - name: Publish release for this commit
         env:

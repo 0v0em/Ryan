@@ -1,8 +1,9 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import '../../update/widgets/update_settings_section.dart';
 import 'dart:io';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/core/app_brand.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -21,8 +22,8 @@ import '../../../core/services/haptics.dart';
 import 'debug_page.dart';
 import '../../dev/pages/markdown_playground_page.dart';
 import 'log_viewer_page.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
@@ -91,14 +92,14 @@ class _AboutPageState extends State<AboutPage> {
 
     _appNameTapCount = 0;
     Haptics.medium();
-    final added = await context.read<SettingsProvider>().unlockKelivoSearch();
+    final added = await context.read<SettingsProvider>().unlockRyanSearch();
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     showAppSnackBar(
       context,
       message: added
-          ? l10n.aboutPageKelivoSearchUnlocked
-          : l10n.aboutPageKelivoSearchAlreadyUnlocked,
+          ? l10n.aboutPageRyanSearchUnlocked
+          : l10n.aboutPageRyanSearchAlreadyUnlocked,
       type: NotificationType.success,
     );
   }
@@ -123,7 +124,7 @@ class _AboutPageState extends State<AboutPage> {
   void _showEasterEgg() {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
+    showFloatingPanel<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -543,7 +544,7 @@ class _AboutPageState extends State<AboutPage> {
                   context,
                   svgAsset: 'assets/icons/github.svg',
                   label: l10n.aboutPageGithub,
-                  onTap: () => _openUrl('https://github.com/Chevey339/kelivo'),
+                  onTap: () => _openUrl('https://github.com/0v0em/Ryan'),
                 ),
                 _iosDivider(context),
               ],
@@ -555,7 +556,7 @@ class _AboutPageState extends State<AboutPage> {
                 onTap: () => _openUrl(
                   AppBrand.isVio
                       ? 'https://ryan-android-10019-download.glassytapioca.chatgpt.site/license.html'
-                      : 'https://github.com/Chevey339/kelivo/blob/master/LICENSE',
+                      : 'https://github.com/0v0em/Ryan/blob/master/LICENSE',
                 ),
               ),
               if (!AppBrand.isVio) ...[

@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:re_editor/re_editor.dart';
 
-import 'package:Kelivo/features/assistant/widgets/system_prompt_editor.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/features/assistant/widgets/system_prompt_editor.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 
 void main() {
   test(

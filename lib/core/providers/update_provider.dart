@@ -43,7 +43,7 @@ class UpdateProvider extends ChangeNotifier {
   final Future<UpdatePlatform> Function() detectPlatform;
   final Future<void> Function() quit;
   static const _androidReleases = String.fromEnvironment(
-    'KELIVO_ANDROID_RELEASES_URL',
+    'RYAN_ANDROID_RELEASES_URL',
   );
   static final androidReleases =
       Platform.isAndroid && _androidReleases.isNotEmpty

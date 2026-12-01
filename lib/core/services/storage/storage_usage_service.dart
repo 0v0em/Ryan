@@ -830,16 +830,17 @@ abstract final class StorageUsageService {
     );
   }
 
-  static Future<int> clearCreationBatches(
+  static Future<void> clearCreationsOnDate(
     MediaGenerationRunner runner, {
-    required DateTime cutoff,
+    required DateTime date,
   }) async {
+    final start = DateTime(date.year, date.month, date.day);
+    final end = DateTime(date.year, date.month, date.day + 1);
     await runner.initialized;
     await runner.recoverBatchDeletions();
     final repository = runner.repository;
     final version = repository.replacementVersion;
-    final candidates = await repository.completedBatchIdsBefore(cutoff);
-    var removed = 0;
+    final candidates = await repository.completedBatchIdsInRange(start, end);
     for (final id in candidates) {
       await AttachmentFileLock.synchronized(() async {
         if (!repository.canWrite || version != repository.replacementVersion) {
@@ -848,16 +849,15 @@ abstract final class StorageUsageService {
         final batch = await repository.batch(id);
         if (batch == null ||
             batch.status.isActive ||
-            !batch.createdAt.isBefore(cutoff)) {
+            batch.createdAt.isBefore(start) ||
+            !batch.createdAt.isBefore(end)) {
           return;
         }
         await runner.files.deleteBatchesAndRecords([
           id,
-        ], () => repository.deleteBatch(id));
-        removed++;
+        ], () => repository.deleteBatch(id, removeEmptyTopic: true));
       });
     }
-    return removed;
   }
 
   static Future<void> clearCache({required bool avatarsOnly}) async {

@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import '../../../core/app_brand.dart';
 import '../../../shared/widgets/ios_text_button.dart';
 import '../../../core/utils/provider_url.dart';
@@ -51,8 +52,8 @@ import '../../provider/widgets/provider_balance_badge.dart';
 import '../../provider/widgets/provider_avatar.dart';
 import '../../../utils/model_grouping.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
 
 class ProviderDetailPage extends StatefulWidget {
   const ProviderDetailPage({
@@ -1726,7 +1727,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
 
   Future<void> _showProviderKindSheet() async {
     final cs = Theme.of(context).colorScheme;
-    final selected = await showModalBottomSheet<ProviderKind>(
+    final selected = await showFloatingPanel<ProviderKind>(
       context: context,
       backgroundColor: context.overlaySurface,
       shape: const RoundedRectangleBorder(
@@ -2984,7 +2985,7 @@ class _ProviderDetailPageState extends State<ProviderDetailPage> {
     // Collapsed state per group in the selector dialog
     final Map<String, bool> collapsed = <String, bool>{};
 
-    final manual = await showModalBottomSheet<bool>(
+    final manual = await showFloatingPanel<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

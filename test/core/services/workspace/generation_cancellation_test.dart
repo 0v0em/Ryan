@@ -1,16 +1,16 @@
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
-import 'package:Kelivo/core/services/workspace/desktop_process_runtime.dart';
-import 'package:Kelivo/core/services/workspace/workspace_paths.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/services/workspace/desktop_process_runtime.dart';
+import 'package:ryan/core/services/workspace/workspace_paths.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
 
 class ObservedRuntime extends DesktopProcessRuntime {
   final runIds = <String>[];

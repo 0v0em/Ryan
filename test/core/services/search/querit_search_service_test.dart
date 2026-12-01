@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:Kelivo/core/services/search/providers/querit_search_service.dart';
-import 'package:Kelivo/core/services/search/search_service.dart';
-import 'package:Kelivo/utils/brand_assets.dart';
+import 'package:ryan/core/services/search/providers/querit_search_service.dart';
+import 'package:ryan/core/services/search/search_service.dart';
+import 'package:ryan/utils/brand_assets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -53,7 +53,7 @@ void main() {
               'results': {
                 'result': [
                   {
-                    'title': 'Kelivo',
+                    'title': 'Ryan',
                     'url': 'https://example.com/kelivo',
                     'snippet': 'A Flutter chat client.',
                     'site_name': 'Example',
@@ -110,7 +110,7 @@ void main() {
         },
       });
       expect(result.items, hasLength(1));
-      expect(result.items.single.title, 'Kelivo');
+      expect(result.items.single.title, 'Ryan');
       expect(result.items.single.url, 'https://example.com/kelivo');
       expect(
         result.items.single.text,

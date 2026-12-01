@@ -1,6 +1,6 @@
-import 'package:Kelivo/core/services/logging/context_log_models.dart';
-import 'package:Kelivo/core/services/memory/memory_block_builder.dart';
-import 'package:Kelivo/core/services/memory/memory_prompts.dart';
+import 'package:ryan/core/services/logging/context_log_models.dart';
+import 'package:ryan/core/services/memory/memory_block_builder.dart';
+import 'package:ryan/core/services/memory/memory_prompts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -8,7 +8,7 @@ void main() {
     final snapshot = ContextLogSnapshot(
       timestamp: DateTime.utc(2026, 8, 13, 12, 0, 0),
       conversationId: 'c1',
-      assistantName: 'Kelivo',
+      assistantName: 'Ryan',
       provider: 'openai',
       model: 'gpt-4.1',
       messages: [
@@ -34,7 +34,7 @@ void main() {
 
     final decoded = ContextLogSnapshot.fromJson(snapshot.toJson());
     expect(decoded.conversationId, 'c1');
-    expect(decoded.assistantName, 'Kelivo');
+    expect(decoded.assistantName, 'Ryan');
     expect(decoded.model, 'gpt-4.1');
     expect(decoded.totalTokens, 6);
     expect(decoded.messages, hasLength(1));

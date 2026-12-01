@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -105,7 +106,7 @@ Future<String?> showAssistantCopyDialog(
       ),
     );
   }
-  return showModalBottomSheet<String>(
+  return showFloatingPanel<String>(
     context: context,
     isScrollControlled: true,
     isDismissible: false,

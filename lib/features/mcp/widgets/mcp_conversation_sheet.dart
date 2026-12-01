@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../icons/lucide_adapter.dart';
@@ -8,13 +9,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../../../theme/app_font_weights.dart';
 import 'mcp_server_avatar.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 Future<void> showConversationMcpSheet(
   BuildContext context, {
   required String conversationId,
 }) async {
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

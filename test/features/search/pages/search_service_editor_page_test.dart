@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:Kelivo/core/services/search/search_service.dart';
-import 'package:Kelivo/core/services/search/web_fetch.dart';
-import 'package:Kelivo/core/services/search/search_service_usage_service.dart';
-import 'package:Kelivo/features/search/pages/search_api_keys_page.dart';
-import 'package:Kelivo/features/search/pages/search_service_editor_page.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/theme/theme_factory.dart';
+import 'package:ryan/core/services/search/search_service.dart';
+import 'package:ryan/core/services/search/web_fetch.dart';
+import 'package:ryan/core/services/search/search_service_usage_service.dart';
+import 'package:ryan/features/search/pages/search_api_keys_page.dart';
+import 'package:ryan/features/search/pages/search_service_editor_page.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/theme/theme_factory.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

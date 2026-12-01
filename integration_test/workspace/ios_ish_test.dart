@@ -1,23 +1,23 @@
 import '../../test/support/workspace_test_access.dart';
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/services/sandbox/environment_manager.dart';
-import 'package:Kelivo/core/services/sandbox/ios_ish_runtime.dart';
-import 'package:Kelivo/core/services/sandbox/workspace_channel.dart';
-import 'package:Kelivo/core/services/workspace/workspace_paths.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/services/sandbox/environment_manager.dart';
+import 'package:ryan/core/services/sandbox/ios_ish_runtime.dart';
+import 'package:ryan/core/services/sandbox/workspace_channel.dart';
+import 'package:ryan/core/services/workspace/workspace_paths.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -146,7 +146,7 @@ void main() {
         await channel.setExternalMounts(binds);
         await channel.setExternalMounts(binds);
         // Exercise both boot entry points in separate fresh app runs.
-        if (!const bool.fromEnvironment('KELIVO_TEST_IMPLICIT_BOOT')) {
+        if (!const bool.fromEnvironment('RYAN_TEST_IMPLICIT_BOOT')) {
           await channel.boot();
         }
         final first = await runCmd('cat /mounts/cold-start-test/identity');

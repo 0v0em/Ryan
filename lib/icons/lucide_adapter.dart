@@ -64,8 +64,13 @@ class Lucide {
   static const IconData HardDrive = lucide.LucideIcons.hardDrive;
   static const IconData BadgeInfo = lucide.LucideIcons.badgeInfo;
   static const IconData Library = lucide.LucideIcons.library;
-  static const IconData Share2 = lucide.LucideIcons.share2;
-  static const IconData Share = lucide.LucideIcons.share;
+  static const _ryanForward = IconData(0xe900, fontFamily: 'Ryan Icons');
+  static const IconData Share2 = AppBrand.isVio
+      ? _ryanForward
+      : lucide.LucideIcons.share2;
+  static const IconData Share = AppBrand.isVio
+      ? _ryanForward
+      : lucide.LucideIcons.share;
   static const IconData Bookmark = lucide.LucideIcons.bookmark;
   static const IconData MessageCircleWarning =
       lucide.LucideIcons.messageCircleWarning;

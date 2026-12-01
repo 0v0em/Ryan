@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import '../utils/provider_url_editor.dart';
 import '../../../core/app_brand.dart';
 import 'provider_quick_presets.dart';
@@ -17,12 +18,12 @@ import 'package:file_picker/file_picker.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/services/haptics.dart';
 import '../../../shared/widgets/ios_tile_button.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
 
 Future<String?> showAddProviderSheet(BuildContext context) async {
-  return showModalBottomSheet<String?>(
+  return showFloatingPanel<String?>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

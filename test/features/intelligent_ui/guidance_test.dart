@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/services/skills/skill_frontmatter.dart';
-import 'package:Kelivo/features/intelligent_ui/catalog/ui_catalog.dart';
-import 'package:Kelivo/features/intelligent_ui/catalog/ui_guidance.dart';
-import 'package:Kelivo/features/intelligent_ui/runtime/ui_surface_controller.dart';
-import 'package:Kelivo/features/intelligent_ui/runtime/ui_surface_state.dart';
+import 'package:ryan/core/services/skills/skill_frontmatter.dart';
+import 'package:ryan/features/intelligent_ui/catalog/ui_catalog.dart';
+import 'package:ryan/features/intelligent_ui/catalog/ui_guidance.dart';
+import 'package:ryan/features/intelligent_ui/runtime/ui_surface_controller.dart';
+import 'package:ryan/features/intelligent_ui/runtime/ui_surface_state.dart';
 
 UiSurfaceController controller(String name, String source) {
   final result = UiSurfaceController(

@@ -8,11 +8,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/database/business_restore_service.dart';
-import 'package:Kelivo/core/services/backup/data_sync.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/database/business_restore_service.dart';
+import 'package:ryan/core/services/backup/data_sync.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
 
 class _FakePathProvider extends PathProviderPlatform {
   _FakePathProvider(this.root);
@@ -49,8 +49,8 @@ void main() {
       root = await Directory.systemTemp.createTemp('kelivo_foreign_db_');
       PathProviderPlatform.instance = _FakePathProvider(root.path);
       PackageInfo.setMockInitialValues(
-        appName: 'Kelivo',
-        packageName: 'Kelivo',
+        appName: 'Ryan',
+        packageName: 'Ryan',
         version: '1.0.0-test',
         buildNumber: '1',
         buildSignature: 'test',

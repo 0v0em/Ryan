@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/services/app_exit_flush.dart';
-import 'package:Kelivo/features/assistant/controllers/assistant_prompt_edit_session.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/services/app_exit_flush.dart';
+import 'package:ryan/features/assistant/controllers/assistant_prompt_edit_session.dart';
 
 import '../../../support/business_test_harness.dart';
 

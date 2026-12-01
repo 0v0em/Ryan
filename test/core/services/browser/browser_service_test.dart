@@ -4,13 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fake_async/fake_async.dart';
-import 'package:Kelivo/core/services/browser/browser_engine.dart';
-import 'package:Kelivo/core/services/browser/browser_failure.dart';
-import 'package:Kelivo/core/services/browser/browser_service.dart';
-import 'package:Kelivo/core/services/browser/browser_store.dart';
-import 'package:Kelivo/core/services/api/tool_call_cancellation.dart';
-import 'package:Kelivo/features/browser/models/browser_models.dart';
-import 'package:Kelivo/features/browser/models/browser_agent_activity.dart';
+import 'package:ryan/core/services/browser/browser_engine.dart';
+import 'package:ryan/core/services/browser/browser_failure.dart';
+import 'package:ryan/core/services/browser/browser_service.dart';
+import 'package:ryan/core/services/browser/browser_store.dart';
+import 'package:ryan/core/services/api/tool_call_cancellation.dart';
+import 'package:ryan/features/browser/models/browser_models.dart';
+import 'package:ryan/features/browser/models/browser_agent_activity.dart';
 
 class FakeBrowserEngine extends BrowserEngine {
   FakeBrowserEngine(this.tab, this.onChanged, {this.onDisposed});
@@ -450,18 +450,18 @@ void main() {
     'custom UA persists, resets to presets and rejects invalid header characters',
     () async {
       await service.updateSettings(
-        service.settings.copyWith(customUserAgent: '  Kelivo-Test/1.0  '),
+        service.settings.copyWith(customUserAgent: '  Ryan-Test/1.0  '),
       );
       service.dispose();
       service = createService();
       await service.initialize();
-      expect(service.settings.customUserAgent, 'Kelivo-Test/1.0');
+      expect(service.settings.customUserAgent, 'Ryan-Test/1.0');
       for (final invalid in [
         'Bad\r\nInjected: value',
         'Bad\u0000UA',
-        'Kelivo/测试',
-        'Kelivo/😀',
-        'Kelivo/é',
+        'Ryan/测试',
+        'Ryan/😀',
+        'Ryan/é',
         'x' * 2049,
       ]) {
         await expectLater(
@@ -470,7 +470,7 @@ void main() {
           ),
           throwsFormatException,
         );
-        expect(service.settings.customUserAgent, 'Kelivo-Test/1.0');
+        expect(service.settings.customUserAgent, 'Ryan-Test/1.0');
         expect(
           BrowserSettings.fromJson({
             'customUserAgent': invalid,

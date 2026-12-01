@@ -1,17 +1,17 @@
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/services/workspace/desktop_process_runtime.dart';
-import 'package:Kelivo/core/services/workspace/output_buffer.dart';
-import 'package:Kelivo/core/services/workspace/workspace_paths.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/services/workspace/desktop_process_runtime.dart';
+import 'package:ryan/core/services/workspace/output_buffer.dart';
+import 'package:ryan/core/services/workspace/workspace_paths.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
@@ -137,9 +137,9 @@ Future<void> _cwdAndEnv(DesktopProcessRuntime runtime, Directory cwd) async {
     runtime,
     _req(
       runId: 'env',
-      command: r'echo $KELIVO_TEST',
+      command: r'echo $RYAN_TEST',
       cwd: cwd.path,
-      env: const <String, String>{'KELIVO_TEST': 'kelivo-macos-ok'},
+      env: const <String, String>{'RYAN_TEST': 'kelivo-macos-ok'},
     ),
   );
   expect(utf8.decode(_stdout(envEvents)), contains('kelivo-macos-ok'));

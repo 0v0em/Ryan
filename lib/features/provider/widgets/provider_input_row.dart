@@ -3,7 +3,7 @@ import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/feature_help_button.dart';
 import '../../../theme/app_semantic_colors.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 enum TrailingKind { clear, eye, reset, lock, none }
 

@@ -521,7 +521,7 @@ final class _SessionFileBatch {
     final base = p.isWithin(source, local) ? source : realSource;
     if (!p.isWithin(base, local)) return null;
     final relative = p.relative(local, from: base);
-    final link = KelivoLink.tryParse(uri);
+    final link = RyanLink.tryParse(uri);
     var present = false;
     if (staging != null &&
         relative != sessionAttachmentIndexName &&
@@ -529,9 +529,9 @@ final class _SessionFileBatch {
       final file = File(local);
       final real = file.resolveSymbolicLinksSync();
       final folder = switch (link?.kind) {
-        KelivoLinkKind.chatAttachment => 'attachments',
-        KelivoLinkKind.chatOutput => 'outputs',
-        KelivoLinkKind.temporaryFile => 'tmp',
+        RyanLinkKind.chatAttachment => 'attachments',
+        RyanLinkKind.chatOutput => 'outputs',
+        RyanLinkKind.temporaryFile => 'tmp',
         _ => null,
       };
       final allowed = folder == null

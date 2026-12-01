@@ -1,3 +1,4 @@
+import 'shared/widgets/anchored_popover.dart';
 import 'features/update/pages/update_details.dart';
 import 'features/update/widgets/update_restart_overlay.dart';
 import 'core/services/media/media_file_store.dart';
@@ -7,9 +8,9 @@ import 'features/side_panel/desktop_side_panel_controller.dart';
 import 'core/services/scheduled_tasks_service.dart';
 import 'core/services/usage/usage_recorder.dart';
 import 'core/services/auth/provider_oauth_service.dart';
-import 'package:Kelivo/core/services/sandbox/workspace_channel.dart';
-import 'package:Kelivo/core/providers/external_mounts_provider.dart';
-import 'package:Kelivo/core/services/sandbox/environment_dependencies.dart';
+import 'package:ryan/core/services/sandbox/workspace_channel.dart';
+import 'package:ryan/core/providers/external_mounts_provider.dart';
+import 'package:ryan/core/services/sandbox/environment_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'core/models/ryan_chat_fonts.dart';
 import 'package:flutter/foundation.dart'
@@ -43,6 +44,7 @@ import 'shared/text_input/android_ime_selection.dart';
 import 'theme/theme_factory.dart';
 import 'theme/palettes.dart';
 import 'theme/custom_theme.dart';
+import 'features/settings/widgets/ryan_interface_backdrop.dart';
 import 'package:provider/provider.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'core/providers/user_provider.dart';
@@ -116,6 +118,7 @@ import 'utils/app_directories.dart';
 import 'utils/platform_utils.dart';
 import 'utils/sandbox_path_resolver.dart';
 import 'shared/widgets/app_overlays.dart';
+import 'shared/widgets/page_swipe_navigation.dart';
 import 'shared/widgets/floating_ipad_padding.dart';
 import 'shared/widgets/snackbar.dart';
 import 'shared/widgets/restore_failure_screen.dart';
@@ -143,8 +146,23 @@ import 'core/services/workspace/workspace_file_access.dart';
 import 'core/services/workspace/workspace_paths.dart';
 import 'core/services/conversation_tool_permissions.dart';
 
-final RouteObserver<ModalRoute<dynamic>> routeObserver =
-    RouteObserver<ModalRoute<dynamic>>();
+final RouteObserver<ModalRoute<dynamic>> routeObserver = _AppRouteObserver();
+
+class _AppRouteObserver extends RouteObserver<ModalRoute<dynamic>> {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route.settings is PositionedPopoverSettings) return;
+    super.didPush(route, previousRoute);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route.settings is PositionedPopoverSettings) return;
+    super.didPop(route, previousRoute);
+  }
+}
+
+final _pageSwipeHistory = PageSwipeHistory(allowForwardFromRoot: false);
 bool _didCheckUpdates = false; // one-time update check flag
 bool _didEnsureAssistants = false; // ensure defaults after l10n ready
 bool _didWireWorkspace = false;
@@ -1331,22 +1349,26 @@ class MyApp extends StatelessWidget {
                 pureBackground: settings.usePureBackground,
                 layeredSurfaces: settings.useLayeredSurfaces,
               );
-              // Resolve effective app font family (system/local alias)
-              String? effectiveAppFontFamily() {
-                final fam = settings.appFontFamily;
-                if (fam == null || fam.isEmpty) return null;
-                return fam;
-              }
-
-              final effectiveAppFont = effectiveAppFontFamily();
+              final splitAppFonts =
+                  AppBrand.isVio && PlatformUtils.isMobileTarget;
+              final usesTransitionBackdrop = splitAppFonts && isAndroid;
+              final transitionWallpaper = usesTransitionBackdrop
+                  ? settings.ryanInterfaceBackdrop
+                  : null;
+              final appTypeface = settings.ryanAppTypeface;
+              final effectiveAppFont = settings.appFontFamily;
+              final hasAppFont = splitAppFonts
+                  ? appTypeface.chinese != null || appTypeface.english != null
+                  : effectiveAppFont != null;
+              TextStyle customAppStyle(TextStyle style) => splitAppFonts
+                  ? applyRyanAppTypeface(style, appTypeface)
+                  : style.copyWith(fontFamily: effectiveAppFont);
 
               // Apply user-selected app font to theme text styles and app bar
               ThemeData applyAppFont(ThemeData base) {
-                if (effectiveAppFont == null || effectiveAppFont.isEmpty) {
-                  return base;
-                }
+                if (!hasAppFont) return base;
                 TextStyle? withFamily(TextStyle? s) =>
-                    s?.copyWith(fontFamily: effectiveAppFont);
+                    s == null ? null : customAppStyle(s);
                 TextTheme apply(TextTheme t) => t.copyWith(
                   displayLarge: withFamily(t.displayLarge),
                   displayMedium: withFamily(t.displayMedium),
@@ -1366,10 +1388,12 @@ class MyApp extends StatelessWidget {
                 );
                 final bar = base.appBarTheme;
                 final appBar = bar.copyWith(
-                  titleTextStyle: (bar.titleTextStyle ?? const TextStyle())
-                      .copyWith(fontFamily: effectiveAppFont),
-                  toolbarTextStyle: (bar.toolbarTextStyle ?? const TextStyle())
-                      .copyWith(fontFamily: effectiveAppFont),
+                  titleTextStyle: customAppStyle(
+                    bar.titleTextStyle ?? const TextStyle(),
+                  ),
+                  toolbarTextStyle: customAppStyle(
+                    bar.toolbarTextStyle ?? const TextStyle(),
+                  ),
                 );
                 // Apply as default family to all text in ThemeData
                 return base.copyWith(
@@ -1379,8 +1403,15 @@ class MyApp extends StatelessWidget {
                 );
               }
 
-              final themedLight = applyAppFont(light);
-              final themedDark = applyAppFont(dark);
+              ThemeData appTheme(ThemeData base) {
+                final themed = applyAppFont(base);
+                return transitionWallpaper == null
+                    ? themed
+                    : keepRyanInterfaceBackdropDuringTransitions(themed);
+              }
+
+              final themedLight = appTheme(light);
+              final themedDark = appTheme(dark);
               // Log top-level colors likely used by widgets (card/bg/shadow approximations)
               // debugPrint('[Theme/App] Light scaffoldBg=${light.colorScheme.surface.value.toRadixString(16)} card≈${light.colorScheme.surface.value.toRadixString(16)} shadow=${light.colorScheme.shadow.value.toRadixString(16)}');
               // debugPrint('[Theme/App] Dark scaffoldBg=${dark.colorScheme.surface.value.toRadixString(16)} card≈${dark.colorScheme.surface.value.toRadixString(16)} shadow=${dark.colorScheme.shadow.value.toRadixString(16)}');
@@ -1395,7 +1426,11 @@ class MyApp extends StatelessWidget {
                 theme: themedLight,
                 darkTheme: themedDark,
                 themeMode: settings.themeMode,
-                navigatorObservers: <NavigatorObserver>[routeObserver],
+                navigatorObservers: <NavigatorObserver>[
+                  routeObserver,
+                  if (AppBrand.isVio && PlatformUtils.isMobileTarget)
+                    _pageSwipeHistory,
+                ],
                 home: RestoreOutcomeNotice(
                   outcome: restoreOutcome,
                   child: _selectHome(),
@@ -1507,25 +1542,38 @@ class MyApp extends StatelessWidget {
                     });
                   }
 
+                  final navigator = child ?? const SizedBox.shrink();
                   final appWithOverlays = FloatingIpadPadding(
                     child: LocalSnapshotScheduler(
                       child: ExternalBackupAutoScheduler(
                         child: UpdateRestartOverlay(
                           child: AppOverlays(
-                            child: child ?? const SizedBox.shrink(),
+                            child:
+                                AppBrand.isVio && PlatformUtils.isMobileTarget
+                                ? PageSwipeNavigation(
+                                    history: _pageSwipeHistory,
+                                    child: navigator,
+                                  )
+                                : navigator,
                           ),
                         ),
                       ),
                     ),
                   );
+                  final app = usesTransitionBackdrop
+                      ? RyanInterfaceBackdrop(
+                          wallpaper: transitionWallpaper,
+                          child: appWithOverlays,
+                        )
+                      : appWithOverlays;
                   // Enforce app font as a default across the tree for Texts without explicit family
                   return AnnotatedRegion<SystemUiOverlayStyle>(
                     value: overlay,
-                    child: effectiveAppFont == null
-                        ? appWithOverlays
+                    child: !hasAppFont
+                        ? app
                         : DefaultTextStyle.merge(
-                            style: TextStyle(fontFamily: effectiveAppFont),
-                            child: appWithOverlays,
+                            style: customAppStyle(const TextStyle()),
+                            child: app,
                           ),
                   );
                 },

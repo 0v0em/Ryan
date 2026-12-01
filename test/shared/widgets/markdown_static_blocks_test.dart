@@ -2,12 +2,12 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/theme/palettes.dart';
-import 'package:Kelivo/theme/theme_factory.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/theme/palettes.dart';
+import 'package:ryan/theme/theme_factory.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

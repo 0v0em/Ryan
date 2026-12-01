@@ -1,6 +1,6 @@
 Source: [reqable/re-editor](https://github.com/reqable/re-editor), pub.dev release 0.10.0, MIT.
 
-The library is vendored to keep wrapped text visible at the top edge after returning from a distant scroll position. `_CodeFieldRender._updateDisplayRenderParagraphs` does not correct the scroll offset for estimated offscreen heights when the viewport is already at its top edge. Kelivo's long message editor otherwise uses the original library and keeps its native paragraph editor for bidi text, non-LF line endings and accessibility navigation.
+The library is vendored to keep wrapped text visible at the top edge after returning from a distant scroll position. `_CodeFieldRender._updateDisplayRenderParagraphs` does not correct the scroll offset for estimated offscreen heights when the viewport is already at its top edge. Ryan's long message editor otherwise uses the original library and keeps its native paragraph editor for bidi text, non-LF line endings and accessibility navigation.
 
 The mobile cursor reveal timer is canceled when blinking stops or the editor is disposed. Autocomplete callbacks are not scheduled when no autocomplete widget exists.
 
@@ -10,7 +10,7 @@ Native selection/composing-only updates modify metadata without calling the text
 
 Plain IME states replace the affected physical lines atomically, including a cross-line selection replaced by a single line, or a batch that both commits a composing word and inserts a newline. The native text window already contains both unselected endpoints; they are not appended again. The final selection and composing range are retained instead of discarding the other deltas in the batch. Native composing rectangles use the controller's line-local offsets instead of remote offsets that also include the mobile prefix or other selected lines.
 
-This checkout serves Kelivo's plain message editor. Its native input configuration keeps the original multiline keyboard, autocorrection and smart punctuation. `CodeLineOptions.plainText` disables automatic code indentation and paired-symbol deletion, retaining literal text editing.
+This checkout serves Ryan's plain message editor. Its native input configuration keeps the original multiline keyboard, autocorrection and smart punctuation. `CodeLineOptions.plainText` disables automatic code indentation and paired-symbol deletion, retaining literal text editing.
 
 Plain messages also treat copy/cut with a collapsed selection as no-ops, preserving both the document and existing clipboard. The default code mode retains its whole-line copy/cut behavior.
 
@@ -18,7 +18,7 @@ An already focused node attaches its input connection after mounting, including 
 
 Plain input also forwards the app's submit action, keyboard shortcuts and keyboard media insertion contract. A read-only transition closes the input connection; native editing callbacks cannot alter locked drafts. Mobile hardware key handling uses `onKeyEvent` and lets the app handle a key first.
 
-Composing-range changes invalidate visible paragraphs, including committing unchanged text. Kelivo keeps Flutter's composing underline in its plain spans. Clipboard completions cannot mutate a disposed controller.
+Composing-range changes invalidate visible paragraphs, including committing unchanged text. Ryan keeps Flutter's composing underline in its plain spans. Clipboard completions cannot mutate a disposed controller.
 
 Paragraph layouts are retained only while used by the current viewport. This reuses unchanged visible lines without retaining every old text version or every previously scrolled line. The temporary preferred-line-height painter is disposed after measuring. Render diagnostics expose cached and visible paragraph counts.
 

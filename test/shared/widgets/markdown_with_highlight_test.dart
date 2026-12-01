@@ -3,17 +3,17 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/features/chat/pages/image_viewer_page.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/features/chat/pages/image_viewer_page.dart';
 import '../../support/markdown_render_helpers.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
-import 'package:Kelivo/shared/widgets/export_capture_scope.dart';
-import 'package:Kelivo/shared/widgets/mermaid_image_cache.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/theme/palettes.dart';
-import 'package:Kelivo/theme/theme_factory.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/shared/widgets/export_capture_scope.dart';
+import 'package:ryan/shared/widgets/mermaid_image_cache.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/theme/palettes.dart';
+import 'package:ryan/theme/theme_factory.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -22,10 +22,10 @@ import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_math_fork/tex.dart' show TexEncoderExt;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/shared/markdown/highlight_adapter.dart';
-import 'package:Kelivo/shared/markdown/diagram_code_blocks.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/markdown/highlight_adapter.dart';
+import 'package:ryan/shared/markdown/diagram_code_blocks.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
 
 import 'package:provider/provider.dart';
 
@@ -194,7 +194,7 @@ class _HighlightFixture extends StatelessWidget {
       info: language,
     ),
     theme: MarkstreamTheme.fromColorScheme(Theme.of(context).colorScheme),
-    highlighter: const KelivoCodeHighlighter(),
+    highlighter: const RyanCodeHighlighter(),
     highlight: enableHighlight,
   );
 }
@@ -596,7 +596,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _markdownHarness('```xml\n<config><name>Kelivo</name></config>\n```'),
+      _markdownHarness('```xml\n<config><name>Ryan</name></config>\n```'),
     );
     await tester.pump();
     expect(find.byType(MarkstreamCodeContent), findsOneWidget);
@@ -4666,7 +4666,7 @@ press5
       _markdownHarness('''
 <p>同一个 HTML 段落里的第一行<br>这里应该换到第二行。</p>
 
-这里是普通 Markdown 链接：[Kelivo GitHub](https://github.com/kelivo/Kelivo)
+这里是普通 Markdown 链接：[Ryan GitHub](https://github.com/kelivo/Ryan)
 '''),
     );
     await tester.pump();

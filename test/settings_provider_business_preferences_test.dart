@@ -5,14 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/database/business_settings_router.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/asr/asr_service_options.dart';
-import 'package:Kelivo/core/services/search/search_service.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/database/business_settings_router.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/asr/asr_service_options.dart';
+import 'package:ryan/core/services/search/search_service.dart';
+import 'package:ryan/utils/platform_utils.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +59,7 @@ void main() {
       ).copyWith(apiKey: 'test-key', models: ['test-model']);
       final oldOrder = [
         'Aliyun',
-        'KelivoIN',
+        'RyanIN',
         'OpenAI',
         'Gemini',
         'DeepSeek',
@@ -71,7 +72,7 @@ void main() {
         BusinessSettingsRouter.normalizeAndRoute({
           'provider_configs_v1': jsonEncode({
             'Aliyun': ali.toJson(),
-            'KelivoIN': ProviderConfig.defaultsFor('KelivoIN').toJson(),
+            'RyanIN': ProviderConfig.defaultsFor('RyanIN').toJson(),
             'OpenAI': configured.toJson(),
             'Gemini': ProviderConfig.defaultsFor('Gemini').toJson(),
             'DeepSeek': ProviderConfig.defaultsFor(
@@ -159,9 +160,9 @@ void main() {
   });
 
   test(
-    'replaces retired KelivoIN settings and persists the new provider',
+    'replaces retired RyanIN settings and persists the new provider',
     () async {
-      final retired = ProviderConfig.defaultsFor('KelivoIN').copyWith(
+      final retired = ProviderConfig.defaultsFor('RyanIN').copyWith(
         baseUrl: 'https://text.pollinations.ai/openai',
         apiKey: 'kelivo',
         models: ['mistral', 'qwen-coder'],
@@ -180,15 +181,15 @@ void main() {
       await repository.replaceSnapshot(
         BusinessSettingsRouter.normalizeAndRoute({
           'provider_configs_v1': jsonEncode({
-            'KelivoIN': retired.toJson(),
+            'RyanIN': retired.toJson(),
             'OpenAI': other.toJson(),
           }),
-          'selected_model_v1': 'KelivoIN::mistral',
-          'title_model_v1': 'KelivoIN::qwen-coder',
+          'selected_model_v1': 'RyanIN::mistral',
+          'title_model_v1': 'RyanIN::qwen-coder',
           'summary_model_v1': 'OpenAI::gpt-4o',
-          'pinned_models_v1': ['KelivoIN::mistral', 'OpenAI::gpt-4o'],
+          'pinned_models_v1': ['RyanIN::mistral', 'OpenAI::gpt-4o'],
           'reasoning_choice_by_model_v1': jsonEncode({
-            'KelivoIN::mistral': {'level': 'high'},
+            'RyanIN::mistral': {'level': 'high'},
             'OpenAI::gpt-4o': {'level': 'off'},
           }),
         }),
@@ -196,9 +197,9 @@ void main() {
 
       final settings = SettingsProvider(BusinessPreferences(repository));
       await settings.loaded;
-      final expected = ProviderConfig.defaultsFor('KelivoIN');
+      final expected = ProviderConfig.defaultsFor('RyanIN');
       expect(
-        settings.getProviderConfig('KelivoIN').toJson(),
+        settings.getProviderConfig('RyanIN').toJson(),
         expected.toJson(),
       );
       expect(settings.getProviderConfig('OpenAI').toJson(), other.toJson());
@@ -206,51 +207,51 @@ void main() {
       expect(settings.titleModelProvider, isNull);
       expect(settings.summaryModelProvider, 'OpenAI');
       expect(settings.pinnedModels, {'OpenAI::gpt-4o'});
-      expect(settings.reasoningChoiceFor('KelivoIN', 'mistral'), isNull);
+      expect(settings.reasoningChoiceFor('RyanIN', 'mistral'), isNull);
       expect(settings.reasoningChoiceFor('OpenAI', 'gpt-4o'), isNotNull);
 
       final saved = BusinessPreferences(repository);
       await saved.load();
       final configs =
           jsonDecode(saved.getString('provider_configs_v1')!) as Map;
-      expect(configs['KelivoIN'], expected.toJson());
+      expect(configs['RyanIN'], expected.toJson());
       expect(saved.getString('selected_model_v1'), isNull);
       expect(saved.getString('title_model_v1'), isNull);
 
       final reloaded = SettingsProvider(BusinessPreferences(repository));
       await reloaded.loaded;
       expect(
-        reloaded.getProviderConfig('KelivoIN').toJson(),
+        reloaded.getProviderConfig('RyanIN').toJson(),
         expected.toJson(),
       );
     },
   );
 
   test(
-    'keeps current KelivoIN customizations and other custom endpoints',
+    'keeps current RyanIN customizations and other custom endpoints',
     () async {
       for (final baseUrl in [
         'https://api.psycheas.top/v1',
         'https://custom.test/v1',
       ]) {
         final customized = ProviderConfig.defaultsFor(
-          'KelivoIN',
+          'RyanIN',
         ).copyWith(baseUrl: baseUrl, models: ['auto'], enabled: false);
         await repository.replaceSnapshot(
           BusinessSettingsRouter.normalizeAndRoute({
             'provider_configs_v1': jsonEncode({
-              'KelivoIN': customized.toJson(),
+              'RyanIN': customized.toJson(),
             }),
-            'selected_model_v1': 'KelivoIN::auto',
+            'selected_model_v1': 'RyanIN::auto',
           }),
         );
         final settings = SettingsProvider(BusinessPreferences(repository));
         await settings.loaded;
         expect(
-          settings.getProviderConfig('KelivoIN').toJson(),
+          settings.getProviderConfig('RyanIN').toJson(),
           customized.toJson(),
         );
-        expect(settings.currentModelKey, 'KelivoIN::auto');
+        expect(settings.currentModelKey, 'RyanIN::auto');
       }
     },
   );
@@ -291,7 +292,7 @@ void main() {
         'OpenAI',
         'SiliconFlow',
         'OpenRouter',
-        'KelivoIN',
+        'RyanIN',
         'Tensdaq',
         'DeepSeek',
         'AIhubmix',
@@ -396,12 +397,16 @@ void main() {
     },
   );
 
-  test('ASR is opt-in and persists services with a stable selection', () async {
+  test('ASR persists services with a stable selection', () async {
     final settings = SettingsProvider(BusinessPreferences(repository));
     await settings.loaded;
 
-    expect(settings.asrServices, isEmpty);
-    expect(settings.selectedAsrService, isNull);
+    if (AppBrand.isVio && PlatformUtils.isMobileTarget) {
+      expect(settings.selectedAsrServiceId, SystemAsrOptions.deviceDefaultId);
+    } else {
+      expect(settings.asrServices, isEmpty);
+      expect(settings.selectedAsrService, isNull);
+    }
 
     final system = SystemAsrOptions(id: 'system-asr', localeId: 'zh_CN');
     final openAi = OpenAiRealtimeAsrOptions(

@@ -3,18 +3,18 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/media_repository.dart';
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/media/media_file_store.dart';
-import 'package:Kelivo/core/services/media/media_adapter.dart';
-import 'package:Kelivo/core/services/media/media_generation_runner.dart';
-import 'package:Kelivo/core/services/media/media_adapter_resolver.dart';
-import 'package:Kelivo/core/services/media/adapters/veo_video.dart';
-import 'package:Kelivo/core/services/media/media_request.dart';
-import 'package:Kelivo/core/services/storage/storage_usage_service.dart';
-import 'package:Kelivo/utils/kelivo_file_uri.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/media_repository.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/media/media_file_store.dart';
+import 'package:ryan/core/services/media/media_adapter.dart';
+import 'package:ryan/core/services/media/media_generation_runner.dart';
+import 'package:ryan/core/services/media/media_adapter_resolver.dart';
+import 'package:ryan/core/services/media/adapters/veo_video.dart';
+import 'package:ryan/core/services/media/media_request.dart';
+import 'package:ryan/core/services/storage/storage_usage_service.dart';
+import 'package:ryan/utils/ryan_file_uri.dart';
 import 'package:drift/native.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +44,8 @@ class _RejectDeleteRepository extends MediaRepository {
   _RejectDeleteRepository(super.database);
 
   @override
-  Future<void> deleteBatch(String id) async => throw StateError('write failed');
+  Future<void> deleteBatch(String id, {bool removeEmptyTopic = false}) async =>
+      throw StateError('write failed');
 }
 
 void main() {
@@ -547,13 +548,13 @@ void main() {
         expect(item.height, 8);
         expect(
           File(
-            KelivoFileUri.resolveToAbsolute(item.path, root: root.path)!,
+            RyanFileUri.resolveToAbsolute(item.path, root: root.path)!,
           ).existsSync(),
           isTrue,
         );
         expect(
           File(
-            KelivoFileUri.resolveToAbsolute(
+            RyanFileUri.resolveToAbsolute(
               item.thumbnailPath!,
               root: root.path,
             )!,
@@ -817,7 +818,7 @@ void main() {
       expect(item.mime, 'video/mp4');
       expect(
         await File(
-          KelivoFileUri.resolveToAbsolute(item.path, root: root.path)!,
+          RyanFileUri.resolveToAbsolute(item.path, root: root.path)!,
         ).exists(),
         true,
       );
@@ -882,7 +883,7 @@ void main() {
   });
 
   test(
-    'creation cleanup deletes finished batches before the date cutoff',
+    'creation cleanup deletes only finished batches on the selected day',
     () async {
       final runner = MediaGenerationRunner(
         repository: repository,
@@ -890,18 +891,29 @@ void main() {
       );
       addTearDown(runner.dispose);
       await runner.initialized;
-      final cutoff = DateTime(2026, 10, 2);
-      final before = cutoff.subtract(const Duration(days: 1));
+      final date = DateTime(2026, 11, 6);
       final generations = await files.directory();
-      for (final (id, date, status) in [
-        ('older', before, GenerationStatus.succeeded),
-        ('older-failed', before, GenerationStatus.failed),
-        ('older-active', before, GenerationStatus.downloading),
-        ('at-cutoff', cutoff, GenerationStatus.succeeded),
+      for (final (id, createdAt, status, topicId) in [
+        (
+          'before',
+          DateTime(2026, 11, 5, 23, 59),
+          GenerationStatus.succeeded,
+          null,
+        ),
+        ('today', date, GenerationStatus.succeeded, 'single'),
+        (
+          'today-failed',
+          DateTime(2026, 11, 6, 23, 59),
+          GenerationStatus.failed,
+          'shared',
+        ),
+        ('today-active', date, GenerationStatus.downloading, null),
+        ('after', DateTime(2026, 11, 7), GenerationStatus.succeeded, 'shared'),
       ]) {
         await repository.enqueue(
           GenerationBatchRowsCompanion.insert(
             id: id,
+            topicId: Value(topicId),
             providerId: 'provider',
             modelId: model,
             mode: MediaMode.image,
@@ -910,8 +922,17 @@ void main() {
             referencesJson: '[]',
             status: status,
             source: GenerationSource.workbench,
-            createdAt: date,
+            createdAt: createdAt,
           ),
+          topic: topicId != null && id != 'after'
+              ? GenerationTopicRowsCompanion.insert(
+                  id: topicId,
+                  title: topicId,
+                  titleSource: GenerationTitleSource.prompt,
+                  createdAt: createdAt,
+                  updatedAt: createdAt,
+                )
+              : null,
         );
         final folder = await Directory(
           p.join(generations.path, id, 'refs'),
@@ -929,28 +950,27 @@ void main() {
               byteSize: 1,
               favorite: false,
               status: GenerationItemStatus.ready,
-              createdAt: date,
+              createdAt: createdAt,
             ),
           );
         }
       }
-      expect(
-        await StorageUsageService.clearCreationBatches(runner, cutoff: cutoff),
-        2,
-      );
-      expect(await repository.itemsForBatch('older'), isEmpty);
-      for (final id in ['older', 'older-failed']) {
+      await StorageUsageService.clearCreationsOnDate(runner, date: date);
+      expect(await repository.itemsForBatch('today'), isEmpty);
+      expect((await repository.watchTopics().first).map((topic) => topic.id), [
+        'shared',
+      ]);
+      expect(await repository.batchesForTopic('shared'), ['after']);
+      for (final id in ['today', 'today-failed']) {
         expect(await repository.batch(id), isNull);
         expect(await Directory(p.join(generations.path, id)).exists(), isFalse);
       }
-      for (final id in ['older-active', 'at-cutoff']) {
+      for (final id in ['before', 'today-active', 'after']) {
         expect(await repository.batch(id), isNotNull);
         expect(await Directory(p.join(generations.path, id)).exists(), isTrue);
       }
-      expect(
-        await StorageUsageService.clearCreationBatches(runner, cutoff: cutoff),
-        0,
-      );
+      await StorageUsageService.clearCreationsOnDate(runner, date: date);
+      expect(await repository.batch('today-active'), isNotNull);
     },
   );
 
@@ -1021,10 +1041,7 @@ void main() {
     await file.create(recursive: true);
     await file.writeAsString('fixture artwork');
     await expectLater(
-      StorageUsageService.clearCreationBatches(
-        runner,
-        cutoff: DateTime(2026, 10),
-      ),
+      StorageUsageService.clearCreationsOnDate(runner, date: date),
       throwsStateError,
     );
     expect(await repository.batch('protected'), isNotNull);

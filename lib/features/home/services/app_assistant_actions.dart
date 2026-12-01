@@ -295,7 +295,7 @@ AppAssistantProposal? _setting(
     ),
     'message_navigation' => (
       l10n.ryanAssistantNavigation,
-      settings.setShowMessageNavButtons,
+      settings.setMobileMessageNavButtonsEnabled,
     ),
     'timestamps' => (
       l10n.ryanAssistantTimestamps,

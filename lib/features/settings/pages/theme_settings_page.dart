@@ -1,25 +1,28 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import '../widgets/settings_search_target.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/app_brand.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../theme/palettes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../../../core/services/haptics.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 import '../../../theme/custom_theme.dart';
 import '../widgets/custom_theme_widgets.dart';
 import '../../../shared/widgets/section_card.dart';
 import 'theme_advanced_settings_page.dart';
+import 'ryan_chat_background_page.dart';
 
 class ThemeSettingsPage extends StatelessWidget {
   const ThemeSettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (AppBrand.isVio) return const RyanChatBackgroundPage.system();
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final settings = context.watch<SettingsProvider>();
@@ -122,19 +125,16 @@ class ThemeSettingsPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          // header(l10n.themeSettingsPageColorPalettesSection),
           SectionCard(
             children: [
-              for (int i = 0; i < ThemePalettes.all.length; i++) ...[
+              for (final (index, palette) in ThemePalettes.all.indexed) ...[
                 _paletteRow(
                   context,
-                  palette: ThemePalettes.all[i],
-                  selected: settings.themePaletteId == ThemePalettes.all[i].id,
-                  onTap: () => context.read<SettingsProvider>().setThemePalette(
-                    ThemePalettes.all[i].id,
-                  ),
+                  palette: palette,
+                  selected: settings.themePaletteId == palette.id,
+                  onTap: () => settings.setThemePalette(palette.id),
                 ),
-                if (i != ThemePalettes.all.length - 1) _iosDivider(context),
+                if (index < ThemePalettes.all.length - 1) _iosDivider(context),
               ],
             ],
           ),

@@ -158,6 +158,7 @@ ChatCreationRoute routeChatCreation(
   String text,
   int referenceCount, {
   bool inferImages = true,
+  bool inferVideos = true,
 }) {
   if (labels == null) {
     return (selection: null, error: null);
@@ -168,6 +169,7 @@ ChatCreationRoute routeChatCreation(
   }
   final command = text.trim().replaceFirst(_politeImagePrefix, '');
   final wantsVideo =
+      inferVideos &&
       choice == null &&
       (_videoCommand.hasMatch(command) ||
           referenceCount > 0 && _animateReferenceCommand.hasMatch(command));
@@ -301,6 +303,7 @@ Future<ChatCreationRoute> planChatCreation(
   int referenceCount, {
   required String conversationId,
   bool inferImages = true,
+  bool inferVideos = true,
   ChatCreationClassifier classify = _classifyWithChatModel,
 }) async {
   final local = routeChatCreation(
@@ -310,6 +313,7 @@ Future<ChatCreationRoute> planChatCreation(
     text,
     referenceCount,
     inferImages: inferImages,
+    inferVideos: inferVideos,
   );
   final (providerKey: providerKey, modelId: modelId) = current;
   if (labels == null ||
@@ -319,7 +323,8 @@ Future<ChatCreationRoute> planChatCreation(
       text.length > 3000 ||
       _editCommand.hasMatch(text.trim().replaceFirst(_politeImagePrefix, '')) &&
           referenceCount == 0 ||
-      !(inferImages ? _possibleCreation : _possibleVideo).hasMatch(text)) {
+      !(inferImages && _possibleCreation.hasMatch(text) ||
+          inferVideos && _possibleVideo.hasMatch(text))) {
     return local;
   }
   final provider = settings.getProviderConfig(providerKey);
@@ -336,13 +341,15 @@ Future<ChatCreationRoute> planChatCreation(
           referenceCount,
         )
       : local;
-  final video = routeChatCreationMode(
-    settings,
-    labels,
-    current,
-    MediaMode.video,
-    referenceCount,
-  );
+  final video = inferVideos
+      ? routeChatCreationMode(
+          settings,
+          labels,
+          current,
+          MediaMode.video,
+          referenceCount,
+        )
+      : (selection: null, error: null);
   if (image.selection == null && video.selection == null) return local;
 
   final decision = await classify(
@@ -359,7 +366,7 @@ Future<ChatCreationRoute> planChatCreation(
       referenceCount == 0
           ? (selection: null, error: labels.creationAddReference)
           : image,
-    'video' => video,
+    'video' when inferVideos => video,
     _ => local,
   };
 }

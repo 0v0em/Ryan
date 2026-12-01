@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'app_assistant_page.dart';
 import '../../../core/models/conversation_appearance.dart';
 import '../../../core/models/conversation_prompt_settings.dart';
@@ -9,6 +10,8 @@ import '../../../core/app_brand.dart';
 import '../widgets/mobile_chat_welcome.dart';
 import '../../../core/providers/update_provider.dart';
 import '../../media/pages/media_creation_page.dart';
+import '../../media/widgets/creation_controls.dart';
+import '../../settings/widgets/mobile_autostart_settings.dart';
 import '../../media/providers/media_creation_controller.dart';
 import '../services/composer_document_route.dart';
 import '../../chat/controllers/conversation_find_controller.dart';
@@ -18,9 +21,11 @@ import '../../chat/services/conversation_find_worker.dart';
 import '../../chat/widgets/conversation_find_bar.dart';
 import '../../../shared/widgets/app_selection_area.dart';
 import '../../../shared/widgets/action_sheet.dart';
+import '../../../shared/widgets/option_sheet.dart';
+import '../../../core/models/conversation_automatic_tools.dart';
 import '../../../shared/widgets/source_rect_scroll.dart';
-import '../../../shared/markdown/kelivo_markdown_extensions.dart';
-import 'package:Kelivo/features/intelligent_ui/host/ui_search_navigation.dart';
+import '../../../shared/markdown/ryan_markdown_extensions.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_search_navigation.dart';
 import '../../intelligent_ui/host/ui_host_scope.dart';
 import '../../chat/widgets/context_dialog.dart';
 import '../../chat/widgets/image_context_panel.dart';
@@ -31,7 +36,7 @@ import '../../chat/widgets/compress_context_options_dialog.dart';
 import '../../chat/widgets/context_operation_actions.dart';
 import '../../chat/widgets/context_compression_status.dart';
 import '../../browser/browser_navigation.dart';
-import 'package:Kelivo/shared/text_input/message_editing_controller.dart';
+import 'package:ryan/shared/text_input/message_editing_controller.dart';
 import '../../chat/controllers/quote_editing_controller.dart';
 import '../../chat/widgets/quote_interaction_scope.dart';
 import '../../../core/models/quote_ref.dart';
@@ -123,7 +128,7 @@ import '../controllers/home_page_controller.dart';
 import '../controllers/scroll_controller.dart' as scroll_ctrl;
 import 'home_mobile_layout.dart';
 import 'home_desktop_layout.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 enum HomeSurface { chat, creation }
 
@@ -722,7 +727,11 @@ class _HomePageState extends State<HomePage>
         ),
       );
       if (destination != null && mounted) {
-        await background.openSettings(destination);
+        if (destination == 'autostart') {
+          await openMobileAutostartSettings(context, background);
+        } else {
+          await background.openSettings(destination);
+        }
       }
     } finally {
       _checkingBatteryOptimization = false;
@@ -1472,8 +1481,8 @@ class _HomePageState extends State<HomePage>
             : canCancelEdit && !assistantExpanded
             ? _cancelPhoneMessageEdit
             : null,
-        onOpenConversationSettings: AppBrand.isVio
-            ? _openRyanConversationSettings
+        conversationSettingsActions: AppBrand.isVio
+            ? _ryanConversationSettingsActions
             : null,
         onOpenCreation: creationAvailable ? _openCreation : null,
         onOpenAppAssistant: AppBrand.isVio ? _openAppAssistant : null,
@@ -1493,9 +1502,12 @@ class _HomePageState extends State<HomePage>
         previewModel: AppBrand.isVio ? previewModel : null,
         onToggleDrawer: () => _drawerController.toggle(),
         onDismissKeyboard: _controller.dismissKeyboard,
-        onSelectConversation: (id) {
+        onSelectConversation: (id, {required revealWithDrawer}) {
           _openChatSurface();
-          _controller.switchConversationAnimated(id);
+          return _controller.switchConversationAnimated(
+            id,
+            revealWithDrawer: revealWithDrawer,
+          );
         },
         onNewConversation: () async {
           await _controller.createNewConversationAnimated();
@@ -1544,7 +1556,10 @@ class _HomePageState extends State<HomePage>
               )
             : null,
         body: AppAssistantOverlay(
-          topInset: _chatTopOverlayInset(context),
+          topInset: creation && AppBrand.isVio
+              ? MediaQuery.paddingOf(context).top +
+                    2 * CreationMobileBar.rowHeight
+              : _chatTopOverlayInset(context),
           bottomInset: _controller.inputBarHeight,
           visible: showAssistant,
           conversationId: _controller.currentConversation?.id,
@@ -1562,7 +1577,10 @@ class _HomePageState extends State<HomePage>
           child: creation
               ? MediaCreationPage(
                   key: _mediaCreationKey,
-                  onOpenDrawer: () => _drawerController.open(),
+                  onOpenDrawer: () {
+                    _controller.dismissKeyboard();
+                    unawaited(_drawerController.open());
+                  },
                   artworkRequest: _artworkRequest,
                   onArtworkOpened: () => setState(() => _artworkRequest = null),
                 )
@@ -2017,6 +2035,7 @@ class _HomePageState extends State<HomePage>
         : null;
     if (mobileWelcome) {
       return MobileChatWelcome(
+        key: ValueKey(_controller.currentConversation?.id),
         temporary: _controller.isTemporaryConversation,
         topInset: topContentPadding,
         bottomInset: bottomContentPadding,
@@ -2346,7 +2365,10 @@ class _HomePageState extends State<HomePage>
                 ),
           );
         } else {
-          _openMobileChatTools();
+          _openMobileChatTools(
+            assistantId: a.id,
+            conversationId: _controller.currentConversation?.id,
+          );
         }
       },
       onLongPressTools: ryanPhone
@@ -2805,15 +2827,16 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  Future<void> _openRyanConversationSettings() async {
-    final id = _controller.currentConversation?.id;
-    if (id == null) return;
-    _controller.dismissKeyboard();
+  List<ActionSheetItem> _ryanConversationSettingsActions() {
+    final conversation = _controller.currentConversation;
+    final id = conversation?.id;
+    final assistant = context
+        .read<AssistantProvider>()
+        .resolveConversationAssistant(conversation?.assistantId);
+    final chat = context.read<ChatService>();
     final l10n = AppLocalizations.of(context)!;
-    await showMobileActionSheet(
-      context,
-      title: l10n.ryanConversationSettings,
-      items: [
+    return [
+      if (id != null) ...[
         ActionSheetItem(
           icon: Lucide.Pencil,
           label: l10n.sideDrawerMenuRename,
@@ -2833,13 +2856,85 @@ class _HomePageState extends State<HomePage>
           label: l10n.ryanConversationInstructions,
           onTap: () => _openRyanConversationInstructions(id),
         ),
+      ],
+      if (assistant != null)
+        ActionSheetItem(
+          icon: Lucide.ToolCase,
+          label: l10n.chatInputBarToolsTooltip,
+          onTap: () => _openMobileChatTools(
+            assistantId: assistant.id,
+            conversationId: id,
+          ),
+        ),
+      if (context.read<WorldBookProvider>().books.isNotEmpty)
+        ActionSheetItem(
+          icon: Lucide.BookOpen,
+          label: l10n.worldBookTitle,
+          onTap: _openWorldBookPopover,
+        ),
+      if (conversation != null &&
+          !chat.isTemporaryConversation(conversation.id))
+        ActionSheetItem(
+          icon: Lucide.Image,
+          label: l10n.automaticChatMediaTitle,
+          subtitle: _automaticChatMediaLabel(
+            l10n,
+            ConversationAutomaticTools.mediaSetting(conversation.extras),
+          ),
+          onTap: () => _editAutomaticChatMedia(conversation.id),
+        ),
+      if (id != null)
         ActionSheetItem(
           icon: Lucide.Eraser,
           label: l10n.contextManagement,
           onTap: _showContextManagementSheet,
         ),
+    ];
+  }
+
+  String _automaticChatMediaLabel(
+    AppLocalizations l10n,
+    AutomaticChatMediaSetting value,
+  ) => switch (value) {
+    AutomaticChatMediaSetting.inherit => l10n.automaticChatMediaInherit,
+    AutomaticChatMediaSetting.enabled => l10n.ryanAssistantOn,
+    AutomaticChatMediaSetting.disabled => l10n.ryanAssistantOff,
+  };
+
+  Future<void> _editAutomaticChatMedia(String id) async {
+    final chat = context.read<ChatService>();
+    final conversation = chat.getConversation(id);
+    if (conversation == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    final selected = await showOptionSheet<AutomaticChatMediaSetting>(
+      context,
+      title: l10n.automaticChatMediaTitle,
+      selected: ConversationAutomaticTools.mediaSetting(conversation.extras),
+      items: [
+        for (final value in AutomaticChatMediaSetting.values)
+          OptionSheetItem(
+            value: value,
+            label: _automaticChatMediaLabel(l10n, value),
+          ),
       ],
     );
+    if (selected == null || !mounted) return;
+    try {
+      await chat.updateConversationExtras(
+        id,
+        (extras) =>
+            ConversationAutomaticTools.setMediaSetting(extras, selected),
+        expectedOwner: conversation,
+      );
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          message: l10n.toolPermissionSaveFailed,
+          type: NotificationType.error,
+        );
+      }
+    }
   }
 
   Future<void> _openRyanConversationInstructions(String id) async {
@@ -2957,21 +3052,22 @@ class _HomePageState extends State<HomePage>
     await showLearningPromptSheet(context);
   }
 
-  Future<void> _openMobileChatTools() async {
-    final assistantId = context.read<AssistantProvider>().currentAssistantId;
-    if (assistantId == null) return;
+  Future<void> _openMobileChatTools({
+    required String assistantId,
+    required String? conversationId,
+  }) async {
     _controller.dismissKeyboard();
     await showChatToolsSheet(
       context,
       assistantId: assistantId,
-      conversationId: _controller.currentConversation?.id,
+      conversationId: conversationId,
     );
   }
 
   void _toggleTools() async {
     _controller.dismissKeyboard();
     final assistantId = context.read<AssistantProvider>().currentAssistantId;
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -3016,7 +3112,7 @@ class _HomePageState extends State<HomePage>
   void _showContextManagementSheet() async {
     final imageTarget = _mediaController.capture();
     final imageConversationId = _controller.currentConversation?.id;
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

@@ -1,6 +1,6 @@
-import 'package:Kelivo/features/chat/utils/message_reasoning_source.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/features/chat/utils/thinking_tag_parser.dart';
+import 'package:ryan/features/chat/utils/message_reasoning_source.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/features/chat/utils/thinking_tag_parser.dart';
 import 'ui_source_map.dart';
 
 /// Native-only sources used by runtime, persistence and state projection.

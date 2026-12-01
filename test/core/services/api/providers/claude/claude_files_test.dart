@@ -6,10 +6,10 @@ import 'package:http/http.dart' as http;
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
-import 'package:Kelivo/core/services/api/providers/claude/claude_files.dart';
-import 'package:Kelivo/core/services/api/stream/stream_chunk.dart';
-import 'package:Kelivo/utils/kelivo_file_uri.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/services/api/providers/claude/claude_files.dart';
+import 'package:ryan/core/services/api/stream/stream_chunk.dart';
+import 'package:ryan/utils/ryan_file_uri.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
   _FakePathProviderPlatform(this.path);
@@ -132,7 +132,7 @@ void main() {
       expect(file!.name, 'chart.png');
       expect(file.mime, 'image/png');
       // The message stores a managed reference, not an absolute device path.
-      expect(KelivoFileUri.isKelivoFileUri(file.uri), isTrue);
+      expect(RyanFileUri.isRyanFileUri(file.uri), isTrue);
       final saved = File('${tempDir.path}/upload/chart.png');
       expect(await saved.readAsBytes(), const <int>[1, 2, 3, 4]);
       expect(requests, <String>[

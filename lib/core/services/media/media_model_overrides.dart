@@ -145,7 +145,7 @@ class MediaModelOverrides {
       durationsWithLastFrame: base.durationsWithLastFrame
           ?.where((durations ?? base.durations).contains)
           .toList(),
-      resolutions: resolutions ?? base.resolutions,
+      resolutions: video ? resolutions ?? base.resolutions : base.resolutions,
       resolutionsWithLastFrame: base.resolutionsWithLastFrame
           ?.where((resolutions ?? base.resolutions).contains)
           .toList(),
@@ -155,7 +155,9 @@ class MediaModelOverrides {
       ],
       ratiosByResolution: {
         for (final entry in base.ratiosByResolution.entries)
-          entry.key: entry.value.where(ratios.contains).toList(),
+          entry.key: video || aspectRatios != null
+              ? entry.value.where(ratios.contains).toList()
+              : entry.value,
       },
       framesUseAutomaticRatio: base.framesUseAutomaticRatio,
       requiresFirstFrame: base.requiresFirstFrame,

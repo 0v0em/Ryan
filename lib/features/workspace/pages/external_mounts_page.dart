@@ -1,30 +1,30 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:Kelivo/core/models/workspace_file_owner.dart';
+import 'package:ryan/core/models/workspace_file_owner.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/models/external_mount.dart';
-import 'package:Kelivo/core/models/workspace_directory_access.dart';
-import 'package:Kelivo/core/providers/external_mounts_provider.dart';
-import 'package:Kelivo/core/services/sandbox/workspace_channel.dart';
-import 'package:Kelivo/features/settings/widgets/custom_theme_widgets.dart';
-import 'package:Kelivo/features/workspace/widgets/files/file_browser.dart';
-import 'package:Kelivo/features/workspace/widgets/files/file_browser_ops.dart';
-import 'package:Kelivo/features/workspace/widgets/files/workspace_prompts.dart';
-import 'package:Kelivo/features/workspace/workspace_layout.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/form_sheet.dart';
-import 'package:Kelivo/shared/widgets/ios_form_text_field.dart';
-import 'package:Kelivo/shared/widgets/ios_settings_rows.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:ryan/core/models/external_mount.dart';
+import 'package:ryan/core/models/workspace_directory_access.dart';
+import 'package:ryan/core/providers/external_mounts_provider.dart';
+import 'package:ryan/core/services/sandbox/workspace_channel.dart';
+import 'package:ryan/features/settings/widgets/custom_theme_widgets.dart';
+import 'package:ryan/features/workspace/widgets/files/file_browser.dart';
+import 'package:ryan/features/workspace/widgets/files/file_browser_ops.dart';
+import 'package:ryan/features/workspace/widgets/files/workspace_prompts.dart';
+import 'package:ryan/features/workspace/workspace_layout.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/form_sheet.dart';
+import 'package:ryan/shared/widgets/ios_form_text_field.dart';
+import 'package:ryan/shared/widgets/ios_settings_rows.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/ios_tile_button.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
 
 String _mountError(AppLocalizations l10n, Object error) {
   if (error is WorkspaceChannelException) {

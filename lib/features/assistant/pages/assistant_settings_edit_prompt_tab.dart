@@ -125,7 +125,7 @@ class _PromptTabState extends State<_PromptTab> {
     String initial,
     Future<void> Function(SystemPromptDraft) save,
   ) {
-    return showModalBottomSheet<void>(
+    return showFloatingPanel<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -1694,7 +1694,7 @@ Future<void> _showEditPresetDialog(
     );
     return;
   }
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

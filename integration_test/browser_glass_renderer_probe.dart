@@ -11,9 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'package:Kelivo/features/browser/models/browser_models.dart';
-import 'package:Kelivo/features/browser/widgets/browser_glass.dart';
-import 'package:Kelivo/features/browser/widgets/native_browser_glass.dart';
+import 'package:ryan/features/browser/models/browser_models.dart';
+import 'package:ryan/features/browser/widgets/browser_glass.dart';
+import 'package:ryan/features/browser/widgets/native_browser_glass.dart';
 
 // Explicit runtime probe, outside the default *_test.dart glob. No app storage,
 // network, Navigator flows, or BrowserService are involved. Run the same target
@@ -526,7 +526,7 @@ const _documentProbe = '''JSON.stringify({
 
 const _html = '''<!doctype html><html><head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kelivo renderer fixture R9</title>
+<title>Ryan renderer fixture R9</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;font:15px -apple-system}
 main{position:fixed;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}

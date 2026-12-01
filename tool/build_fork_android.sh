@@ -7,7 +7,7 @@ if (( $# != 2 )) || [[ ! "$1" =~ ^[1-9][0-9]*$ ]]; then
   echo 'Usage: bash tool/build_fork_android.sh BUILD_NUMBER TARGET_PLATFORMS' >&2
   exit 2
 fi
-if [[ ! -s android/key.properties && "${KELIVO_UNSIGNED_CI_BUILD:-}" != 'true' ]]; then
+if [[ ! -s android/key.properties && "${RYAN_UNSIGNED_CI_BUILD:-}" != 'true' ]]; then
   echo 'Configure the fork Android signing key in android/key.properties first.' >&2
   exit 1
 fi
@@ -21,10 +21,10 @@ if [[ ! -e lib/secrets/fallback.dart ]]; then
   printf "const String siliconflowFallbackKey = '';\n" > lib/secrets/fallback.dart
 fi
 
-export ORG_GRADLE_PROJECT_kelivoForkBuild=true
+export ORG_GRADLE_PROJECT_ryanForkBuild=true
 flutter build apk --release \
   --build-name "$version_name" \
   --build-number "$build_number" \
   --target-platform "$target_platforms" \
-  --dart-define=KELIVO_APP_NAME=Ryan \
-  --dart-define=KELIVO_ANDROID_RELEASES_URL=https://ryan-android-10019-download.glassytapioca.chatgpt.site
+  --dart-define=RYAN_APP_NAME=Ryan \
+  --dart-define=RYAN_ANDROID_RELEASES_URL=https://ryan-android-10019-download.glassytapioca.chatgpt.site

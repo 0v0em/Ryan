@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
-import 'package:Kelivo/core/services/sandbox/mirror_service.dart';
+import 'package:ryan/core/services/sandbox/mirror_service.dart';
 
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
 
 enum EnvironmentDependency { python, node, git, ssh, network, archive }
 

@@ -719,7 +719,7 @@ final class MarkstreamTheme extends _ThemeTokens {
     fillAlphas,
   ];
 
-  /// Defaults match Kelivo's Markdown geometry. Apps supply font families,
+  /// Defaults match Ryan's Markdown geometry. Apps supply font families,
   /// platform-adjusted weights and an optional base style here.
   /// [blockBackgroundColor] overrides the shared fill for painted blocks.
   factory MarkstreamTheme.fromColorScheme(

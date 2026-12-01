@@ -126,7 +126,7 @@ inline thinking can synthesize display parts. C09 will carry original part/run
 mapping through the projection, grouping adjacent TextParts only and never
 crossing image/file/tool boundaries. The surface key uses original run-first
 part ordinal and UI-fence ordinal, not display index or database part_id.
-Builder registration belongs in `kelivo_markdown_extensions.dart`; trusted
+Builder registration belongs in `ryan_markdown_extensions.dart`; trusted
 scope only wraps assistant main reply text. Quote/nested/user/tool/preview
 paths remain code. Focus exemption belongs to control hit regions, because
 `MessageListView` currently requests timeline focus on desktop pointerDown.

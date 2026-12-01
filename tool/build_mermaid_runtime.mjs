@@ -10,8 +10,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const asset = new URL('../assets/mermaid.min.js', import.meta.url);
-const begin = '/* Kelivo Mermaid runtime: begin */';
-const end = '/* Kelivo Mermaid runtime: end */';
+const begin = '/* Ryan Mermaid runtime: begin */';
+const end = '/* Ryan Mermaid runtime: end */';
 const current = await readFile(asset, 'utf8');
 let mermaid = current;
 if (current.startsWith(begin)) {

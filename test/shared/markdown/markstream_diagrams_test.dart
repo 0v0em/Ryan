@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/shared/markdown/diagram_code_blocks.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
-import 'package:Kelivo/shared/widgets/mermaid_image_cache.dart';
+import 'package:ryan/shared/markdown/diagram_code_blocks.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/shared/widgets/mermaid_image_cache.dart';
 import 'markstream_adapters_test.dart' show host;
 
 void main() {
@@ -36,7 +36,7 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 240));
         await tester.pumpAndSettle();
-        expect(find.byType(KelivoDiagramBlock), findsOneWidget);
+        expect(find.byType(RyanDiagramBlock), findsOneWidget);
         expect(find.byType(MarkstreamCodeContent), findsOneWidget);
         expect(find.byType(SelectableRegion), findsOneWidget);
         tester

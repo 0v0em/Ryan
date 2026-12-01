@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:Kelivo/features/chat/widgets/export_image_capture.dart';
+import 'package:ryan/features/chat/widgets/export_image_capture.dart';
 
 // Run in profile mode on an iOS device. The fixture contains fractional colors
 // and antialiased text, which exercise Metal's high-precision PNG readback.
@@ -24,7 +24,7 @@ void main() {
               builder: (c) {
                 context = c;
                 return const Center(
-                  child: Text('Kelivo image export validation'),
+                  child: Text('Ryan image export validation'),
                 );
               },
             ),

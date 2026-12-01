@@ -6,8 +6,8 @@ import 'package:markstream/markstream.dart';
 import 'chat_math_formula.dart';
 
 /// The parser retains original LaTeX; repairs belong only to its visual adapter.
-class KelivoMathRenderer implements MathRenderer {
-  const KelivoMathRenderer();
+class RyanMathRenderer implements MathRenderer {
+  const RyanMathRenderer();
 
   @override
   Widget build(
@@ -23,8 +23,8 @@ class KelivoMathRenderer implements MathRenderer {
 }
 
 /// A fenced formula keeps its source-code UI when parsing fails.
-class KelivoMathBlock extends StatelessWidget {
-  const KelivoMathBlock({
+class RyanMathBlock extends StatelessWidget {
+  const RyanMathBlock({
     super.key,
     required this.node,
     required this.theme,

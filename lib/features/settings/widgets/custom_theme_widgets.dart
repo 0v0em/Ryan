@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/gestures.dart' show EagerGestureRecognizer;
@@ -128,7 +129,7 @@ Future<T?> _showAppSheet<T>(
   required Widget child,
 }) {
   final cs = Theme.of(context).colorScheme;
-  return showModalBottomSheet<T>(
+  return showFloatingPanel<T>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

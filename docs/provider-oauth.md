@@ -11,7 +11,7 @@
 | Kimi Code | Kimi 设备码 | 根据模型目录声明选择 Messages 或 Chat Completions | Kimi Code 总体用量及各限制窗口 |
 | Claude | 浏览器 PKCE，支持粘贴授权码或完整回调链接 | Anthropic Messages，保留签名思考与工具续轮 | 五小时、周用量、各模型周窗口和额外美元用量 |
 
-ChatGPT 默认使用浏览器授权，保留已注册的 `http://localhost:1455/auth/callback`。手机使用系统授权浏览器和临时本机监听；收到匹配的授权回调后，再通过 Kelivo 原生回调返回应用。授权码只在本机接收，返回应用的 URI 不携带授权码。取消、超时或完成后关闭监听，原生授权会话按标识取消，避免旧请求取消其他授权。
+ChatGPT 默认使用浏览器授权，保留已注册的 `http://localhost:1455/auth/callback`。手机使用系统授权浏览器和临时本机监听；收到匹配的授权回调后，再通过 Ryan 原生回调返回应用。授权码只在本机接收，返回应用的 URI 不携带授权码。取消、超时或完成后关闭监听，原生授权会话按标识取消，避免旧请求取消其他授权。
 
 Android 使用带会话的 Custom Tabs，优先使用支持它的默认浏览器；未设置默认浏览器或默认浏览器不支持时，从已安装的 Custom Tabs 浏览器中选择。授权时请求浏览器绑定空的 `OAuthBrowserService`，让本机监听在授权窗口打开期间保持运行；该服务不暴露凭证或应用操作。授权结束时解除客户端连接。首次使用浏览器时须先完成浏览器自身的初始化。
 
@@ -46,7 +46,7 @@ ChatGPT 已逐项对照 OMP 的 `registry/oauth/openai-codex.ts`、`catalog/disc
 - Responses 清理所有不支持的采样参数，保留加密推理并修复中断的工具调用记录；按令牌声明传递工作区区域和模型路由信息。会话和缓存标识在工具续轮中保持一致。
 - 用量按服务端窗口解析，缺失百分比保持未知，百分比限制在 0–100；显式可用状态优先于百分比推断。已存重置次数用详情接口校准，查询不会消耗重置次数。
 
-Kelivo 保留自己的 `originator` / User-Agent 和界面；手机提供浏览器及 OMP 也支持的设备码流程。聊天使用完整 Responses 的 HTTP 流式传输，未引入 OMP 的可选 WebSocket / Responses Lite、CLI 模型别名或自动额度重置功能。
+Ryan 保留自己的 `originator` / User-Agent 和界面；手机提供浏览器及 OMP 也支持的设备码流程。聊天使用完整 Responses 的 HTTP 流式传输，未引入 OMP 的可选 WebSocket / Responses Lite、CLI 模型别名或自动额度重置功能。
 
 ### Claude
 

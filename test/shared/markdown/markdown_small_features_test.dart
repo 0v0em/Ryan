@@ -1,10 +1,10 @@
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/chat/pages/image_viewer_page.dart';
-import 'package:Kelivo/utils/svg_image_provider.dart';
-import 'package:Kelivo/utils/safe_resize_image.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
-import 'package:Kelivo/shared/markdown/math_adapter.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/chat/pages/image_viewer_page.dart';
+import 'package:ryan/utils/svg_image_provider.dart';
+import 'package:ryan/utils/safe_resize_image.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/shared/markdown/math_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,13 +267,13 @@ void main() {
           Builder(
             builder: (context) => Column(
               children: [
-                const KelivoMathRenderer().build(
+                const RyanMathRenderer().build(
                   context,
                   'x^2',
                   style: const TextStyle(color: Colors.red, fontSize: 12),
                   displayMode: false,
                 ),
-                const KelivoMathRenderer().build(
+                const RyanMathRenderer().build(
                   context,
                   'x^2',
                   style: const TextStyle(color: Colors.blue, fontSize: 24),

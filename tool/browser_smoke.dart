@@ -9,15 +9,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:drift/native.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/browser/browser_service.dart';
-import 'package:Kelivo/core/services/browser/browser_store.dart';
-import 'package:Kelivo/core/services/browser/browser_tools_service.dart';
-import 'package:Kelivo/features/browser/pages/browser_page.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/browser/browser_service.dart';
+import 'package:ryan/core/services/browser/browser_store.dart';
+import 'package:ryan/core/services/browser/browser_tools_service.dart';
+import 'package:ryan/features/browser/pages/browser_page.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
@@ -89,17 +89,17 @@ Future<void> _verify(BrowserService service, Directory directory) async {
     service.allowAgentControl();
     final rendered = await action('render', {
       'html': _fixture,
-      'title': 'Kelivo browser smoke',
+      'title': 'Ryan browser smoke',
     });
     final tabId = rendered['tab_id'] as String;
     await Future<void>.delayed(const Duration(milliseconds: 700));
     await action('snapshot', {'include_text': true});
-    await action('type', {'selector': '#name', 'text': 'Kelivo'});
+    await action('type', {'selector': '#name', 'text': 'Ryan'});
     await action('click', {'selector': '#apply'});
     final value = await action('evaluate', {
       'script': 'document.querySelector("#result").textContent',
     });
-    if (!jsonEncode(value).contains('Hello Kelivo')) {
+    if (!jsonEncode(value).contains('Hello Ryan')) {
       throw StateError('Input/click result mismatch: $value');
     }
     final promised = await action('evaluate', {
@@ -110,7 +110,7 @@ Future<void> _verify(BrowserService service, Directory directory) async {
     }
     await action('scroll', {'direction': 'down', 'amount': 240});
     await action('scroll', {'direction': 'up', 'amount': 240});
-    await service.findInPage('Kelivo', tabId: tabId);
+    await service.findInPage('Ryan', tabId: tabId);
     await service.clearFind(tabId: tabId);
     final shot = await action('snapshot', {'include_screenshot': true});
     if (shot.containsKey('screenshot_error')) {
@@ -136,13 +136,13 @@ Future<void> _verify(BrowserService service, Directory directory) async {
       'tab_id': tabId,
       'script': 'document.querySelector("#name").value',
     });
-    if (!jsonEncode(background).contains('Kelivo')) {
+    if (!jsonEncode(background).contains('Ryan')) {
       throw StateError('Detached visible tab lost its controller or document');
     }
     await action('type', {
       'tab_id': tabId,
       'selector': '#name',
-      'text': 'Kelivo background',
+      'text': 'Ryan background',
     });
     results['detached_agent'] = true;
     await service.selectTab(tabId);
@@ -150,7 +150,7 @@ Future<void> _verify(BrowserService service, Directory directory) async {
     final retained = await action('evaluate', {
       'script': 'document.querySelector("#name").value',
     });
-    if (!jsonEncode(retained).contains('Kelivo background')) {
+    if (!jsonEncode(retained).contains('Ryan background')) {
       throw StateError('View transfer lost form state');
     }
     results['view_transfer'] = true;
@@ -222,7 +222,7 @@ Future<void> _verify(BrowserService service, Directory directory) async {
             HttpHeaders.contentTypeHeader,
             'application/octet-stream',
           );
-          request.response.write('Kelivo download verified');
+          request.response.write('Ryan download verified');
         }
       } else {
         request.response.headers.contentType = ContentType.html;
@@ -261,7 +261,7 @@ Future<void> _verify(BrowserService service, Directory directory) async {
     final download = service.downloads.first;
     if (download.path == null ||
         await File(download.path!).readAsString() !=
-            'Kelivo download verified') {
+            'Ryan download verified') {
       throw StateError(
         'Authenticated redirect download failed: ${download.error}',
       );
@@ -299,13 +299,13 @@ Future<void> _verify(BrowserService service, Directory directory) async {
 
 const _fixture = '''<!doctype html><html><head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kelivo browser smoke</title><style>
+<title>Ryan browser smoke</title><style>
 body{font:18px -apple-system,sans-serif;margin:0;color:#303a35;background:#edf0e8}
 main{padding:40px 24px;max-width:720px;margin:auto}h1{font-size:42px;letter-spacing:-2px}
 input,button{font:inherit;padding:12px;border:1px solid #c6cfc2;border-radius:12px}
 button{background:#546c57;color:white}section{height:1600px;padding-top:32px;background:repeating-linear-gradient(135deg,#ed8d7d 0 120px,#e0c276 120px 240px,#75b9af 240px 360px,#799bc8 360px 480px);font-size:52px;font-weight:700;line-height:2.2;color:#253c48}
 .scroll-check{position:fixed;right:12px;top:12px;z-index:5;display:flex;gap:4px}.scroll-check button{padding:8px;font-size:12px;background:#fff;color:#222}
-</style></head><body><nav class="scroll-check"><button onclick="window.scrollBy({top:480,behavior:'smooth'})">Scroll ↓</button><button onclick="window.scrollBy({top:-480,behavior:'smooth'})">Scroll ↑</button></nav><main><p>KELIVO / BROWSER</p><h1>A place to explore.</h1>
+</style></head><body><nav class="scroll-check"><button onclick="window.scrollBy({top:480,behavior:'smooth'})">Scroll ↓</button><button onclick="window.scrollBy({top:-480,behavior:'smooth'})">Scroll ↑</button></nav><main><p>RYAN / BROWSER</p><h1>A place to explore.</h1>
 <p>A real native web page, shared with your agent.</p>
 <label for="name">Your name</label><p><input id="name" placeholder="Type here"></p>
 <button id="apply" onclick="document.querySelector('#result').textContent='Hello '+document.querySelector('#name').value">Apply</button>

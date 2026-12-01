@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/models/auto_retry_options.dart';
-import 'package:Kelivo/core/models/model_spec.dart';
-import 'package:Kelivo/core/models/reasoning_request.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/api/chat_api_service.dart';
+import 'package:ryan/core/models/auto_retry_options.dart';
+import 'package:ryan/core/models/model_spec.dart';
+import 'package:ryan/core/models/reasoning_request.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/api/chat_api_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

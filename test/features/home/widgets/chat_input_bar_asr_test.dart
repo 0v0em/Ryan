@@ -10,15 +10,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/models/chat_input_data.dart';
-import 'package:Kelivo/core/providers/asr_provider.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/asr/asr_audio_capture.dart';
-import 'package:Kelivo/core/services/asr/asr_service_options.dart';
-import 'package:Kelivo/core/services/asr/system_asr_service.dart';
-import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/models/chat_input_data.dart';
+import 'package:ryan/core/providers/asr_provider.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/asr/asr_audio_capture.dart';
+import 'package:ryan/core/services/asr/asr_service_options.dart';
+import 'package:ryan/core/services/asr/system_asr_service.dart';
+import 'package:ryan/features/home/widgets/chat_input_bar.dart';
+import 'package:ryan/features/settings/widgets/asr_services_section.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/utils/platform_utils.dart';
 
 void main() {
   Widget harness({
@@ -50,6 +54,7 @@ void main() {
             asrProvider: asr,
             chatModelProviderKey: modelId == null ? null : 'Gemini',
             chatModelId: modelId,
+            sendButtonTooltip: 'Send message',
             onSend: onSend ?? (_) async => ChatInputSubmissionResult.rejected,
           ),
         ),
@@ -57,11 +62,12 @@ void main() {
     );
   }
 
-  testWidgets('microphone is hidden until the user adds an ASR service', (
+  testWidgets('voice controls follow the app and platform without ASR', (
     tester,
   ) async {
     final settings = SettingsProvider(createBusinessTestPreferences());
     await settings.loaded;
+    await settings.setAsrServices([]);
     final asr = AsrProvider();
     final controller = TextEditingController();
     addTearDown(asr.dispose);
@@ -72,40 +78,128 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byTooltip('Voice input'), findsNothing);
-  });
-
-  testWidgets('system ASR replaces partials from a stable draft base', (
-    tester,
-  ) async {
-    final settings = SettingsProvider(createBusinessTestPreferences());
-    await settings.loaded;
-    final option = SystemAsrOptions(id: 'system-test');
-    await settings.setAsrServices(<AsrServiceOptions>[option]);
-    final backend = _FakeSystemBackend();
-    final asr = AsrProvider(systemService: SystemAsrService(backend: backend));
-    final controller = TextEditingController(text: 'draft');
-    addTearDown(asr.dispose);
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      harness(settings: settings, asr: asr, controller: controller),
+    expect(
+      find.byTooltip('Voice input'),
+      AppBrand.isVio && PlatformUtils.isMobileTarget
+          ? findsOneWidget
+          : findsNothing,
     );
-    await tester.tap(find.byTooltip('Voice input'));
-    await tester.pump();
-
-    backend.emitTranscript('hello', false);
-    await tester.pump();
-    expect(controller.text, 'draft hello');
-    backend.emitTranscript('hello world', false);
-    await tester.pump();
-    expect(controller.text, 'draft hello world');
-
-    await tester.tap(find.byTooltip('Stop and transcribe to input'));
-    await tester.pumpAndSettle();
-    expect(controller.text, 'draft hello world');
-    expect(find.byTooltip('Voice input'), findsOneWidget);
   });
+
+  testWidgets(
+    'Ryan opens recognition setup from the gray microphone even for an audio model',
+    (tester) async {
+      final preferences = createBusinessTestPreferences();
+      final settings = SettingsProvider(preferences);
+      await settings.loaded;
+      await settings.setAsrServices([]);
+      final reloaded = SettingsProvider(preferences);
+      await reloaded.loaded;
+      expect(reloaded.selectedAsrService, isNull);
+      final asr = AsrProvider();
+      final controller = TextEditingController(text: 'draft');
+      addTearDown(settings.dispose);
+      addTearDown(reloaded.dispose);
+      addTearDown(asr.dispose);
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        harness(
+          settings: reloaded,
+          asr: asr,
+          controller: controller,
+          modelId: 'gemini-2.5-flash',
+        ),
+      );
+      final mic = find.byTooltip('Voice input');
+      final button = find.ancestor(
+        of: mic,
+        matching: find.byType(IosIconButton),
+      );
+      expect(tester.widget<IosIconButton>(button).color!.a, closeTo(.38, .01));
+      await tester.tap(mic);
+      await tester.pumpAndSettle();
+      expect(find.byType(AsrServicesSection), findsOneWidget);
+      expect(find.text('Speech Recognition'), findsOneWidget);
+      expect(find.byTooltip('Add speech recognition service'), findsOneWidget);
+      expect(asr.isActive, isFalse);
+      expect(controller.text, 'draft');
+    },
+    skip: !AppBrand.isVio,
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  for (final useDefault in [false, true]) {
+    testWidgets(
+      useDefault
+          ? 'Ryan starts with system dictation selected'
+          : 'system ASR confirms into an editable draft before sending',
+      (tester) async {
+        final settings = SettingsProvider(createBusinessTestPreferences());
+        await settings.loaded;
+        if (!useDefault) {
+          await settings.setAsrServices([SystemAsrOptions(id: 'system-test')]);
+        }
+        final backend = _FakeSystemBackend();
+        final asr = AsrProvider(
+          settingsProvider: settings,
+          systemService: SystemAsrService(backend: backend),
+        );
+        addTearDown(settings.dispose);
+        final controller = TextEditingController(text: 'draft');
+        final sent = <String>[];
+        addTearDown(asr.dispose);
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          harness(
+            settings: settings,
+            asr: asr,
+            controller: controller,
+            onSend: (data) async {
+              sent.add(data.text);
+              return ChatInputSubmissionResult.sent;
+            },
+          ),
+        );
+        await tester.tap(find.byTooltip('Voice input'));
+        await tester.pump();
+        if (useDefault) {
+          expect(settings.asrServices, hasLength(1));
+          expect(
+            settings.selectedAsrServiceId,
+            SystemAsrOptions.deviceDefaultId,
+          );
+          expect(asr.activeService, isA<SystemAsrOptions>());
+          await settings.setMessageTimestamps(!settings.showMessageTimestamps);
+          await tester.pump();
+          expect(asr.isListening, isTrue);
+        }
+
+        backend.emitTranscript('hello', false);
+        await tester.pump();
+        expect(controller.text, 'draft hello');
+        backend.emitTranscript('hello world', false);
+        await tester.pump();
+        expect(controller.text, 'draft hello world');
+
+        await tester.tap(find.byTooltip('Stop and transcribe to input'));
+        await tester.pumpAndSettle();
+        expect(controller.text, 'draft hello world');
+        expect(find.byTooltip('Voice input'), findsOneWidget);
+        expect(sent, isEmpty);
+        await tester.enterText(find.byType(EditableText), 'draft corrected');
+        await tester.pumpAndSettle();
+        expect(sent, isEmpty);
+        await tester.tap(find.byTooltip('Send message'));
+        await tester.pumpAndSettle();
+        expect(sent, ['draft corrected']);
+      },
+      skip: useDefault && !AppBrand.isVio,
+      variant: useDefault
+          ? TargetPlatformVariant.only(TargetPlatform.android)
+          : const DefaultTestVariant(),
+    );
+  }
 
   testWidgets('cancelling ASR restores the exact original editing value', (
     tester,
@@ -301,6 +395,8 @@ void _audioRecordingTests(
     return const [];
   }
 
+  final desktopInput = TargetPlatformVariant.only(TargetPlatform.linux);
+
   testWidgets('audio models get a recording microphone without ASR', (
     tester,
   ) async {
@@ -321,7 +417,12 @@ void _audioRecordingTests(
         mediaController: media,
       ),
     );
-    expect(find.byTooltip('Voice input'), findsNothing);
+    expect(
+      find.byTooltip('Voice input'),
+      AppBrand.isVio && PlatformUtils.isMobileTarget
+          ? findsOneWidget
+          : findsNothing,
+    );
 
     await tester.pumpWidget(
       harness(
@@ -337,7 +438,6 @@ void _audioRecordingTests(
     capture.add(Uint8List(16000));
     await tester.pump();
 
-    expect(find.byTooltip('Send recording'), findsOneWidget);
     await tester.tap(find.byTooltip('Stop and attach as audio'));
     final docs = await waitForDocuments(tester, media);
 
@@ -346,7 +446,7 @@ void _audioRecordingTests(
     expect(docs.single.fileName, startsWith('voice_'));
     expect(File(docs.single.path).lengthSync(), 44 + 16000);
     expect(controller.text, 'draft');
-  });
+  }, variant: desktopInput);
 
   testWidgets('ASR recordings can end as audio and keep the draft text', (
     tester,
@@ -395,7 +495,7 @@ void _audioRecordingTests(
     expect(docs.single.mime, 'audio/wav');
     expect(transcriptionCalls, 0);
     expect(controller.text, 'draft');
-  });
+  }, variant: desktopInput);
 
   testWidgets('a recording cancelled while finishing is never sent', (
     tester,
@@ -429,7 +529,7 @@ void _audioRecordingTests(
     await tester.pump();
 
     capture.stopGate = Completer<void>();
-    await tester.tap(find.byTooltip('Send recording'));
+    await tester.tap(find.byTooltip('Stop and attach as audio'));
     await tester.pump();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
@@ -443,7 +543,7 @@ void _audioRecordingTests(
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     // Let the resume re-enable and tooltip timers run out.
     await tester.pump(const Duration(seconds: 2));
-  });
+  }, variant: desktopInput);
 
   for (final asAudio in [false, true]) {
     testWidgets('switching conversation while finishing keeps the new draft '
@@ -490,7 +590,7 @@ void _audioRecordingTests(
       if (asAudio) capture.stopGate = Completer<void>();
       await tester.tap(
         find.byTooltip(
-          asAudio ? 'Stop and attach as audio' : 'Transcribe and send',
+          asAudio ? 'Stop and attach as audio' : 'Stop and transcribe to input',
         ),
       );
       await tester.pump();
@@ -506,10 +606,11 @@ void _audioRecordingTests(
       expect(sends, 0);
       expect(controller.text, 'draft B');
       expect(media.snapshotInput('').documents, isEmpty);
-      expect(find.byTooltip('Voice input'), findsOneWidget);
       // The abandoned finish still runs out its 2 s capture-done timeout.
       await tester.pump(const Duration(seconds: 3));
-    });
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Voice input'), findsOneWidget);
+    }, variant: desktopInput);
   }
 
   testWidgets('a failed start throwing late keeps the retried recording', (
@@ -548,12 +649,13 @@ void _audioRecordingTests(
     await tester.pump();
 
     expect(asr.isListening, isTrue);
-    expect(find.byTooltip('Send recording'), findsOneWidget);
+    expect(find.byTooltip('Stop and attach as audio'), findsOneWidget);
     expect(controller.text, 'draft');
     await tester.tap(find.byTooltip('Discard recording'));
     // Let the failure notice run out.
     await tester.pump(const Duration(seconds: 10));
-  });
+    await tester.pumpAndSettle();
+  }, variant: desktopInput);
 
   testWidgets('system ASR offers no audio option', (tester) async {
     final settings = SettingsProvider(createBusinessTestPreferences());
@@ -583,7 +685,7 @@ void _audioRecordingTests(
     expect(find.byTooltip('Stop and attach as audio'), findsNothing);
     await tester.tap(find.byTooltip('Discard recording'));
     await tester.pumpAndSettle();
-  });
+  }, variant: desktopInput);
 }
 
 class _FakePathProviderPlatform extends PathProviderPlatform {

@@ -1,5 +1,5 @@
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/l10n/app_language.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/l10n/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

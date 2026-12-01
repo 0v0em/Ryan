@@ -1,4 +1,5 @@
-import 'package:Kelivo/features/chat/utils/prompt_injection_selection.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/features/chat/utils/prompt_injection_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,7 +9,7 @@ import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../world_book/widgets/world_book_selection_groups.dart';
 import '../../world_book/widgets/world_book_group_actions.dart';
@@ -291,7 +292,7 @@ Future<void> showWorldBookSheet(
   final provider = context.read<WorldBookProvider>();
   await provider.initialize();
   if (!context.mounted) return;
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

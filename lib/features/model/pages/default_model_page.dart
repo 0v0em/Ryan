@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import '../../../core/app_brand.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../../core/models/media_creation.dart';
@@ -18,7 +19,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/services/haptics.dart';
 import '../../../theme/app_font_weights.dart';
 import '../../../utils/platform_utils.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class DefaultModelPage extends StatelessWidget {
   const DefaultModelPage({super.key});
@@ -373,7 +374,7 @@ class DefaultModelPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final settings = context.read<SettingsProvider>();
     final controller = TextEditingController(text: settings.titlePrompt);
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -491,7 +492,7 @@ class DefaultModelPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final settings = context.read<SettingsProvider>();
     final controller = TextEditingController(text: settings.translatePrompt);
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -608,7 +609,7 @@ class DefaultModelPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final settings = context.read<SettingsProvider>();
     final controller = TextEditingController(text: settings.summaryPrompt);
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -726,7 +727,7 @@ class DefaultModelPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final settings = context.read<SettingsProvider>();
     final controller = TextEditingController(text: settings.suggestionPrompt);
-    await showModalBottomSheet(
+    await showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

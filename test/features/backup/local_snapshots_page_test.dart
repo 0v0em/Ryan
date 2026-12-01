@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/providers/local_snapshot_provider.dart';
-import 'package:Kelivo/core/services/backup/local_copy_catalog.dart';
-import 'package:Kelivo/core/services/backup/local_snapshot_settings.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/features/backup/pages/local_snapshots_page.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
+import 'package:ryan/core/providers/local_snapshot_provider.dart';
+import 'package:ryan/core/services/backup/local_copy_catalog.dart';
+import 'package:ryan/core/services/backup/local_snapshot_settings.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/features/backup/pages/local_snapshots_page.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_tile_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/environment_state.dart';
+import 'package:ryan/core/models/environment_state.dart';
 
 void main() {
   group('EnvironmentState', () {

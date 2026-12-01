@@ -1,28 +1,28 @@
 import 'dart:async';
 
-import 'package:Kelivo/core/services/workspace/desktop_shell.dart';
+import 'package:ryan/core/services/workspace/desktop_shell.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/sandbox/environment_manager.dart';
-import 'package:Kelivo/core/services/sandbox/environment_installer.dart';
-import 'package:Kelivo/core/services/sandbox/mirror_service.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/features/workspace/pages/mirror_page.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_chrome.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_dialogs.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_labels.dart';
-import 'package:Kelivo/features/workspace/widgets/environment/environment_pane.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_settings_rows.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/theme/theme_factory.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/sandbox/environment_manager.dart';
+import 'package:ryan/core/services/sandbox/environment_installer.dart';
+import 'package:ryan/core/services/sandbox/mirror_service.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/features/workspace/pages/mirror_page.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_chrome.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_dialogs.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_labels.dart';
+import 'package:ryan/features/workspace/widgets/environment/environment_pane.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_settings_rows.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/theme/theme_factory.dart';
 
 import '../../../support/business_test_harness.dart';
 import 'environment_test_fakes.dart';

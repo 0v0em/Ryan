@@ -6,9 +6,9 @@ struct BackupExportDestinationTest {
     let files = FileManager.default
     let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? files.removeItem(at: root) }
-    let container = root.appendingPathComponent("Kelivo")
+    let container = root.appendingPathComponent("Ryan")
     let documents = container.appendingPathComponent("Documents")
-    let external = root.appendingPathComponent("Kelivo-backups")
+    let external = root.appendingPathComponent("Ryan-backups")
     try files.createDirectory(at: documents, withIntermediateDirectories: true)
     try files.createDirectory(at: external, withIntermediateDirectories: true)
     let source = root.appendingPathComponent("backup.zip")

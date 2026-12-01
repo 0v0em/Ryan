@@ -1,22 +1,24 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_file_owner.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/browser/browser_service.dart';
-import 'package:Kelivo/core/services/workspace/workspace_file_coordinator.dart';
-import 'package:Kelivo/desktop/widgets/desktop_menu.dart';
-import 'package:Kelivo/features/side_panel/desktop_side_panel_controller.dart';
-import 'package:Kelivo/features/side_panel/widgets/desktop_side_panel.dart';
-import 'package:Kelivo/features/workspace/widgets/files/file_browser.dart';
-import 'package:Kelivo/features/workspace/widgets/preview/code_file_preview.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/utils/platform_utils.dart';
-import 'package:Kelivo/shared/widgets/long_message_editor.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/shared/widgets/anchored_popover.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_file_owner.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/browser/browser_service.dart';
+import 'package:ryan/core/services/workspace/workspace_file_coordinator.dart';
+import 'package:ryan/desktop/widgets/desktop_menu.dart';
+import 'package:ryan/features/side_panel/desktop_side_panel_controller.dart';
+import 'package:ryan/features/side_panel/widgets/desktop_side_panel.dart';
+import 'package:ryan/features/workspace/widgets/files/file_browser.dart';
+import 'package:ryan/features/workspace/widgets/preview/code_file_preview.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/utils/platform_utils.dart';
+import 'package:ryan/shared/widgets/long_message_editor.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:re_editor/re_editor.dart' show CodeEditor;
@@ -146,7 +148,10 @@ void main() {
       await waitFor(tester, find.byTooltip('Edit'));
       await finishTransition(tester);
       await tester.tap(find.byTooltip('More'));
-      await waitFor(tester, find.byType(BottomSheet));
+      final actions = AppBrand.isVio
+          ? find.widgetWithText(AnchoredPopoverAction, 'Copy path')
+          : find.byType(BottomSheet);
+      await waitFor(tester, actions);
       expect(find.text('Copy path'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await finishTransition(tester);

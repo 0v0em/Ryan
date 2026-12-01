@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/diagram_exporter.dart';
-import 'package:Kelivo/shared/widgets/export_capture_scope.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/diagram_exporter.dart';
+import 'package:ryan/shared/widgets/export_capture_scope.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
 import 'package:markstream/markstream.dart';
-import 'package:Kelivo/shared/widgets/mermaid_bridge.dart';
-import 'package:Kelivo/shared/widgets/mermaid_image_cache.dart';
+import 'package:ryan/shared/widgets/mermaid_bridge.dart';
+import 'package:ryan/shared/widgets/mermaid_image_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';

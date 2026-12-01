@@ -23,14 +23,14 @@ class BrowserWorkspaceResources {
       isLocalUrl(value) && Uri.parse(value).host == 'workspace';
 
   static bool isLocalUrl(String value) {
-    final link = KelivoLink.tryParse(value);
+    final link = RyanLink.tryParse(value);
     if (link == null ||
         link.conversationId != null ||
         !const {
-          KelivoLinkKind.workspaceFile,
-          KelivoLinkKind.chatFile,
-          KelivoLinkKind.chatAttachment,
-          KelivoLinkKind.chatOutput,
+          RyanLinkKind.workspaceFile,
+          RyanLinkKind.chatFile,
+          RyanLinkKind.chatAttachment,
+          RyanLinkKind.chatOutput,
         }.contains(link.kind)) {
       return false;
     }
@@ -79,7 +79,7 @@ class BrowserWorkspaceResources {
     final raw = value.trim();
     final url = raw.startsWith('kelivo://')
         ? raw
-        : 'kelivo://workspace/${KelivoLink.encodePath(raw)}';
+        : 'kelivo://workspace/${RyanLink.encodePath(raw)}';
     if (raw.isEmpty ||
         raw.startsWith('/') ||
         raw.contains(r'\') ||

@@ -1,4 +1,5 @@
-import 'package:Kelivo/features/world_book/widgets/world_book_entry_widgets.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/features/world_book/widgets/world_book_entry_widgets.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -26,7 +27,7 @@ import '../widgets/world_book_entry_actions.dart';
 import '../widgets/world_book_library.dart';
 import '../widgets/world_book_editor.dart';
 import '../widgets/world_book_card_header.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class WorldBookPage extends StatefulWidget {
   const WorldBookPage({super.key});
@@ -46,7 +47,7 @@ class _WorldBookPageState extends State<WorldBookPage> {
   }
 
   Future<WorldBookEntry?> _showEntryEditSheet({WorldBookEntry? entry}) async {
-    return showModalBottomSheet<WorldBookEntry>(
+    return showFloatingPanel<WorldBookEntry>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -570,7 +571,7 @@ class _WorldBookSectionState extends State<_WorldBookSection> {
                 ),
               ),
             )
-          : await showModalBottomSheet<_EntryAction>(
+          : await showFloatingPanel<_EntryAction>(
               context: context,
               isScrollControlled: true,
               backgroundColor: context.overlaySurface,
@@ -1179,7 +1180,7 @@ class _WorldBookEntryEditSheetState extends State<_WorldBookEntryEditSheet> {
     }
 
     Future<void> pickPosition() async {
-      final selected = await showModalBottomSheet<WorldBookInjectionPosition>(
+      final selected = await showFloatingPanel<WorldBookInjectionPosition>(
         context: context,
         backgroundColor: context.overlaySurface,
         shape: const RoundedRectangleBorder(
@@ -1274,7 +1275,7 @@ class _WorldBookEntryEditSheetState extends State<_WorldBookEntryEditSheet> {
     }
 
     Future<void> pickRole() async {
-      final selected = await showModalBottomSheet<WorldBookInjectionRole>(
+      final selected = await showFloatingPanel<WorldBookInjectionRole>(
         context: context,
         backgroundColor: context.overlaySurface,
         shape: const RoundedRectangleBorder(

@@ -15,6 +15,7 @@ import '../../../core/models/model_spec.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/services/api/chat_api_service.dart';
 import '../../../core/services/media/creation_prompt_enhancer.dart';
+import '../../../core/services/media/adapters/openai_images.dart';
 import '../../../core/services/media/media_models.dart';
 import '../../../core/services/media/media_request.dart';
 import 'creation_picker.dart';
@@ -22,6 +23,7 @@ import 'creation_ratio_grid.dart';
 import '../../../desktop/desktop_settings_navigation_bus.dart';
 import '../../../icons/lucide_adapter.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/anchored_popover.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../../../shared/widgets/sliding_segmented_tabs.dart';
@@ -129,28 +131,29 @@ class _CreationComposerState extends State<CreationComposer> {
     }
   }
 
-  Future<void> _pickReferences(
-    BuildContext context, {
+  Widget _referenceSourceButton(
+    Widget Function(VoidCallback?) builder, {
     MediaReferenceRole? role,
-  }) async {
+    bool enabled = true,
+  }) {
     final id = widget.topicId;
     final media = _controller;
     final model = media.model;
-    if (model == null) return;
+    if (!enabled || model == null) return builder(null);
     final maximum = role == null
         ? model.capabilities.maxReferences - media.imageReferences(id).length
         : 1;
-    if (maximum <= 0) return;
-    await showCreationReferenceSources(
+    return creationReferenceSourceButton(
       context,
       desktop: widget.desktop,
       limit: maximum,
+      builder: builder,
       frameRole: role,
       onSelected: (paths) {
         if (!mounted || widget.topicId != id || model.key != media.model?.key) {
           return;
         }
-        addCreationReferences(this.context, media, id, paths, frameRole: role);
+        addCreationReferences(context, media, id, paths, frameRole: role);
       },
     );
   }
@@ -389,6 +392,7 @@ class _CreationComposerState extends State<CreationComposer> {
     final videoFrames = video && caps?.usesReferenceImages != true;
     final aspectRatio = state.ratioFor(widget.topicId);
     final selectedDuration = state.durationFor(widget.topicId);
+    final selectedResolution = state.resolutionFor(widget.topicId);
     final hint = AppBrand.isVio
         ? null
         : model == null
@@ -488,15 +492,14 @@ class _CreationComposerState extends State<CreationComposer> {
                                   widget.topicId,
                                   [...references]..remove(ref),
                                 ),
-                                onAdd: (anchor) => _pickReferences(anchor),
+                                sourceButton: _referenceSourceButton,
                               ),
                             if (frames && caps != null)
                               _VideoFrames(
                                 desktop: widget.desktop,
                                 topicId: widget.topicId,
                                 capabilities: caps,
-                                onPick: (anchor, role) =>
-                                    _pickReferences(anchor, role: role),
+                                sourceButton: _referenceSourceButton,
                               ),
                             Padding(
                               padding: EdgeInsetsDirectional.fromSTEB(
@@ -623,27 +626,26 @@ class _CreationComposerState extends State<CreationComposer> {
                               ),
                               child: Row(
                                 children: [
-                                  Builder(
-                                    builder: (anchor) => IosIconButton(
+                                  _referenceSourceButton(
+                                    (onTap) => IosIconButton(
                                       icon: AppBrand.isVio && !widget.desktop
                                           ? LucideIcons.plus400
                                           : LucideIcons.imagePlus,
                                       size: 17,
                                       minSize: 30,
                                       tooltip: l10n.creationAddReference,
-                                      enabled:
-                                          limit > 0 &&
-                                          (videoFrames
-                                              ? caps?.frameRoles.isNotEmpty ==
-                                                    true
-                                              : references.length < limit),
-                                      onTap: () => _pickReferences(
-                                        anchor,
-                                        role: videoFrames
-                                            ? MediaReferenceRole.firstFrame
-                                            : null,
-                                      ),
+                                      enabled: onTap != null,
+                                      onTap: onTap,
                                     ),
+                                    enabled:
+                                        limit > 0 &&
+                                        (videoFrames
+                                            ? caps?.frameRoles.isNotEmpty ==
+                                                  true
+                                            : references.length < limit),
+                                    role: videoFrames
+                                        ? MediaReferenceRole.firstFrame
+                                        : null,
                                   ),
                                   const SizedBox(width: 2),
                                   SizedBox(
@@ -736,6 +738,12 @@ class _CreationComposerState extends State<CreationComposer> {
                                             l10n.creationImagesCount(
                                               state.count,
                                             ),
+                                          if (!video &&
+                                              selectedResolution != null &&
+                                              selectedResolution !=
+                                                  OpenAiImagesAdapter
+                                                      .standardResolution)
+                                            selectedResolution,
                                           if (selectedDuration
                                               case final int duration
                                               when video)
@@ -751,21 +759,20 @@ class _CreationComposerState extends State<CreationComposer> {
                                         trailing: frames
                                             ? LucideIcons.film
                                             : null,
-                                        onTap: (anchor) => _showPicker(
-                                          anchor,
-                                          width: 320,
-                                          title:
-                                              '${l10n.creationParameters} · ${model.spec.displayName}',
-                                          content: (_) => _ParameterOptions(
-                                            ratio: true,
-                                            count: !video,
-                                            duration: video,
-                                            resolution: video,
-                                            frames: video,
-                                            advanced: true,
-                                            topicId: widget.topicId,
-                                          ),
-                                        ),
+                                        desktop: widget.desktop,
+                                        parameterWidth: 320,
+                                        parameterTitle:
+                                            '${l10n.creationParameters} · ${model.spec.displayName}',
+                                        parameterContent: (_) =>
+                                            _ParameterOptions(
+                                              ratio: true,
+                                              count: !video,
+                                              duration: video,
+                                              resolution: video,
+                                              frames: video,
+                                              advanced: true,
+                                              topicId: widget.topicId,
+                                            ),
                                       )
                                     else ...[
                                       _ComposerChip(
@@ -777,16 +784,16 @@ class _CreationComposerState extends State<CreationComposer> {
                                           aspectRatio,
                                           size: 14,
                                         ),
-                                        onTap: (anchor) => _showPicker(
-                                          anchor,
-                                          width: 300,
-                                          title: l10n.creationAspectRatio,
-                                          content: (close) => _ParameterOptions(
-                                            ratio: true,
-                                            topicId: widget.topicId,
-                                            afterRatio: close,
-                                          ),
-                                        ),
+                                        desktop: widget.desktop,
+                                        parameterWidth: 300,
+                                        parameterTitle:
+                                            l10n.creationAspectRatio,
+                                        parameterContent: (close) =>
+                                            _ParameterOptions(
+                                              ratio: true,
+                                              topicId: widget.topicId,
+                                              afterRatio: close,
+                                            ),
                                       ),
                                       if (selectedDuration
                                           case final int duration when video)
@@ -800,33 +807,34 @@ class _CreationComposerState extends State<CreationComposer> {
                                             Lucide.Timer,
                                             size: 15,
                                           ),
-                                          onTap: (anchor) => _showPicker(
-                                            anchor,
-                                            width: 280,
-                                            title: l10n.creationDuration,
-                                            content: (_) => _ParameterOptions(
-                                              duration: true,
-                                              resolution: true,
-                                              topicId: widget.topicId,
-                                            ),
-                                          ),
+                                          desktop: widget.desktop,
+                                          parameterWidth: 280,
+                                          parameterTitle: l10n.creationDuration,
+                                          parameterContent: (_) =>
+                                              _ParameterOptions(
+                                                duration: true,
+                                                resolution: true,
+                                                topicId: widget.topicId,
+                                              ),
                                         ),
-                                      if (state.resolutionFor(widget.topicId)
-                                          case final String resolution
-                                          when video)
+                                      if (selectedResolution
+                                          case final String resolution)
                                         _ComposerChip(
                                           maxWidth: 72,
                                           label: resolution,
-                                          onTap: (anchor) => _showPicker(
-                                            anchor,
-                                            width: 280,
-                                            title: l10n.creationResolution,
-                                            content: (_) => _ParameterOptions(
-                                              resolution: true,
-                                              duration: true,
-                                              topicId: widget.topicId,
-                                            ),
-                                          ),
+                                          desktop: widget.desktop,
+                                          parameterWidth: 280,
+                                          parameterTitle:
+                                              l10n.creationResolution,
+                                          parameterContent: (_) => video
+                                              ? _ParameterOptions(
+                                                  resolution: true,
+                                                  duration: true,
+                                                  topicId: widget.topicId,
+                                                )
+                                              : CreationImageResolutionOptions(
+                                                  topicId: widget.topicId,
+                                                ),
                                         ),
                                       if (video &&
                                           caps?.frameRoles.isNotEmpty == true)
@@ -855,15 +863,15 @@ class _CreationComposerState extends State<CreationComposer> {
                                             LucideIcons.images,
                                             size: 15,
                                           ),
-                                          onTap: (anchor) => _showPicker(
-                                            anchor,
-                                            width: 304,
-                                            title: l10n.creationCountLabel,
-                                            content: (_) => _ParameterOptions(
-                                              count: true,
-                                              topicId: widget.topicId,
-                                            ),
-                                          ),
+                                          desktop: widget.desktop,
+                                          parameterWidth: 304,
+                                          parameterTitle:
+                                              l10n.creationCountLabel,
+                                          parameterContent: (_) =>
+                                              _ParameterOptions(
+                                                count: true,
+                                                topicId: widget.topicId,
+                                              ),
                                         ),
                                       _ComposerChip(
                                         maxWidth: 109,
@@ -872,23 +880,22 @@ class _CreationComposerState extends State<CreationComposer> {
                                           Lucide.SlidersHorizontal,
                                           size: 14,
                                         ),
-                                        onTap: (anchor) => _showPicker(
-                                          anchor,
-                                          width: 360,
-                                          title: l10n.creationMoreOptions,
-                                          content: (_) => ConstrainedBox(
-                                            constraints: BoxConstraints(
-                                              maxHeight:
-                                                  (MediaQuery.sizeOf(
-                                                            context,
-                                                          ).height -
-                                                          144)
-                                                      .clamp(160.0, 500.0),
-                                            ),
-                                            child: SingleChildScrollView(
-                                              child: CreationAdvancedOptions(
-                                                topicId: widget.topicId,
-                                              ),
+                                        desktop: widget.desktop,
+                                        parameterWidth: 360,
+                                        parameterTitle:
+                                            l10n.creationMoreOptions,
+                                        parameterContent: (_) => ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxHeight:
+                                                (MediaQuery.sizeOf(
+                                                          context,
+                                                        ).height -
+                                                        144)
+                                                    .clamp(160.0, 500.0),
+                                          ),
+                                          child: SingleChildScrollView(
+                                            child: CreationAdvancedOptions(
+                                              topicId: widget.topicId,
                                             ),
                                           ),
                                         ),
@@ -937,7 +944,11 @@ class _ComposerChip extends StatelessWidget {
     this.trailing,
     this.strong = false,
     this.maxWidth,
-    required this.onTap,
+    this.onTap,
+    this.desktop = false,
+    this.parameterWidth = 320,
+    this.parameterTitle,
+    this.parameterContent,
   });
 
   final String label;
@@ -946,16 +957,20 @@ class _ComposerChip extends StatelessWidget {
   final bool strong;
   final double? maxWidth;
   final ValueChanged<BuildContext>? onTap;
+  final bool desktop;
+  final double parameterWidth;
+  final String? parameterTitle;
+  final Widget Function(VoidCallback close)? parameterContent;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final chip = IosCardPress(
+    Widget chip(VoidCallback? action) => IosCardPress(
       focusable: true,
       baseColor: Colors.transparent,
       borderRadius: BorderRadius.circular(15),
       padding: const EdgeInsets.symmetric(horizontal: 7),
-      onTap: onTap == null ? null : () => onTap!(context),
+      onTap: action,
       child: SizedBox(
         height: 30,
         child: LayoutBuilder(
@@ -989,11 +1004,45 @@ class _ComposerChip extends StatelessWidget {
         ),
       ),
     );
+    final content = parameterContent;
+    final Widget button;
+    if (content == null) {
+      button = chip(onTap == null ? null : () => onTap!(context));
+    } else if (desktop || !AppBrand.isVio) {
+      button = chip(() {
+        showCreationPicker<void>(
+          context,
+          desktop: desktop,
+          width: parameterWidth,
+          title: parameterTitle ?? '',
+          builder: (picker) => content(() => Navigator.of(picker).pop()),
+        );
+      });
+    } else {
+      button = AnchoredPopover(
+        width: parameterWidth,
+        anchorBuilder: (_, toggle) => chip(toggle),
+        panelBuilder: (context, close) => Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (parameterTitle case final title?) ...[
+                Text(title, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+              ],
+              content(close),
+            ],
+          ),
+        ),
+      );
+    }
     return maxWidth == null
-        ? chip
+        ? button
         : ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth!),
-            child: chip,
+            child: button,
           );
   }
 }
@@ -1371,7 +1420,10 @@ class _ParameterOptions extends StatelessWidget {
           ),
         ],
         if (ratio && count) const SizedBox(height: 12),
-        if (count && advanced && AppBrand.isVio && PlatformUtils.isMobileTarget)
+        if (count &&
+            advanced &&
+            (resolutions.isNotEmpty ||
+                AppBrand.isVio && PlatformUtils.isMobileTarget))
           CreationImageResolutionOptions(topicId: topicId),
         if (count) _ImageCountOptions(topicId: topicId, showLabel: advanced),
         if (duration && durations.isNotEmpty) ...[
@@ -1669,14 +1721,14 @@ class _ReferenceStrip extends StatelessWidget {
     required this.limit,
     required this.model,
     required this.onRemove,
-    required this.onAdd,
+    required this.sourceButton,
   });
   final bool desktop;
   final List<MediaReference> references;
   final int limit;
   final String model;
   final ValueChanged<MediaReference> onRemove;
-  final ValueChanged<BuildContext> onAdd;
+  final Widget Function(Widget Function(VoidCallback?)) sourceButton;
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -1707,15 +1759,15 @@ class _ReferenceStrip extends StatelessWidget {
                 ),
               ),
             if (references.length < limit)
-              Builder(
-                builder: (anchor) => CustomPaint(
+              sourceButton(
+                (onTap) => CustomPaint(
                   foregroundPainter: _AddRefBorder(
                     cs.onSurface.withValues(alpha: .23),
                   ),
                   child: IosCardPress(
                     focusable: true,
                     baseColor: Colors.transparent,
-                    onTap: () => onAdd(anchor),
+                    onTap: onTap,
                     borderRadius: BorderRadius.circular(12),
                     child: SizedBox.square(
                       dimension: 56,
@@ -1906,13 +1958,17 @@ class _VideoFrames extends StatelessWidget {
     required this.topicId,
     required this.desktop,
     required this.capabilities,
-    required this.onPick,
+    required this.sourceButton,
   });
 
   final String? topicId;
   final bool desktop;
   final MediaCapabilities capabilities;
-  final void Function(BuildContext, MediaReferenceRole) onPick;
+  final Widget Function(
+    Widget Function(VoidCallback?) builder, {
+    MediaReferenceRole? role,
+  })
+  sourceButton;
 
   @override
   Widget build(BuildContext context) {
@@ -1938,7 +1994,7 @@ class _VideoFrames extends StatelessWidget {
                   ? l10n.creationFirstFrame
                   : l10n.creationLastFrame,
               value: state.frame(topicId, role),
-              onPick: () => onPick(context, role),
+              sourceButton: (builder) => sourceButton(builder, role: role),
               onRemove: () => state.setFrame(topicId, role, null),
             ),
             const SizedBox(width: 8),
@@ -1974,13 +2030,14 @@ class _FrameSlot extends StatefulWidget {
     required this.desktop,
     required this.label,
     required this.value,
-    required this.onPick,
+    required this.sourceButton,
     required this.onRemove,
   });
   final bool desktop;
   final String label;
   final MediaReference? value;
-  final VoidCallback onPick, onRemove;
+  final Widget Function(Widget Function(VoidCallback?)) sourceButton;
+  final VoidCallback onRemove;
   @override
   State<_FrameSlot> createState() => _FrameSlotState();
 }
@@ -2008,67 +2065,71 @@ class _FrameSlotState extends State<_FrameSlot> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: Semantics(
-                  button: true,
-                  label: widget.label,
-                  child: IosCardPress(
-                    focusable: true,
-                    borderRadius: radius,
-                    baseColor: Colors.transparent,
-                    onTap: widget.onPick,
-                    border: Border.all(
-                      color: _hover || _focus
-                          ? cs.primary
-                          : cs.onSurface.withValues(
-                              alpha: value == null ? .12 : .06,
-                            ),
-                      width: value == null ? 1.5 : 1,
-                    ),
-                    child: ClipRRect(
+                child: widget.sourceButton(
+                  (onTap) => Semantics(
+                    button: true,
+                    label: widget.label,
+                    child: IosCardPress(
+                      focusable: true,
                       borderRadius: radius,
-                      child: value == null
-                          ? Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Lucide.Plus, size: 16, color: color),
-                                const SizedBox(height: 3),
-                                Text(
-                                  widget.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: color,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                CreationFileImage(value.path),
-                                Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: Container(
-                                    width: double.infinity,
-                                    color: Colors.black.withValues(alpha: .45),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 2,
+                      baseColor: Colors.transparent,
+                      onTap: onTap,
+                      border: Border.all(
+                        color: _hover || _focus
+                            ? cs.primary
+                            : cs.onSurface.withValues(
+                                alpha: value == null ? .12 : .06,
+                              ),
+                        width: value == null ? 1.5 : 1,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: radius,
+                        child: value == null
+                            ? Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Lucide.Plus, size: 16, color: color),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    widget.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: color,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                    child: Text(
-                                      widget.label,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w600,
+                                  ),
+                                ],
+                              )
+                            : Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  CreationFileImage(value.path),
+                                  Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: Container(
+                                      width: double.infinity,
+                                      color: Colors.black.withValues(
+                                        alpha: .45,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 2,
+                                      ),
+                                      child: Text(
+                                        widget.label,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                      ),
                     ),
                   ),
                 ),

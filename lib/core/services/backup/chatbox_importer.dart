@@ -16,7 +16,7 @@ import '../../models/conversation.dart';
 import '../../models/message_part.dart';
 import '../../utils/multimodal_input_utils.dart';
 import '../../../utils/app_directories.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../providers/settings_provider.dart'
     show ProviderConfig, ProviderKind;
@@ -1047,7 +1047,7 @@ class ChatboxImporter {
         lower.startsWith('https://') ||
         lower.startsWith('data:image') ||
         lower.startsWith('file:') ||
-        KelivoFileUri.isKelivoFileUri(url)) {
+        RyanFileUri.isRyanFileUri(url)) {
       return true;
     }
     if (url.startsWith('/')) return true;

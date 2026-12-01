@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/material.dart';
 
 import '../../../icons/lucide_adapter.dart';
@@ -9,8 +9,8 @@ import '../../../utils/platform_utils.dart';
 import '../utils/stats_format.dart';
 import 'stats_model_card.dart';
 import 'stats_section_card.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class StatsRankEntry {
   const StatsRankEntry({

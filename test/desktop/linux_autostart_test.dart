@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/desktop/linux_autostart.dart';
+import 'package:ryan/desktop/linux_autostart.dart';
 
 void main() {
   late Directory directory;
@@ -11,7 +11,7 @@ void main() {
     directory = await Directory.systemTemp.createTemp('kelivo_autostart_');
     startup = LinuxAutostart(
       configDirectory: directory.path,
-      executable: '/home/user/My Apps/Kelivo.AppImage',
+      executable: '/home/user/My Apps/Ryan.AppImage',
     );
     entry = File('${directory.path}/autostart/kelivo.desktop');
   });
@@ -24,7 +24,7 @@ void main() {
       await startup.setEnabled(true);
       expect(
         await entry.readAsString(),
-        contains('Exec="/home/user/My Apps/Kelivo.AppImage" --autostart\n'),
+        contains('Exec="/home/user/My Apps/Ryan.AppImage" --autostart\n'),
       );
       expect(await startup.isEnabled(), isTrue);
       await startup.setEnabled(false);

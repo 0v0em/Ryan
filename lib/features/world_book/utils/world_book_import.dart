@@ -9,7 +9,7 @@ class WorldBookImportResult {
   final int unsupportedEntryCount;
 }
 
-/// Reads Kelivo/RikkaHub exports and SillyTavern's standalone World Info JSON.
+/// Reads Ryan/RikkaHub exports and SillyTavern's standalone World Info JSON.
 /// Unsupported SillyTavern rules must not silently broaden entry activation.
 /// Format: https://github.com/SillyTavern/SillyTavern/blob/release/public/scripts/world-info.js
 WorldBookImportResult? parseWorldBookImport(
@@ -80,7 +80,7 @@ WorldBookImportResult? parseWorldBookImport(
                   // A trailing assistant message is an unsupported prefill
                   // for some providers, including current Claude models.
                   (role == 2 && depth == 0) ||
-                  // ST uses a fixed role order at each depth; Kelivo groups by
+                  // ST uses a fixed role order at each depth; Ryan groups by
                   // priority. Mixed roles require manual review as well.
                   (depthRoles[depth]?.length ?? 0) > 1)) ||
           (!constant &&
@@ -94,7 +94,7 @@ WorldBookImportResult? parseWorldBookImport(
         id: (entry['uid'] ?? key).toString(),
         name: comment.isNotEmpty ? comment : keys.firstOrNull ?? '',
         enabled: !(entry['disable'] as bool? ?? false) && !unsupported,
-        // ST inserts larger orders later; Kelivo inserts higher priorities first.
+        // ST inserts larger orders later; Ryan inserts higher priorities first.
         priority: -(entry['order'] as int? ?? 100),
         position: switch (position) {
           0 => WorldBookInjectionPosition.beforeSystemPrompt,

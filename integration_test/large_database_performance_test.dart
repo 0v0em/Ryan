@@ -5,10 +5,10 @@ import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
-import 'package:Kelivo/core/services/backup/streaming_zip_entry.dart';
+import 'package:ryan/core/services/backup/streaming_zip_entry.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
 import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,10 +18,10 @@ import 'package:integration_test/integration_test.dart';
 // cover returned content; timing observations are deliberately not flaky gates.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  // Build with --dart-define=KELIVO_PERF_SCENE=/zip/256/stream (or archive)
+  // Build with --dart-define=RYAN_PERF_SCENE=/zip/256/stream (or archive)
   // to measure each decoder in a fresh process. Consecutive isolates share
   // allocator arenas, and Android's prewarmed engine ignores route intents.
-  const sceneName = String.fromEnvironment('KELIVO_PERF_SCENE');
+  const sceneName = String.fromEnvironment('RYAN_PERF_SCENE');
   final scene = sceneName.split('/');
   final zipOnly = scene.length == 4 && scene[1] == 'zip';
   testWidgets(

@@ -2,32 +2,32 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/conversation_prompt_settings.dart';
-import 'package:Kelivo/core/models/instruction_injection.dart';
-import 'package:Kelivo/core/models/skills_binding.dart';
-import 'package:Kelivo/core/models/world_book.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/providers/instruction_injection_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/providers/world_book_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/sandbox/environment_manager.dart';
-import 'package:Kelivo/core/services/skills/skills_service.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/features/chat/widgets/bottom_tools_sheet.dart';
-import 'package:Kelivo/features/chat/widgets/tools_sheet_row.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/features/workspace/pages/skills_page.dart';
-import 'package:Kelivo/features/workspace/widgets/skills/conversation_skills_sheet.dart';
-import 'package:Kelivo/features/workspace/widgets/workspace_section.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/conversation_prompt_settings.dart';
+import 'package:ryan/core/models/instruction_injection.dart';
+import 'package:ryan/core/models/skills_binding.dart';
+import 'package:ryan/core/models/world_book.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/providers/instruction_injection_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/providers/world_book_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/sandbox/environment_manager.dart';
+import 'package:ryan/core/services/skills/skills_service.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/features/chat/widgets/bottom_tools_sheet.dart';
+import 'package:ryan/features/chat/widgets/tools_sheet_row.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/features/workspace/pages/skills_page.dart';
+import 'package:ryan/features/workspace/widgets/skills/conversation_skills_sheet.dart';
+import 'package:ryan/features/workspace/widgets/workspace_section.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -231,6 +231,15 @@ void main() {
     ];
     final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
     expect(find.text(l10n.chatInputBarToolsTooltip), findsNothing);
+    final labels = [
+      l10n.ryanAttachmentFiles,
+      l10n.ryanAttachmentPhotos,
+      l10n.ryanAttachmentCamera,
+    ];
+    for (final (i, label) in labels.indexed) {
+      expect(find.text(label), findsNothing);
+      expect(tester.widget<Icon>(icons[i]).semanticLabel, label);
+    }
     for (final icon in icons) {
       await tester.tap(icon);
       await tester.pump();

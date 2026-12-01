@@ -1,3 +1,4 @@
+import 'floating_panel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
@@ -40,7 +41,7 @@ Future<int?> _showIosMobileTimePicker(
 }) async {
   final initial = _resolveInitialTimeMinutes(initialMinutes);
 
-  return showModalBottomSheet<int>(
+  return showFloatingPanel<int>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

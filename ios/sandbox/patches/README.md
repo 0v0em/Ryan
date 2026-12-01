@@ -1,4 +1,4 @@
-# iSH patches (Kelivo)
+# iSH patches (Ryan)
 
 Applied by `build_ish.sh` after the checkout is pinned to `ISH_SHA`
 (`0fd17a135e78b7a0cf08a4f5831217bbb76ed22f`, Chevey339/ish-arm64).
@@ -10,9 +10,9 @@ in `build_ish.sh` so local and CI builds use the same source.
 This revision matches OpenMinis/OpenMinis main at
 [`1a71df0f381c`](https://github.com/OpenMinis/OpenMinis/tree/1a71df0f381cefde80bf912b723de6f9831bc177/deps).
 It includes the scalar FMOV immediate fix and `tests/regress/regress_fmov_imm.{c,S}`.
-Native JIT remains explicitly disabled in Kelivo's builds.
+Native JIT remains explicitly disabled in Ryan's builds.
 
-`KelivoISHKernel` feeds the new memory governor at boot, before commands, and
+`RyanISHKernel` feeds the new memory governor at boot, before commands, and
 every 250 ms using the app's physical footprint and available memory. This
 keeps V8's committed address space from exhausting the fixed page ledger
 before JavaScript starts. The simulator uses the macOS CLI's host RAM budget;
@@ -55,9 +55,9 @@ exempt host-managed services from the remaining poll heuristic.
 
 `RootfsPatch.bundle` is copied unchanged from the same pinned iSH source by
 `build_ish.sh` and bundled as an iOS resource. It is separate from these kernel
-patches. On every cold boot, `KelivoISHKernel` applies its manifest through the
+patches. On every cold boot, `RyanISHKernel` applies its manifest through the
 guest VFS before launching processes, including in existing environments.
-Kelivo's own `overlay/` is applied afterward. No environment reset is required.
+Ryan's own `overlay/` is applied afterward. No environment reset is required.
 
 The bundle provides `/lib/wasm-polyfill.js` and `/lib/fetch-polyfill.js`.
 Both scripts are preloaded. Node's default mode keeps native guest WebAssembly;
@@ -74,7 +74,7 @@ simulator (or use `--no-uninstall` to preserve an existing app's data).
 Rootfs generation runs apk through the host iSH CLI on an Apple Silicon Mac.
 apk preserves the official minirootfs world and owns package installation,
 including dependency resolution, file ownership records and install scripts.
-The shared `overlay/usr/local/bin/kelivo-repair-rootfs` transaction also repairs
+The shared `overlay/usr/local/bin/ryan-repair-rootfs` transaction also repairs
 installed environments in place when the user selects Update or Repair.
 The app publishes the new rootfs version only after that transaction succeeds.
 

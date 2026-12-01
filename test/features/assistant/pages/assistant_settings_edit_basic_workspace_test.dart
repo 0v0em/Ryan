@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/features/assistant/pages/assistant_settings_edit_page.dart';
-import 'package:Kelivo/features/assistant/widgets/assistant_default_workspace_row.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/features/assistant/pages/assistant_settings_edit_page.dart';
+import 'package:ryan/features/assistant/widgets/assistant_default_workspace_row.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -101,7 +101,7 @@ void main() {
 
         final background = p.join(tempDir.path, 'background.png');
         final hasBackground = platform == TargetPlatform.macOS && width == 360;
-        if (hasBackground) File('assets/icons/kelivo.png').copySync(background);
+        if (hasBackground) File('assets/icons/ryan.png').copySync(background);
         final harness = await createBusinessTestHarness(
           initial: {
             'assistants_v1': Assistant.encodeList([

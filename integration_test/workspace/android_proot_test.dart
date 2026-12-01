@@ -7,25 +7,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/services/sandbox/android_proot_runtime.dart';
-import 'package:Kelivo/core/services/sandbox/environment_installer.dart';
-import 'package:Kelivo/core/services/sandbox/mirror_service.dart';
-import 'package:Kelivo/core/services/sandbox/mirror_speed_test.dart';
-import 'package:Kelivo/core/services/sandbox/mobile_workspace_bootstrap.dart';
-import 'package:Kelivo/core/services/sandbox/workspace_channel.dart';
-import 'package:Kelivo/core/services/workspace/workspace_paths.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
-import 'package:Kelivo/features/workspace/terminal/terminal_session_manager.dart';
-import 'package:Kelivo/utils/app_directories.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/services/sandbox/android_proot_runtime.dart';
+import 'package:ryan/core/services/sandbox/environment_installer.dart';
+import 'package:ryan/core/services/sandbox/mirror_service.dart';
+import 'package:ryan/core/services/sandbox/mirror_speed_test.dart';
+import 'package:ryan/core/services/sandbox/mobile_workspace_bootstrap.dart';
+import 'package:ryan/core/services/sandbox/workspace_channel.dart';
+import 'package:ryan/core/services/workspace/workspace_paths.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/features/workspace/terminal/terminal_session_manager.dart';
+import 'package:ryan/utils/app_directories.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
 
 const _suiteTimeout = Timeout(Duration(minutes: 20));
 const _replacementChar = '\uFFFD';
@@ -86,7 +86,7 @@ void main() {
     await h.ensureReady();
     expect(h.env.state.phase, EnvironmentPhase.ready);
     expect(
-      File(p.join(h.installer.rootfsDir.path, kKelivoVersionFile)).existsSync(),
+      File(p.join(h.installer.rootfsDir.path, kRyanVersionFile)).existsSync(),
       isTrue,
     );
     _log(
@@ -527,7 +527,7 @@ class _Harness {
 
   Future<void> ensureReady() async {
     final versionFile = File(
-      p.join(installer.rootfsDir.path, kKelivoVersionFile),
+      p.join(installer.rootfsDir.path, kRyanVersionFile),
     );
     if (await versionFile.exists()) {
       alreadyInstalled = true;

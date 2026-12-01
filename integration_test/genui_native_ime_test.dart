@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:Kelivo/features/intelligent_ui/widgets/genui_surface.dart';
-import 'package:Kelivo/features/intelligent_ui/widgets/genui_text_input.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
+import 'package:ryan/features/intelligent_ui/widgets/genui_surface.dart';
+import 'package:ryan/features/intelligent_ui/widgets/genui_text_input.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
 import '../test/support/genui_scenario_host.dart';
 import '../test/support/message_test_services.dart';
 

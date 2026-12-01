@@ -1,7 +1,8 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/app_brand.dart';
 import '../../../core/models/sidebar_layout.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../icons/lucide_adapter.dart';
@@ -29,6 +30,9 @@ class SidebarSettingsPage extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final settings = context.watch<SettingsProvider>();
     final layout = settings.mobileSidebarLayout;
+    final visibleBlocks = layout.visibleOrder
+        .where(_showsSidebarBlock)
+        .toList();
     final currentPreset = layout.preset;
     return SettingsScaffold(
       appBar: settingsAppBar(
@@ -46,6 +50,17 @@ class SidebarSettingsPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
+            if (AppBrand.isVio) ...[
+              SectionCard(
+                child: IosSwitchRow(
+                  icon: Lucide.Trash2,
+                  label: l10n.sidebarConfirmSwipeDelete,
+                  value: settings.ryanSidebarConfirmSwipeDelete,
+                  onChanged: settings.setRyanSidebarConfirmSwipeDelete,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Row(
               children: [
                 Expanded(
@@ -94,13 +109,21 @@ class SidebarSettingsPage extends StatelessWidget {
             SectionCard(
               children: [
                 SidebarReorderList<SidebarBlock>(
-                  items: layout.visibleOrder.toList(),
+                  items: visibleBlocks,
                   itemLabel: (block) => _blockLabel(block, l10n),
                   itemExtent: 52,
                   separator: SidebarBlock.conversations,
-                  onMove: (block, target) => settings.setMobileSidebarLayout(
-                    layout.moveBlock(block, target),
-                  ),
+                  onMove: (block, target) {
+                    final visible = visibleBlocks.toList()..remove(block);
+                    final all = layout.visibleOrder.toList()..remove(block);
+                    final next = visible.elementAtOrNull(target);
+                    settings.setMobileSidebarLayout(
+                      layout.moveBlock(
+                        block,
+                        next == null ? all.length : all.indexOf(next),
+                      ),
+                    );
+                  },
                   itemBuilder: (context, block, handle) {
                     final separator = block == SidebarBlock.conversations;
                     return Container(
@@ -204,6 +227,9 @@ class SidebarSettingsPage extends StatelessWidget {
   }
 }
 
+bool _showsSidebarBlock(SidebarBlock block) =>
+    !AppBrand.isVio || block != SidebarBlock.search;
+
 IconData _blockIcon(SidebarBlock block) => switch (block) {
   SidebarBlock.user => Lucide.User,
   SidebarBlock.search => Lucide.Search,
@@ -270,7 +296,9 @@ class _PresetCard extends StatelessWidget {
                 height: 78,
                 child: Column(
                   children: [
-                    for (final block in preset.layout.visibleOrder)
+                    for (final block in preset.layout.visibleOrder.where(
+                      _showsSidebarBlock,
+                    ))
                       if (block == SidebarBlock.conversations)
                         const Expanded(child: _PresetConversations())
                       else

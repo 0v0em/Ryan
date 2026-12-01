@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/home/services/tool_handler_service.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/home/services/tool_handler_service.dart';
 
 import '../../../support/tool_schema_reference_cases.dart';
 

@@ -1,6 +1,6 @@
 # markstream
 
-Internal Markdown syntax package for Kelivo. `lib/src/core` contains the
+Internal Markdown syntax package for Ryan. `lib/src/core` contains the
 immutable AST and source-coordinate types. Core code uses Dart libraries only;
 Flutter functionality belongs outside that directory.
 
@@ -204,7 +204,7 @@ Full HTML documents continue through the application's HTML preview extension.
 
 ### Source range highlights
 
-`MarkstreamView.highlightRanges` and Kelivo's wrapper accept half-open UTF-16
+`MarkstreamView.highlightRanges` and Ryan's wrapper accept half-open UTF-16
 `SourceSpan` intervals in the original Markdown. `highlightColor` overrides the
 default translucent theme-primary paint. Pass a new list for a changed search or
 TTS range. Overlapping/adjacent intervals merge; empty and out-of-document ranges

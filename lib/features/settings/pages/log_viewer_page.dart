@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -25,7 +26,7 @@ import '../../../core/services/logging/log_payload_elider.dart';
 import '../logs/request_log_parser.dart';
 import '../logs/request_log_tail_reader.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 /// Mobile log viewer - shows list of log files and allows viewing/exporting
 class LogViewerPage extends StatefulWidget {
@@ -152,7 +153,7 @@ class _LogViewerPageState extends State<LogViewerPage>
   }
 
   void _showLogSettings(BuildContext context) {
-    showModalBottomSheet(
+    showFloatingPanel(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

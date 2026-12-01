@@ -42,48 +42,49 @@ String _gameLabel(AppLocalizations l10n, CreationWaitGame mode) =>
 Future<void> showCreationDisplayMenu(
   BuildContext context, {
   required bool desktop,
-  bool textOnly = false,
 }) async {
   final l10n = AppLocalizations.of(context)!;
   final media = context.read<MediaCreationController>();
   final items = [
-    if (!textOnly)
-      for (final mode in CreationTopicView.values)
-        ActionSheetItem(
-          icon: creationTopicViewIcon(mode),
-          label: _topicViewLabel(l10n, mode),
-          checked: media.topicView == mode,
-          groupLabel: mode == CreationTopicView.coverAndTitle
-              ? l10n.creationTopicDisplay
-              : null,
-          onTap: () => media.setTopicView(mode),
-        ),
+    for (final mode in CreationTopicView.values)
+      ActionSheetItem(
+        icon: creationTopicViewIcon(mode),
+        label: _topicViewLabel(l10n, mode),
+        checked: media.topicView == mode,
+        groupLabel: !AppBrand.isVio && mode == CreationTopicView.coverAndTitle
+            ? l10n.creationTopicDisplay
+            : null,
+        onTap: () => media.setTopicView(mode),
+      ),
     ActionSheetItem(
       icon: LucideIcons.wandSparkles,
       label: l10n.creationAutoTitle,
       checked: media.autoTitle,
-      startsGroup: !textOnly,
+      startsGroup: true,
       subtitle: media.autoTitle
           ? l10n.creationAutoTitleHelp
           : l10n.creationAutoTitleOffHelp,
       onTap: () => media.setAutoTitle(!media.autoTitle),
     ),
-    for (final game in CreationWaitGame.values)
-      ActionSheetItem(
-        icon: _gameIcon(game),
-        label: _gameLabel(l10n, game),
-        checked: media.waitGame == game,
-        startsGroup: game == CreationWaitGame.random,
-        groupLabel: game == CreationWaitGame.random
-            ? l10n.creationWaitGame
-            : null,
-        onTap: () => media.setWaitGame(game),
-      ),
+    if (!AppBrand.isVio)
+      for (final game in CreationWaitGame.values)
+        ActionSheetItem(
+          icon: _gameIcon(game),
+          label: _gameLabel(l10n, game),
+          checked: media.waitGame == game,
+          startsGroup: game == CreationWaitGame.random,
+          groupLabel: game == CreationWaitGame.random
+              ? l10n.creationWaitGame
+              : null,
+          onTap: () => media.setWaitGame(game),
+        ),
   ];
   if (!desktop) {
     await showCreationActions(
       context,
-      title: textOnly ? l10n.settingsPageTitle : l10n.creationDisplayAndGames,
+      title: AppBrand.isVio
+          ? l10n.creationTopicDisplay
+          : l10n.creationDisplayAndGames,
       items: items,
       centered: AppBrand.isVio,
     );

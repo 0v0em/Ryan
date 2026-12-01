@@ -154,7 +154,7 @@ class _LegacyMemoryTabBody extends StatelessWidget {
       );
       return;
     }
-    await showModalBottomSheet<void>(
+    await showFloatingPanel<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -738,7 +738,7 @@ class _LegacyMemoryTabBody extends StatelessWidget {
     }
 
     // Mobile: BottomSheet
-    await showModalBottomSheet<void>(
+    await showFloatingPanel<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -984,7 +984,7 @@ class _LegacyRecentChatsSummaryFrequencySection extends StatelessWidget {
       return;
     }
 
-    await showModalBottomSheet<void>(
+    await showFloatingPanel<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

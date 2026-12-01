@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/desktop/widgets/desktop_form_dialog.dart';
-import 'package:Kelivo/desktop/setting/mcp_pane.dart';
-import 'package:Kelivo/features/mcp/pages/mcp_page.dart';
-import 'package:Kelivo/features/mcp/widgets/mcp_icon_picker.dart';
-import 'package:Kelivo/shared/widgets/text_input_dialog.dart';
-import 'package:Kelivo/features/provider/widgets/provider_icon_picker.dart';
-import 'package:Kelivo/shared/widgets/ios_text_button.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/utils/brand_assets.dart';
+import 'package:ryan/desktop/widgets/desktop_form_dialog.dart';
+import 'package:ryan/desktop/setting/mcp_pane.dart';
+import 'package:ryan/features/mcp/pages/mcp_page.dart';
+import 'package:ryan/features/mcp/widgets/mcp_icon_picker.dart';
+import 'package:ryan/shared/widgets/text_input_dialog.dart';
+import 'package:ryan/features/provider/widgets/provider_icon_picker.dart';
+import 'package:ryan/shared/widgets/ios_text_button.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/utils/brand_assets.dart';
 
 import '../../../support/mcp_presentation_harness.dart';
 

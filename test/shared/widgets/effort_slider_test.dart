@@ -3,8 +3,8 @@ import 'dart:ui' show ClipOp, SemanticsAction, SemanticsActionEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/services/haptics.dart';
-import 'package:Kelivo/shared/widgets/effort_slider.dart';
+import 'package:ryan/core/services/haptics.dart';
+import 'package:ryan/shared/widgets/effort_slider.dart';
 
 Future<void> _pumpSlider(
   WidgetTester tester, {

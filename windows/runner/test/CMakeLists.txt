@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14)
-project(kelivo_engine_shutdown_test LANGUAGES CXX)
+project(ryan_engine_shutdown_test LANGUAGES CXX)
 
 # Standalone native test; no Windows engine DLL, WebView2, or NuGet required.
 # Point this at Flutter's common/client_wrapper source directory (or the

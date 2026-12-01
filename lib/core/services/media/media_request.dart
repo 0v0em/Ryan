@@ -6,7 +6,7 @@ import 'package:json_schema/json_schema.dart';
 
 import '../../models/media_creation.dart';
 import '../../database/app_database.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import 'fal_batch_state.dart';
 
 enum MediaReferenceRole { image, firstFrame, lastFrame, platform }
@@ -54,7 +54,7 @@ class MediaReference {
       for (final v in values)
         if (v is Map &&
             v['path'] is String &&
-            KelivoFileUri.isGenerationReference(v['path'] as String, batch.id))
+            RyanFileUri.isGenerationReference(v['path'] as String, batch.id))
           MediaReference.fromJson(Map<String, dynamic>.from(v))
         else
           throw const FormatException('Invalid stored creation reference'),

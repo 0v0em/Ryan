@@ -1,4 +1,4 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -30,10 +30,12 @@ class StorageContentsList extends StatelessWidget {
     super.key,
     required this.category,
     required this.fmtBytes,
+    this.entries,
   });
 
   final StorageUsageCategory category;
   final String Function(int) fmtBytes;
+  final List<StorageUsageSubcategory>? entries;
 
   static bool supports(StorageUsageCategoryKey key) => const {
     StorageUsageCategoryKey.creations,
@@ -78,14 +80,15 @@ class StorageContentsList extends StatelessWidget {
       return entry.id;
     }
 
-    if (category.subcategories.isEmpty) {
+    final contents = entries ?? category.subcategories;
+    if (contents.isEmpty) {
       return Center(child: Text(l10n.workspaceFilesEmpty));
     }
     return ListView.separated(
-      itemCount: category.subcategories.length,
+      itemCount: contents.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
-        final entry = category.subcategories[index];
+        final entry = contents[index];
         final title = label(entry);
         final items = media?.itemsFor(entry.id);
         final cover = items
@@ -118,7 +121,9 @@ class StorageContentsList extends StatelessWidget {
                     fmtBytes(entry.stats.bytes),
                   ].join(' · ')
                 : fmtBytes(entry.stats.bytes),
-            onTap: () => _open(context, entry, title),
+            onTap: entry.path == null
+                ? null
+                : () => _open(context, entry, title),
           ),
         );
       },

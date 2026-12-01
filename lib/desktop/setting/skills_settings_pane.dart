@@ -1,8 +1,8 @@
-import 'package:Kelivo/features/workspace/widgets/skills/skill_import.dart';
-import 'package:Kelivo/features/workspace/widgets/skills/skill_labels.dart';
-import 'package:Kelivo/features/workspace/widgets/skills/skills_pane.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/features/workspace/widgets/skills/skill_import.dart';
+import 'package:ryan/features/workspace/widgets/skills/skill_labels.dart';
+import 'package:ryan/features/workspace/widgets/skills/skills_pane.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 import 'package:flutter/material.dart';
 
 /// Desktop settings pane wrapping [SkillsPane] with the shared header chrome.

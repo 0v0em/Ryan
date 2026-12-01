@@ -1,7 +1,9 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'dart:math' as math;
 import 'creation_controls.dart';
 
 import 'package:flutter/material.dart';
+import '../../../core/app_brand.dart';
 import '../../../shared/widgets/sliding_segmented_tabs.dart';
 import '../../../theme/app_semantic_colors.dart';
 import '../../../shared/widgets/action_sheet.dart' show ActionSheetItem;
@@ -69,28 +71,32 @@ Future<T?> showCreationPicker<T>(
           ? section
           : LayoutBuilder(
               builder: (context, bounds) {
-                final gripHeight = math.min(26.0, bounds.maxHeight);
+                final gripHeight = math.min(
+                  AppBrand.isVio ? 12.0 : 26.0,
+                  bounds.maxHeight,
+                );
                 final available = bounds.maxHeight - gripHeight;
                 final minimum =
                     180 * MediaQuery.textScalerOf(context).scale(14) / 14;
-                // Keep the search field mounted through keyboard changes. In a short
-                // viewport the section can scroll, while the grip always drags the route.
+                // Keep the search field mounted through keyboard changes.
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
                       height: gripHeight,
-                      child: Center(
-                        child: Container(
-                          height: 4,
-                          width: 36,
-                          decoration: BoxDecoration(
-                            color: cs.onSurface.withValues(alpha: .20),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
+                      child: AppBrand.isVio
+                          ? null
+                          : Center(
+                              child: Container(
+                                height: 4,
+                                width: 36,
+                                decoration: BoxDecoration(
+                                  color: cs.onSurface.withValues(alpha: .20),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ),
                     ),
                     Flexible(
                       child: SingleChildScrollView(
@@ -114,7 +120,7 @@ Future<T?> showCreationPicker<T>(
   }
 
   if (!desktop) {
-    return showModalBottomSheet<T>(
+    return showFloatingPanel<T>(
       context: anchor,
       isScrollControlled: true,
       useSafeArea: true,

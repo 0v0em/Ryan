@@ -1,19 +1,19 @@
-import 'package:Kelivo/core/models/composer_draft.dart';
-import 'package:Kelivo/core/models/quote_ref.dart';
-import 'package:Kelivo/features/chat/controllers/quote_editing_controller.dart';
+import 'package:ryan/core/models/composer_draft.dart';
+import 'package:ryan/core/models/quote_ref.dart';
+import 'package:ryan/features/chat/controllers/quote_editing_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/instruction_injection_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/world_book_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/features/home/services/context_usage_service.dart';
-import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/context_usage_ring.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/instruction_injection_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/world_book_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/features/home/services/context_usage_service.dart';
+import 'package:ryan/features/home/widgets/chat_input_bar.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/context_usage_ring.dart';
 
 import '../../../support/business_test_harness.dart';
 

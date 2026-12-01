@@ -37,7 +37,7 @@ class TranslationContractTest(unittest.TestCase):
                 'choices': [{'finish_reason': reason, 'message': {'content': content}}],
                 'usage': {'total_tokens': 10},
             }).encode())
-        with patch.dict(translate.os.environ, {'KELIVO_L10N_API_KEY': 'test-key'}), \
+        with patch.dict(translate.os.environ, {'RYAN_L10N_API_KEY': 'test-key'}), \
              patch.object(translate.urllib.request, 'urlopen', side_effect=[
                  response('length', ''), response('stop', '{"save":"Сохранить"}'),
              ]) as send, patch.object(translate.time, 'sleep'):

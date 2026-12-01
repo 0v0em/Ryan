@@ -1,18 +1,18 @@
-import 'package:Kelivo/core/database/chat_database_repository.dart'
+import 'package:ryan/core/database/chat_database_repository.dart'
     show ChatStorageMetaKeys;
 import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/backup_portability.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/database/business_restore_service.dart';
-import 'package:Kelivo/core/database/business_settings_router.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/services/backup/data_sync.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/backup_portability.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/database/business_restore_service.dart';
+import 'package:ryan/core/database/business_settings_router.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/services/backup/data_sync.dart';
 
 Map<String, Object> _workspace(String id, {bool linked = false}) => {
   'id': id,

@@ -1,6 +1,6 @@
 # Native chart dependency (C14)
 
-Kelivo pins `fl_chart: 1.3.0` for native line, area, numeric/category bar,
+Ryan pins `fl_chart: 1.3.0` for native line, area, numeric/category bar,
 scatter and pie/donut rendering. It supplies chart axes, line/marker rendering,
 pie layout and native pointer hit testing, without a WebView or model request.
 Using it avoids a second complete chart engine. No feature flag is added.

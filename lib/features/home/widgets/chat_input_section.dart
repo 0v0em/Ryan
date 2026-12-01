@@ -1,6 +1,6 @@
 import '../../../core/app_brand.dart';
 import '../services/composer_document_route.dart';
-import 'package:Kelivo/features/chat/utils/prompt_injection_selection.dart';
+import 'package:ryan/features/chat/utils/prompt_injection_selection.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';

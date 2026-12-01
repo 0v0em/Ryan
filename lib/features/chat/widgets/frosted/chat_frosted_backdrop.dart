@@ -111,16 +111,20 @@ class ChatBackdropSpec {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final local = context.watch<ConversationAppearance?>();
+    final global = context.select<SettingsProvider, ChatWallpaperAppearance?>(
+      (settings) => settings.ryanGlobalChatWallpaper,
+    );
     final appearance = context
         .select<AssistantProvider, ChatWallpaperAppearance>(
           (provider) => ConversationAppearance.resolveWallpaper(
             provider.currentAssistant,
             local,
+            global,
           ),
         );
     final settings = appearance.settings;
     final useGradientBackground = appearance.animatedTheme;
-    final backgroundRaw = useGradientBackground || settings.themed
+    final backgroundRaw = useGradientBackground || settings.hidesPhoto
         ? ''
         : (appearance.image ?? '').trim();
     final gradientOptions = context
@@ -148,7 +152,10 @@ class ChatBackdropSpec {
           isBackgroundActive(backgroundRaw),
       wallpaperSettings: settings,
       wallpaperTint: switch (settings.style) {
-        ChatWallpaperStyle.solid => cs.surfaceContainerHigh,
+        ChatWallpaperStyle.solid =>
+          settings.solidColor == null
+              ? cs.surfaceContainerHigh
+              : Color(settings.solidColor!),
         ChatWallpaperStyle.gradient => cs.primaryContainer,
         _ => null,
       },

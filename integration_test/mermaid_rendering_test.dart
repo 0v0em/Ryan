@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/markdown/diagram_code_blocks.dart';
-import 'package:Kelivo/shared/widgets/mermaid_image_cache.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/markdown/diagram_code_blocks.dart';
+import 'package:ryan/shared/widgets/mermaid_image_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -68,7 +68,7 @@ Widget _host(List<String> codes, {String language = 'mermaid'}) => MaterialApp(
           source: codes.map((code) => '```$language\n$code\n```').join('\n\n'),
           extensions: MarkstreamExtensions(
             codeBlockBuilders: {
-              language: (context, node, rendering) => KelivoDiagramBlock(
+              language: (context, node, rendering) => RyanDiagramBlock(
                 node: node,
                 theme: rendering.theme,
                 streaming: false,

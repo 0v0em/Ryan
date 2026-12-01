@@ -3,14 +3,14 @@ import 'dart:isolate';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/models/image_context.dart';
-import 'package:Kelivo/core/models/native_compaction.dart';
-import 'package:Kelivo/core/services/api/request_image_context.dart';
-import 'package:Kelivo/core/services/logging/context_log_models.dart';
-import 'package:Kelivo/core/utils/token_estimator.dart';
-import 'package:Kelivo/features/home/services/context_assembly.dart';
-import 'package:Kelivo/features/home/services/context_usage_service.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/models/image_context.dart';
+import 'package:ryan/core/models/native_compaction.dart';
+import 'package:ryan/core/services/api/request_image_context.dart';
+import 'package:ryan/core/services/logging/context_log_models.dart';
+import 'package:ryan/core/utils/token_estimator.dart';
+import 'package:ryan/features/home/services/context_assembly.dart';
+import 'package:ryan/features/home/services/context_usage_service.dart';
 
 Map<String, dynamic> tagged(
   String role,

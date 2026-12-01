@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:collection/collection.dart';
 import 'package:mcp_client/mcp_client.dart' as mcp;
 import '../database/business_preferences.dart';
-import '../services/mcp/kelivo_fetch/kelivo_fetch_server.dart';
+import '../services/mcp/ryan_fetch/ryan_fetch_server.dart';
 import '../services/mcp/mcp_oauth_service.dart';
 import '../services/mcp/stdio_command_resolver.dart';
 import '../services/mcp/workspace_stdio_transport.dart';
@@ -1939,7 +1939,7 @@ class McpProvider extends ChangeNotifier {
         return false;
       }
       final clientConfig = mcp.McpClient.simpleConfig(
-        name: 'Kelivo MCP',
+        name: 'Ryan MCP',
         version: '1.0.0',
         enableDebugLogging: false,
         requestTimeout: _requestTimeout,
@@ -1957,7 +1957,7 @@ class McpProvider extends ChangeNotifier {
       if (server.transport == McpTransportType.inmemory) {
         client = mcp.McpClient.createClient(clientConfig);
         await client.connect(
-          KelivoInMemoryClientTransport(KelivoFetchMcpServerEngine()),
+          RyanInMemoryClientTransport(RyanFetchMcpServerEngine()),
         );
       } else if (server.transport == McpTransportType.stdio &&
           !_isDesktopPlatform()) {

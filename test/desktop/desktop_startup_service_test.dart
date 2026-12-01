@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:Kelivo/core/database/business_settings_router.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/desktop/desktop_startup_service.dart';
+import 'package:ryan/core/database/business_settings_router.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/desktop/desktop_startup_service.dart';
 
 import '../support/business_test_harness.dart';
 

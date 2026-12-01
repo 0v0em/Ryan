@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,7 +17,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/services/haptics.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class InstructionInjectionPage extends StatefulWidget {
   const InstructionInjectionPage({super.key});
@@ -60,7 +61,7 @@ class _InstructionInjectionPageState extends State<InstructionInjectionPage> {
   Future<void> _showAddEditSheet({InstructionInjection? item}) async {
     final provider = context.read<InstructionInjectionProvider>();
 
-    final result = await showModalBottomSheet<Map<String, String>?>(
+    final result = await showFloatingPanel<Map<String, String>?>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

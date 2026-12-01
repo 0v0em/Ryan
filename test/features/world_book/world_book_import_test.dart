@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/models/world_book.dart';
-import 'package:Kelivo/core/services/world_book_activation.dart';
-import 'package:Kelivo/features/world_book/utils/world_book_import.dart';
+import 'package:ryan/core/models/world_book.dart';
+import 'package:ryan/core/services/world_book_activation.dart';
+import 'package:ryan/features/world_book/utils/world_book_import.dart';
 
 Map<String, dynamic> tavernEntry(Map<String, dynamic> overrides) => {
   'uid': 0,
@@ -43,10 +43,10 @@ WorldBookImportResult importEntries(List<Map<String, dynamic>> entries) {
 }
 
 void main() {
-  test('preserves existing Kelivo and RikkaHub exports', () {
+  test('preserves existing Ryan and RikkaHub exports', () {
     const original = WorldBook(
       id: 'existing',
-      name: 'Kelivo book',
+      name: 'Ryan book',
       description: 'Description',
       enabled: false,
       entries: [

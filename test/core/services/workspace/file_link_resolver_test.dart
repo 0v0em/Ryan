@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:Kelivo/core/models/workspace_directory_access.dart';
-import 'package:Kelivo/core/providers/external_mounts_provider.dart';
+import 'package:ryan/core/models/workspace_directory_access.dart';
+import 'package:ryan/core/providers/external_mounts_provider.dart';
 import '../sandbox/sandbox_channel_harness.dart';
 import 'dart:io';
 
@@ -11,15 +11,15 @@ import 'package:path/path.dart' as p;
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/extension_entity_store.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/workspace/file_link_resolver.dart';
-import 'package:Kelivo/core/services/workspace/workspace_paths.dart';
-import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/extension_entity_store.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/workspace/file_link_resolver.dart';
+import 'package:ryan/core/services/workspace/workspace_paths.dart';
+import 'package:ryan/core/services/workspace/workspace_runtime.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
   _FakePathProviderPlatform(this.path);
@@ -42,40 +42,40 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('KelivoLink.tryParse', () {
+  group('RyanLink.tryParse', () {
     test('parses workspace, chat, skill, and terminal kinds', () {
-      final workspace = KelivoLink.tryParse(
+      final workspace = RyanLink.tryParse(
         'kelivo://workspace/docs/readme.md',
       );
-      expect(workspace?.kind, KelivoLinkKind.workspaceFile);
+      expect(workspace?.kind, RyanLinkKind.workspaceFile);
       expect(workspace?.relativePath, 'docs/readme.md');
 
-      final attachment = KelivoLink.tryParse(
+      final attachment = RyanLink.tryParse(
         'kelivo://chat/attachments/photo.png',
       );
-      expect(attachment?.kind, KelivoLinkKind.chatAttachment);
+      expect(attachment?.kind, RyanLinkKind.chatAttachment);
       expect(attachment?.relativePath, 'photo.png');
 
-      final output = KelivoLink.tryParse('kelivo://chat/outputs/result.json');
-      expect(output?.kind, KelivoLinkKind.chatOutput);
+      final output = RyanLink.tryParse('kelivo://chat/outputs/result.json');
+      expect(output?.kind, RyanLinkKind.chatOutput);
       expect(output?.relativePath, 'result.json');
 
-      final skill = KelivoLink.tryParse('kelivo://skills/weather/SKILL.md');
-      expect(skill?.kind, KelivoLinkKind.skillFile);
+      final skill = RyanLink.tryParse('kelivo://skills/weather/SKILL.md');
+      expect(skill?.kind, RyanLinkKind.skillFile);
       expect(skill?.relativePath, 'weather/SKILL.md');
 
-      final terminal = KelivoLink.tryParse('kelivo://terminal?cmd=ls%20-la');
-      expect(terminal?.kind, KelivoLinkKind.terminal);
+      final terminal = RyanLink.tryParse('kelivo://terminal?cmd=ls%20-la');
+      expect(terminal?.kind, RyanLinkKind.terminal);
       expect(terminal?.terminalCommand, 'ls -la');
       expect(terminal?.relativePath, '');
     });
 
     test('malformed terminal query escapes are ignored', () {
       for (final cmd in ['100%', '%GG', '%FF']) {
-        expect(KelivoLink.tryParse('KELIVO://terminal?cmd=$cmd'), isNull);
+        expect(RyanLink.tryParse('RYAN://terminal?cmd=$cmd'), isNull);
       }
       expect(
-        KelivoLink.tryParse('kelivo://terminal?cmd=100%25')?.terminalCommand,
+        RyanLink.tryParse('kelivo://terminal?cmd=100%25')?.terminalCommand,
         '100%',
       );
     });
@@ -92,7 +92,7 @@ void main() {
       };
       for (final entry in cases.entries) {
         expect(
-          KelivoLink.tryParse(
+          RyanLink.tryParse(
             entry.key,
           )!.guestPath(mountRoot: '/mounts/Renamed'),
           entry.value,
@@ -101,80 +101,80 @@ void main() {
     });
 
     test('accepts underscores in workspace paths', () {
-      final link = KelivoLink.tryParse(
+      final link = RyanLink.tryParse(
         'kelivo://workspace/shenyu/daily_sign.py',
       );
-      expect(link?.kind, KelivoLinkKind.workspaceFile);
+      expect(link?.kind, RyanLinkKind.workspaceFile);
       expect(link?.relativePath, 'shenyu/daily_sign.py');
     });
 
     test('percent-decodes path segments', () {
-      final link = KelivoLink.tryParse('kelivo://workspace/hello%20world.txt');
-      expect(link?.kind, KelivoLinkKind.workspaceFile);
+      final link = RyanLink.tryParse('kelivo://workspace/hello%20world.txt');
+      expect(link?.kind, RyanLinkKind.workspaceFile);
       expect(link?.relativePath, 'hello world.txt');
     });
 
     test('accepts raw UTF-8 and encoded Chinese workspace names', () {
-      final raw = KelivoLink.tryParse('kelivo://workspace/员工表.csv');
-      expect(raw?.kind, KelivoLinkKind.workspaceFile);
+      final raw = RyanLink.tryParse('kelivo://workspace/员工表.csv');
+      expect(raw?.kind, RyanLinkKind.workspaceFile);
       expect(raw?.relativePath, '员工表.csv');
 
-      final encoded = KelivoLink.tryParse(
+      final encoded = RyanLink.tryParse(
         'kelivo://workspace/${Uri.encodeComponent('员工表.csv')}',
       );
-      expect(encoded?.kind, KelivoLinkKind.workspaceFile);
+      expect(encoded?.kind, RyanLinkKind.workspaceFile);
       expect(encoded?.relativePath, '员工表.csv');
     });
 
     test('decodes encoded directory segments', () {
-      final link = KelivoLink.tryParse(
+      final link = RyanLink.tryParse(
         'kelivo://workspace/sub%20dir/a%20b.txt',
       );
-      expect(link?.kind, KelivoLinkKind.workspaceFile);
+      expect(link?.kind, RyanLinkKind.workspaceFile);
       expect(link?.relativePath, 'sub dir/a b.txt');
     });
 
     test('parses kelivo://chat/<id>/Chinese filename as chat output', () {
       const conversationId = 'conv-中文';
-      final link = KelivoLink.tryParse('kelivo://chat/$conversationId/输出.png');
-      expect(link?.kind, KelivoLinkKind.chatOutput);
+      final link = RyanLink.tryParse('kelivo://chat/$conversationId/输出.png');
+      expect(link?.kind, RyanLinkKind.chatOutput);
       expect(link?.conversationId, conversationId);
       expect(link?.relativePath, '输出.png');
     });
 
     test('rejects .. segments and encoded traversal', () {
-      expect(KelivoLink.tryParse('kelivo://workspace/../secret'), isNull);
+      expect(RyanLink.tryParse('kelivo://workspace/../secret'), isNull);
       expect(
-        KelivoLink.tryParse('kelivo://workspace/foo/../../etc/passwd'),
+        RyanLink.tryParse('kelivo://workspace/foo/../../etc/passwd'),
         isNull,
       );
-      expect(KelivoLink.tryParse('kelivo://workspace/%2e%2e/secret'), isNull);
-      expect(KelivoLink.tryParse('kelivo://workspace/%2e%2e%2fsecret'), isNull);
-      expect(KelivoLink.tryParse('kelivo://chat/attachments/../x'), isNull);
-      expect(KelivoLink.tryParse('kelivo://skills/foo/../bar'), isNull);
+      expect(RyanLink.tryParse('kelivo://workspace/%2e%2e/secret'), isNull);
+      expect(RyanLink.tryParse('kelivo://workspace/%2e%2e%2fsecret'), isNull);
+      expect(RyanLink.tryParse('kelivo://chat/attachments/../x'), isNull);
+      expect(RyanLink.tryParse('kelivo://skills/foo/../bar'), isNull);
     });
 
     test('rejects absolute-host and drive paths', () {
-      expect(KelivoLink.tryParse('kelivo://workspace//etc/passwd'), isNull);
+      expect(RyanLink.tryParse('kelivo://workspace//etc/passwd'), isNull);
       expect(
-        KelivoLink.tryParse('kelivo://workspace/C:/Windows/win.ini'),
+        RyanLink.tryParse('kelivo://workspace/C:/Windows/win.ini'),
         isNull,
       );
-      expect(KelivoLink.tryParse('kelivo:///workspace/foo'), isNull);
+      expect(RyanLink.tryParse('kelivo:///workspace/foo'), isNull);
     });
 
     test('rejects unknown hosts and incomplete chat/skill paths', () {
-      expect(KelivoLink.tryParse('kelivo://other/foo'), isNull);
+      expect(RyanLink.tryParse('kelivo://other/foo'), isNull);
       expect(
-        KelivoLink.tryParse('kelivo://chat/attachments')?.relativePath,
+        RyanLink.tryParse('kelivo://chat/attachments')?.relativePath,
         isEmpty,
       );
       expect(
-        KelivoLink.tryParse('kelivo://skills/only-id')?.relativePath,
+        RyanLink.tryParse('kelivo://skills/only-id')?.relativePath,
         'only-id',
       );
-      expect(KelivoLink.tryParse('https://example.com'), isNull);
-      expect(KelivoLink.tryParse(''), isNull);
+      expect(RyanLink.tryParse('https://example.com'), isNull);
+      expect(RyanLink.tryParse(''), isNull);
     });
   });
 
@@ -224,7 +224,7 @@ void main() {
       final file = File(p.join(workspaceRoot.path, 'foo.txt'));
       await file.writeAsString('hello');
 
-      final link = KelivoLink.tryParse('kelivo://workspace/foo.txt');
+      final link = RyanLink.tryParse('kelivo://workspace/foo.txt');
       expect(link, isNotNull);
       final resolved = await resolver.resolveToHostFile(
         link!,
@@ -237,7 +237,7 @@ void main() {
     test('returns null when workspace is unbound', () async {
       final file = File(p.join(workspaceRoot.path, 'foo.txt'));
       await file.writeAsString('hello');
-      final link = KelivoLink.tryParse('kelivo://workspace/foo.txt')!;
+      final link = RyanLink.tryParse('kelivo://workspace/foo.txt')!;
       final resolved = await resolver.resolveToHostFile(
         link,
         conversationId: 'conv-1',
@@ -251,8 +251,8 @@ void main() {
       () async {
         final secret = File(p.join(tempDir.path, 'secret.txt'));
         await secret.writeAsString('nope');
-        final link = KelivoLink(
-          kind: KelivoLinkKind.workspaceFile,
+        final link = RyanLink(
+          kind: RyanLinkKind.workspaceFile,
           relativePath: '../secret.txt',
         );
         final resolved = await resolver.resolveToHostFile(
@@ -265,7 +265,7 @@ void main() {
     );
 
     test('returns null for a missing workspace file', () async {
-      final link = KelivoLink.tryParse('kelivo://workspace/missing.txt')!;
+      final link = RyanLink.tryParse('kelivo://workspace/missing.txt')!;
       final resolved = await resolver.resolveToHostFile(
         link,
         conversationId: 'conv-1',
@@ -296,12 +296,12 @@ void main() {
         await output.writeAsString('out');
 
         final attachResolved = await resolver.resolveToHostFile(
-          KelivoLink.tryParse('kelivo://chat/attachments/a.txt')!,
+          RyanLink.tryParse('kelivo://chat/attachments/a.txt')!,
           conversationId: conversationId,
           binding: const WorkspaceBinding(),
         );
         final outputResolved = await resolver.resolveToHostFile(
-          KelivoLink.tryParse('kelivo://chat/outputs/b.txt')!,
+          RyanLink.tryParse('kelivo://chat/outputs/b.txt')!,
           conversationId: conversationId,
           binding: const WorkspaceBinding(),
         );
@@ -318,15 +318,15 @@ void main() {
       await skillFile.writeAsString('# skill');
 
       final resolved = await resolver.resolveToHostFile(
-        KelivoLink.tryParse('kelivo://skills/weather/SKILL.md')!,
+        RyanLink.tryParse('kelivo://skills/weather/SKILL.md')!,
         conversationId: 'conv-1',
         binding: const WorkspaceBinding(),
       );
       expect(resolved?.path, skillFile.path);
 
       final escaped = await resolver.resolveToHostFile(
-        const KelivoLink(
-          kind: KelivoLinkKind.skillFile,
+        const RyanLink(
+          kind: RyanLinkKind.skillFile,
           relativePath: 'weather/../secret.md',
         ),
         conversationId: 'conv-1',
@@ -357,8 +357,8 @@ void main() {
         expect(href, contains(Uri.encodeComponent('员工表.csv')));
         expect(href, isNot(contains('员工表')));
 
-        final parsed = KelivoLink.tryParse(href!);
-        expect(parsed?.kind, KelivoLinkKind.workspaceFile);
+        final parsed = RyanLink.tryParse(href!);
+        expect(parsed?.kind, RyanLinkKind.workspaceFile);
         expect(parsed?.relativePath, '员工表.csv');
         final resolved = await resolver.resolveToHostFile(
           parsed!,
@@ -376,7 +376,7 @@ void main() {
       );
       await output.parent.create(recursive: true);
       await output.writeAsString('png');
-      final parsed = KelivoLink.tryParse(
+      final parsed = RyanLink.tryParse(
         'kelivo://chat/$conversationId/${Uri.encodeComponent('输出.png')}',
       );
       expect(parsed, isNotNull);
@@ -391,7 +391,7 @@ void main() {
     test(
       'directory roots resolve to folders, and missing files have an explicit reason',
       () async {
-        final rootLink = KelivoLink.tryParse('kelivo://workspace/')!;
+        final rootLink = RyanLink.tryParse('kelivo://workspace/')!;
         final directory = await resolver.resolveToHostEntry(
           rootLink,
           conversationId: 'conv-1',
@@ -409,7 +409,7 @@ void main() {
         );
         await expectLater(
           resolver.resolveToHostEntry(
-            KelivoLink.tryParse('kelivo://workspace/gone.txt')!,
+            RyanLink.tryParse('kelivo://workspace/gone.txt')!,
             conversationId: 'conv-1',
             binding: binding(),
           ),
@@ -438,7 +438,7 @@ void main() {
         ]) {
           expect(
             await resolver.resolveToHostEntry(
-              KelivoLink.tryParse('kelivo://workspace/$path')!,
+              RyanLink.tryParse('kelivo://workspace/$path')!,
               conversationId: 'conv-1',
               binding: binding(),
             ),
@@ -494,7 +494,7 @@ void main() {
             await paths.resolveReal('/mounts/Data/报告.txt', cwd: '/workspace'),
             paths: paths,
           )!;
-          final parsed = KelivoLink.tryParse(link)!;
+          final parsed = RyanLink.tryParse(link)!;
           expect(parsed.mountId, mounts.entries.single.id);
           final mountResolver = FileLinkResolver(
             workspaces: workspaces,
@@ -509,7 +509,7 @@ void main() {
             ))?.path,
             file.path,
           );
-          final rootLink = KelivoLink.tryParse(
+          final rootLink = RyanLink.tryParse(
             'kelivo://mounts/${parsed.mountId}',
           )!;
           expect(
@@ -566,7 +566,7 @@ void main() {
 
     test('terminal links do not resolve to a file', () async {
       final resolved = await resolver.resolveToHostFile(
-        KelivoLink.tryParse('kelivo://terminal?cmd=pwd')!,
+        RyanLink.tryParse('kelivo://terminal?cmd=pwd')!,
         conversationId: 'conv-1',
         binding: binding(),
       );

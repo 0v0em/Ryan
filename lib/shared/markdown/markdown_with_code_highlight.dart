@@ -1,13 +1,13 @@
-import 'package:Kelivo/features/intelligent_ui/host/ui_host_scope.dart';
+import 'package:ryan/features/intelligent_ui/host/ui_host_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:markstream/markstream.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/shared/widgets/export_capture_scope.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/shared/widgets/export_capture_scope.dart';
 
 import 'citation_syntax.dart';
 import 'highlight_adapter.dart';
-import 'kelivo_markdown_extensions.dart';
+import 'ryan_markdown_extensions.dart';
 import 'link_image_handlers.dart';
 import 'link_actions.dart';
 import 'markdown_theme_mapper.dart';
@@ -84,10 +84,10 @@ class _MarkdownWithCodeHighlightState extends State<MarkdownWithCodeHighlight> {
       options: markdownParserOptions(settings),
       theme: theme,
       extensions: markdownExtensionsFor(context),
-      codeHighlighter: KelivoCodeHighlighter.forTheme(theme),
-      mathRenderer: const KelivoMathRenderer(),
-      imageBuilder: const KelivoImageBuilder(),
-      linkHandler: const KelivoLinkHandler(),
+      codeHighlighter: RyanCodeHighlighter.forTheme(theme),
+      mathRenderer: const RyanMathRenderer(),
+      imageBuilder: const RyanImageBuilder(),
+      linkHandler: const RyanLinkHandler(),
       codeOptions: markdownCodeOptions(settings),
       detailsExpansionState: markdownDetailsExpansionState,
       detailsStateKey: widget.detailsStateKey,
@@ -113,7 +113,7 @@ class _MarkdownWithCodeHighlightState extends State<MarkdownWithCodeHighlight> {
         resolveUrl: widget.citationUrlResolver,
         child: PlatformUtils.isDesktopTarget && !exporting
             ? DesktopMarkdownLinks(
-                resolve: KelivoLinkHandler.resolve,
+                resolve: RyanLinkHandler.resolve,
                 child: content,
               )
             : content,

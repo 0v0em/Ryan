@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:Kelivo/shared/markdown/math_adapter.dart';
+import 'package:ryan/shared/markdown/math_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -50,7 +50,7 @@ Future<({List<int> rows, int outsideInk})> _capture(
                             clipBehavior: Clip.none,
                             child: Builder(
                               builder: (context) =>
-                                  const KelivoMathRenderer().build(
+                                  const RyanMathRenderer().build(
                                     context,
                                     tex,
                                     style: theme.body,
@@ -64,11 +64,11 @@ Future<({List<int> rows, int outsideInk})> _capture(
                               ? '```math\n$tex\n```'
                               : '\$\$\n$tex\n\$\$',
                           theme: theme,
-                          mathRenderer: const KelivoMathRenderer(),
+                          mathRenderer: const RyanMathRenderer(),
                           extensions: MarkstreamExtensions(
                             codeBlockBuilders: {
                               'math': (context, node, rendering) =>
-                                  KelivoMathBlock(
+                                  RyanMathBlock(
                                     node: node,
                                     theme: rendering.theme,
                                     fallback: const Text('Parse error'),

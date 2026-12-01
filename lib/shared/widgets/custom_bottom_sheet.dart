@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/app_brand.dart';
 import '../../icons/lucide_adapter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_font_weights.dart';
@@ -140,6 +141,53 @@ class _CustomBottomSheetState extends State<CustomBottomSheet>
 
   @override
   Widget build(BuildContext context) {
+    if (AppBrand.isVio) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onDismiss,
+        child: SafeArea(
+          child: Dialog(
+            key: CustomBottomSheet.panelKey,
+            backgroundColor: context.overlaySurface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+            clipBehavior: Clip.antiAlias,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 16,
+            ),
+            child: GestureDetector(
+              onTap: () {},
+              child: SizedBox(
+                width: 560,
+                height:
+                    MediaQuery.sizeOf(context).height *
+                    widget.expandedHeightFactor,
+                child: Column(
+                  children: [
+                    _SheetHeader(
+                      title: widget.title,
+                      count: widget.count,
+                      closeSemanticLabel: widget.closeSemanticLabel,
+                      onClose: widget.onDismiss,
+                    ),
+                    Expanded(
+                      child:
+                          widget.builder?.call(context, _scrollController) ??
+                          SingleChildScrollView(
+                            controller: _scrollController,
+                            child: widget.child,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 

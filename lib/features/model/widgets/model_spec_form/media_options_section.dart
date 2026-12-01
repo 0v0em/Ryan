@@ -332,22 +332,33 @@ class MediaOptionsSection extends StatelessWidget {
         ),
       );
     }
-    return CreationAction(
+    Widget button(VoidCallback onTap) => CreationAction(
       icon: const Icon(LucideIcons.chevronDown, size: 14),
-      onPressed: () => showMobileActionSheet(
+      onPressed: onTap,
+      child: Text(label(selected)),
+    );
+    final items = [
+      for (final protocol in protocols)
+        ActionSheetItem(
+          icon: LucideIcons.plug,
+          label: label(protocol),
+          checked: protocol == selected,
+          onTap: () => select(protocol),
+        ),
+    ];
+    if (AppBrand.isVio) {
+      return AnchoredActionMenu(
+        anchorBuilder: (_, toggle) => button(toggle),
+        title: l10n.creationApiProtocol,
+        items: () => items,
+      );
+    }
+    return button(
+      () => showMobileActionSheet(
         context,
         title: l10n.creationApiProtocol,
-        items: [
-          for (final protocol in protocols)
-            ActionSheetItem(
-              icon: LucideIcons.plug,
-              label: label(protocol),
-              checked: protocol == selected,
-              onTap: () => select(protocol),
-            ),
-        ],
+        items: items,
       ),
-      child: Text(label(selected)),
     );
   }
 }

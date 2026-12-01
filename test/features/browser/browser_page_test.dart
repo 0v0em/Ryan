@@ -1,5 +1,5 @@
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/features/browser/widgets/browser_text_field.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/features/browser/widgets/browser_text_field.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -10,29 +10,29 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
 import '../../support/business_test_harness.dart';
-import 'package:Kelivo/core/services/browser/browser_engine.dart';
-import 'package:Kelivo/core/services/browser/browser_service.dart';
-import 'package:Kelivo/core/services/browser/browser_store.dart';
-import 'package:Kelivo/core/services/haptics.dart';
-import 'package:Kelivo/features/browser/models/browser_models.dart';
-import 'package:Kelivo/features/browser/browser_tabs_route.dart';
-import 'package:Kelivo/features/browser/pages/browser_desktop_layout.dart';
-import 'package:Kelivo/features/browser/pages/browser_mobile_layout.dart';
-import 'package:Kelivo/features/browser/pages/browser_management_page.dart';
-import 'package:Kelivo/features/browser/pages/browser_page.dart';
-import 'package:Kelivo/features/browser/widgets/browser_glass.dart';
-import 'package:Kelivo/features/browser/widgets/browser_controls.dart';
-import 'package:Kelivo/features/browser/widgets/browser_find_bar.dart';
-import 'package:Kelivo/features/browser/widgets/browser_library.dart';
-import 'package:Kelivo/features/browser/widgets/browser_settings.dart';
-import 'package:Kelivo/features/browser/widgets/browser_tabs.dart';
-import 'package:Kelivo/features/browser/widgets/browser_transition_snapshot.dart';
-import 'package:Kelivo/features/browser/widgets/browser_window_chrome.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:ryan/core/services/browser/browser_engine.dart';
+import 'package:ryan/core/services/browser/browser_service.dart';
+import 'package:ryan/core/services/browser/browser_store.dart';
+import 'package:ryan/core/services/haptics.dart';
+import 'package:ryan/features/browser/models/browser_models.dart';
+import 'package:ryan/features/browser/browser_tabs_route.dart';
+import 'package:ryan/features/browser/pages/browser_desktop_layout.dart';
+import 'package:ryan/features/browser/pages/browser_mobile_layout.dart';
+import 'package:ryan/features/browser/pages/browser_management_page.dart';
+import 'package:ryan/features/browser/pages/browser_page.dart';
+import 'package:ryan/features/browser/widgets/browser_glass.dart';
+import 'package:ryan/features/browser/widgets/browser_controls.dart';
+import 'package:ryan/features/browser/widgets/browser_find_bar.dart';
+import 'package:ryan/features/browser/widgets/browser_library.dart';
+import 'package:ryan/features/browser/widgets/browser_settings.dart';
+import 'package:ryan/features/browser/widgets/browser_tabs.dart';
+import 'package:ryan/features/browser/widgets/browser_transition_snapshot.dart';
+import 'package:ryan/features/browser/widgets/browser_window_chrome.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/custom_bottom_sheet.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
 
 BrowserPageState _scroll(
   double offset, {
@@ -444,7 +444,7 @@ void main() {
     'mobile address submits a search and mounts the shared engine',
     (tester) async {
       await mount(tester, conversationId: 'chat-a');
-      expect(find.text('Kelivo'), findsOneWidget);
+      expect(find.text('Ryan'), findsOneWidget);
       expect(find.byKey(const ValueKey('browserAddressField')), findsNothing);
       await tester.tap(
         find.descendant(
@@ -462,7 +462,7 @@ void main() {
       expect(service.activeTab!.url, contains('q=flutter'));
       expect(service.activeTab!.ownerSessionId, 'chat-a');
       expect(find.byKey(const ValueKey('fakeNativeView')), findsOneWidget);
-      expect(find.text('Kelivo'), findsNothing);
+      expect(find.text('Ryan'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -525,7 +525,7 @@ void main() {
         expect(engines[selected.id], same(engine));
         expect(engine.navigations, navigations);
         expect(find.byKey(const ValueKey('fakeNativeView')), findsOneWidget);
-        expect(find.text('Kelivo'), findsNothing);
+        expect(find.text('Ryan'), findsNothing);
 
         // Docking must also honor the explicit handoff if global selection
         // changes while the outgoing route finishes detaching.
@@ -596,7 +596,7 @@ void main() {
       await mount(tester, conversationId: 'chat-a');
       expect(service.tabs, hasLength(1));
       expect(service.activeTab, isNull);
-      expect(find.text('Kelivo'), findsOneWidget);
+      expect(find.text('Ryan'), findsOneWidget);
       expect(service.liveViewCount, 0);
     },
   );
@@ -734,7 +734,7 @@ void main() {
     await mount(tester);
     expect(service.activeTab!.url, 'about:blank');
     expect(find.byKey(const ValueKey('fakeNativeView')), findsOneWidget);
-    expect(find.text('Kelivo'), findsNothing);
+    expect(find.text('Ryan'), findsNothing);
   });
 
   browserTestWidgets(

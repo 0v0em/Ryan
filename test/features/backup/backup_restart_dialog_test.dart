@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/features/backup/backup_restart_dialog.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/features/backup/backup_restart_dialog.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('successful import uses restart dialog without merge counts', (
@@ -29,12 +29,12 @@ void main() {
 
     expect(find.text('Restart Required'), findsOneWidget);
     expect(
-      find.text('Import successful. Restart Kelivo to apply it safely.'),
+      find.text('Import successful. Restart Ryan to apply it safely.'),
       findsOneWidget,
     );
     expect(find.textContaining('identical skipped'), findsNothing);
     expect(find.textContaining('conflicts remapped'), findsNothing);
-    expect(find.textContaining('Restart Kelivo'), findsOneWidget);
+    expect(find.textContaining('Restart Ryan'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

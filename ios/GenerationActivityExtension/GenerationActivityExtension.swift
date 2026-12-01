@@ -10,7 +10,7 @@ struct GenerationActivityBundle: WidgetBundle {
 
 struct GenerationActivityWidget: Widget {
   var body: some WidgetConfiguration {
-    ActivityConfiguration(for: KelivoGenerationActivityAttributes.self) { context in
+    ActivityConfiguration(for: RyanGenerationActivityAttributes.self) { context in
       // Use the system background; custom dynamic tints can stay light in Dark Mode.
       HStack(spacing: 12) {
         Image(systemName: symbol(context.state, stale: activityIsStale(context)))
@@ -70,7 +70,7 @@ struct GenerationActivityWidget: Widget {
   }
 }
 
-private func symbol(_ state: KelivoGenerationActivityAttributes.ContentState, stale: Bool) -> String {
+private func symbol(_ state: RyanGenerationActivityAttributes.ContentState, stale: Bool) -> String {
   if stale { return "exclamationmark.circle" }
   switch state.outcome {
   case "completed": return "checkmark.circle.fill"
@@ -89,7 +89,7 @@ private func conversationURL(_ id: String) -> URL? {
 }
 
 private struct GenerationElapsedTime: View {
-  let state: KelivoGenerationActivityAttributes.ContentState
+  let state: RyanGenerationActivityAttributes.ContentState
 
   var body: some View {
     Group {
@@ -110,7 +110,7 @@ private struct GenerationElapsedTime: View {
   }
 }
 
-private func activityIsStale(_ context: ActivityViewContext<KelivoGenerationActivityAttributes>) -> Bool {
+private func activityIsStale(_ context: ActivityViewContext<RyanGenerationActivityAttributes>) -> Bool {
   if #available(iOS 16.2, *) { return context.isStale }
   return false
 }

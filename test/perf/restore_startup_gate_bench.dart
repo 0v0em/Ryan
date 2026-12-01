@@ -3,7 +3,7 @@
 // Not a test: prints timings and counters, contains no expect(). Run with
 //   flutter test test/perf/restore_startup_gate_bench.dart
 // Size is configurable:
-//   KELIVO_BENCH_ASSET_MB (default 150) and KELIVO_BENCH_ASSET_FILES (300).
+//   RYAN_BENCH_ASSET_MB (default 150) and RYAN_BENCH_ASSET_FILES (300).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -13,22 +13,22 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/services/backup/restore_bundle_preparation.dart';
-import 'package:Kelivo/core/services/backup/restore_durability.dart';
-import 'package:Kelivo/core/services/backup/restore_startup_gate.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/services/backup/restore_bundle_preparation.dart';
+import 'package:ryan/core/services/backup/restore_durability.dart';
+import 'package:ryan/core/services/backup/restore_startup_gate.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('restore startup gate cold-start cost', () async {
     final assetMb =
-        int.tryParse(Platform.environment['KELIVO_BENCH_ASSET_MB'] ?? '') ??
+        int.tryParse(Platform.environment['RYAN_BENCH_ASSET_MB'] ?? '') ??
         150;
     final assetFiles =
-        int.tryParse(Platform.environment['KELIVO_BENCH_ASSET_FILES'] ?? '') ??
+        int.tryParse(Platform.environment['RYAN_BENCH_ASSET_FILES'] ?? '') ??
         300;
     final root = await Directory.systemTemp.createTemp('kelivo_restore_bench_');
     final appData = Directory(p.join(root.path, 'app_data'));
@@ -113,7 +113,7 @@ void main() {
     );
     prepareWatch.stop();
 
-    final rollback = Platform.environment['KELIVO_BENCH_ROLLBACK'] == '1';
+    final rollback = Platform.environment['RYAN_BENCH_ROLLBACK'] == '1';
     final durability = _CountingDurability(
       rollback
           ? _ThrowAfterCandidateDatabaseRename(

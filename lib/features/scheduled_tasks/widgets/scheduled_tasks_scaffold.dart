@@ -1,4 +1,4 @@
-import 'package:Kelivo/icons/lucide_adapter.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

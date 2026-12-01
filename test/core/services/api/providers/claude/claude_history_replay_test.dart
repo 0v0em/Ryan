@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:Kelivo/core/services/api/builtin_tools.dart';
-import 'package:Kelivo/core/utils/multimodal_input_utils.dart';
+import 'package:ryan/core/services/api/builtin_tools.dart';
+import 'package:ryan/core/utils/multimodal_input_utils.dart';
 import '../../../../../support/claude_test_api.dart';
 import '../../../../../support/collect_generation.dart';
 
@@ -100,7 +100,7 @@ event: content_block_start
 data: {"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"toolu_1","name":"lookup","input":{}}}
 
 event: content_block_delta
-data: {"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{\\"query\\":\\"Kelivo\\"}"}}
+data: {"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{\\"query\\":\\"Ryan\\"}"}}
 
 event: content_block_stop
 data: {"type":"content_block_stop","index":1}
@@ -196,7 +196,7 @@ void main() {
       final (:bodies, :chunks, paths: _) = await captureClaudeExchange(
         modelId: 'claude-sonnet-4-6',
         messages: const [
-          {'role': 'user', 'content': '查一下 Kelivo'},
+          {'role': 'user', 'content': '查一下 Ryan'},
           {
             'role': 'assistant',
             'content': '\n\n',
@@ -206,7 +206,7 @@ void main() {
                 'type': 'function',
                 'function': {
                   'name': 'lookup',
-                  'arguments': '{"query":"Kelivo"}',
+                  'arguments': '{"query":"Ryan"}',
                 },
                 'metadata': {
                   'anthropic': {
@@ -220,7 +220,7 @@ void main() {
                         'type': 'tool_use',
                         'id': 'toolu_1',
                         'name': 'lookup',
-                        'input': {'query': 'Kelivo'},
+                        'input': {'query': 'Ryan'},
                       },
                     ],
                   },
@@ -263,7 +263,7 @@ void main() {
           config: claudeConfig().copyWith(id: 'OpenRouter', name: 'OpenRouter'),
           modelId: 'claude-opus-4-6',
           messages: const [
-            {'role': 'user', 'content': '查一下 Kelivo'},
+            {'role': 'user', 'content': '查一下 Ryan'},
           ],
           tools: const [
             {
@@ -395,7 +395,7 @@ void main() {
                   'type': 'function',
                   'function': {
                     'name': 'lookup',
-                    'arguments': '{"query":"Kelivo"}',
+                    'arguments': '{"query":"Ryan"}',
                   },
                   'metadata': {
                     'anthropic': {
@@ -404,7 +404,7 @@ void main() {
                           'type': 'tool_use',
                           'id': 'toolu_1',
                           'name': 'lookup',
-                          'input': {'query': 'Kelivo'},
+                          'input': {'query': 'Ryan'},
                         },
                       ],
                     },
@@ -424,7 +424,7 @@ void main() {
                           'type': 'tool_use',
                           'id': 'toolu_1',
                           'name': 'lookup',
-                          'input': {'query': 'Kelivo'},
+                          'input': {'query': 'Ryan'},
                         },
                         {
                           'type': 'tool_use',
@@ -442,7 +442,7 @@ void main() {
               'role': 'tool',
               'tool_call_id': 'toolu_1',
               'name': 'lookup',
-              'content': '{"result":"Kelivo ok"}',
+              'content': '{"result":"Ryan ok"}',
             },
             {
               'role': 'tool',

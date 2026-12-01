@@ -4,18 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markstream/markstream.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/markdown/citation_syntax.dart';
-import 'package:Kelivo/shared/markdown/highlight_adapter.dart';
-import 'package:Kelivo/shared/markdown/link_image_handlers.dart';
-import 'package:Kelivo/shared/markdown/markdown_image_sources.dart';
-import 'package:Kelivo/shared/markdown/markdown_surface_scope.dart';
-import 'package:Kelivo/shared/markdown/markdown_with_code_highlight.dart';
-import 'package:Kelivo/shared/markdown/math_adapter.dart';
-import 'package:Kelivo/shared/widgets/export_capture_scope.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/markdown/citation_syntax.dart';
+import 'package:ryan/shared/markdown/highlight_adapter.dart';
+import 'package:ryan/shared/markdown/link_image_handlers.dart';
+import 'package:ryan/shared/markdown/markdown_image_sources.dart';
+import 'package:ryan/shared/markdown/markdown_surface_scope.dart';
+import 'package:ryan/shared/markdown/markdown_with_code_highlight.dart';
+import 'package:ryan/shared/markdown/math_adapter.dart';
+import 'package:ryan/shared/widgets/export_capture_scope.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 import '../../support/business_test_harness.dart';
 import '../../support/markdown_backdrop_host.dart';
@@ -268,7 +268,7 @@ void main() {
     'highlight trees survive aliases and themes, and errors retain source',
     () async {
       debugResetHighlightNodeCache();
-      const highlighter = KelivoCodeHighlighter();
+      const highlighter = RyanCodeHighlighter();
       const source = 'const value = 42;';
       final light = await highlighter.highlight(
         source,
@@ -298,7 +298,7 @@ void main() {
   );
   test('SVG reuses styled XML syntax trees', () async {
     debugResetHighlightNodeCache();
-    const highlighter = KelivoCodeHighlighter();
+    const highlighter = RyanCodeHighlighter();
     const code = '<svg><rect /></svg>';
     for (final language in ['svg', 'xml']) {
       final span = await highlighter.highlight(
@@ -326,7 +326,7 @@ void main() {
         debugDefaultTargetPlatformOverride = platform;
         for (final brightness in Brightness.values) {
           for (final wallpaper in [false, true]) {
-            final span = await KelivoCodeHighlighter(wallpaper: wallpaper)
+            final span = await RyanCodeHighlighter(wallpaper: wallpaper)
                 .highlight(
                   source,
                   language: 'markdown',

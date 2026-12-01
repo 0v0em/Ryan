@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/compression_config.dart';
-import 'package:Kelivo/core/models/context_operation.dart';
-import 'package:Kelivo/core/models/image_context.dart';
-import 'package:Kelivo/core/services/chat/compression_templates.dart';
-import 'package:Kelivo/core/services/chat/compression_prompt.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/compression_config.dart';
+import 'package:ryan/core/models/context_operation.dart';
+import 'package:ryan/core/models/image_context.dart';
+import 'package:ryan/core/services/chat/compression_templates.dart';
+import 'package:ryan/core/services/chat/compression_prompt.dart';
 
 void main() {
   late Directory directory;

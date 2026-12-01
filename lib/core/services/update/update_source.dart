@@ -86,7 +86,7 @@ class UpdateSource {
     String currentVersion, {
     String? country,
   }) async {
-    const local = String.fromEnvironment('KELIVO_UPDATE_MANIFEST_FILE');
+    const local = String.fromEnvironment('RYAN_UPDATE_MANIFEST_FILE');
     final json = kDebugMode && local.isNotEmpty
         ? jsonDecode(await File(local).readAsString()) as Map<String, dynamic>
         : await _json(

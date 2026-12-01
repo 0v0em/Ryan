@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:path/path.dart' as p;
 
 import '../../../utils/app_directories.dart';
-import '../../../utils/kelivo_file_uri.dart';
+import '../../../utils/ryan_file_uri.dart';
 import '../../../utils/mcp_structured_image.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../database/app_database.dart';
@@ -20,6 +20,7 @@ import '../api/tool_call_cancellation.dart';
 import '../chat/chat_service.dart';
 import '../storage/attachment_file_lock.dart';
 import '../tools/generate_image_tool.dart';
+import '../tools/generate_video_tool.dart';
 import '../tool_image.dart';
 import '../workspace/workspace_image_download.dart';
 import 'media_generation_runner.dart';
@@ -173,33 +174,41 @@ class ChatImageGenerationService {
     required bool Function() enabled,
     String? toolCallId,
     String? imageProviderKey,
+    MediaMode mode = MediaMode.image,
   }) async {
     final ids = args['image_ids'] ?? const <String>[];
     final referenceCount = ids is List ? ids.length : 0;
-    final model = resolveDefaultImageModel(
-      settings,
-      onlyProvider: imageProviderKey,
-      referenceCount: referenceCount,
-    );
+    final video = mode == MediaMode.video;
+    final mediaName = video ? 'video' : 'image';
+    MediaModelChoice? resolveModel() => video
+        ? resolveDefaultVideoModel(settings)
+        : resolveDefaultImageModel(
+            settings,
+            onlyProvider: imageProviderKey,
+            referenceCount: referenceCount,
+          );
+    final model = resolveModel();
     if (model == null ||
         !enabled() ||
         chat.isTemporaryConversation(conversationId)) {
       return error(
-        'The image generation tool is unavailable in this conversation.',
+        'The $mediaName generation tool is unavailable in this conversation.',
       );
     }
     final messageId = context.targetMessageId;
     final prompt = args['prompt'];
-    final limits = model.capabilities.referenceLimits(const {});
+    final caps = model.capabilities;
+    final limits = caps.referenceLimits(const {});
     if (messageId.isEmpty ||
         prompt is! String ||
         prompt.trim().isEmpty ||
         ids is! List ||
-        ids.length > limits.max ||
-        ids.length < limits.min ||
+        (video
+            ? !chatMediaAcceptsReferences(caps, mode, ids.toSet().length)
+            : ids.length > limits.max || ids.length < limits.min) ||
         ids.any((id) => id is! String || !_imageId.hasMatch(id)) ||
         args.keys.any((key) => key != 'prompt' && key != 'image_ids') ||
-        args.containsKey('image_ids') && limits.max == 0) {
+        (!video && args.containsKey('image_ids') && limits.max == 0)) {
       return error(
         'Supply a prompt and supported conversation image identifiers.',
       );
@@ -210,6 +219,14 @@ class ChatImageGenerationService {
     Directory? downloadedReferences;
     try {
       final references = <MediaReference>[];
+      MediaReference reference(String path) => MediaReference(
+        path,
+        role: video && !caps.usesReferenceImages
+            ? references.isEmpty
+                  ? MediaReferenceRole.firstFrame
+                  : MediaReferenceRole.lastFrame
+            : MediaReferenceRole.image,
+      );
       if (ids.isNotEmpty) {
         final imageSettings = await chat.imageContextSettings(conversationId);
         final history = await chat.imageContextHistory(
@@ -234,7 +251,7 @@ class ChatImageGenerationService {
             if (!enabled() ||
                 runner.repository.replacementVersion != version ||
                 chat.getConversation(conversationId) == null) {
-              throw StateError('Image generation is unavailable');
+              throw StateError('Media generation is unavailable');
             }
           }
 
@@ -244,7 +261,7 @@ class ChatImageGenerationService {
               return error('This creation image is no longer available.');
             }
             checkAccess();
-            references.add(MediaReference(original));
+            references.add(reference(original));
             continue;
           }
           final image = await _readReference(context, source, checkAccess);
@@ -263,7 +280,7 @@ class ChatImageGenerationService {
             ),
           );
           await file.writeAsBytes(image.bytes, flush: true);
-          references.add(MediaReference(file.path));
+          references.add(reference(file.path));
         }
       }
 
@@ -273,26 +290,32 @@ class ChatImageGenerationService {
           enabled() &&
           runner.repository.replacementVersion == version &&
           chat.getConversation(conversationId) != null &&
-          resolveDefaultImageModel(
-                settings,
-                onlyProvider: imageProviderKey,
-                referenceCount: referenceCount,
-              )?.key ==
-              model.key;
-      final ratios = model.capabilities.aspectRatios;
+          resolveModel()?.key == model.key;
+      final resolution = video
+          ? caps
+                .resolutionsFor(
+                  hasLastFrame:
+                      references.length == 2 && !caps.usesReferenceImages,
+                )
+                .firstOrNull
+          : null;
+      final ratios = video ? caps.ratiosFor(resolution) : caps.aspectRatios;
       final ticket = await runner.enqueue(
         provider: model.provider,
         request: MediaRequest(
           modelId: model.spec.id,
-          mode: MediaMode.image,
+          mode: mode,
           prompt: prompt.trim(),
-          aspectRatio: ratios.contains('auto') ? 'auto' : ratios.first,
+          aspectRatio: ratios.contains('auto')
+              ? 'auto'
+              : ratios.firstOrNull ?? 'auto',
+          resolution: resolution,
           references: references,
           parameters: {
             if (toolCallId != null && toolCallId.isNotEmpty)
               GenerateImageTool.callIdParameter: toolCallId,
           },
-        ),
+        ).withCurrentVideoOptions(caps),
         source: GenerationSource.chat,
         conversationId: conversationId,
         messageId: messageId,
@@ -306,9 +329,35 @@ class ChatImageGenerationService {
         final status = await ticket.completed;
         if (status != GenerationStatus.succeeded &&
             status != GenerationStatus.partial) {
-          return error(_failureMessage(status), batchId: batchId);
+          return error(_failureMessage(status, mediaName), batchId: batchId);
         }
         cancellation?.throwIfCancelled();
+        if (video) {
+          final part = await AttachmentFileLock.synchronized(() async {
+            cancellation?.throwIfCancelled();
+            if (chat.getConversation(conversationId) == null ||
+                runner.repository.replacementVersion != version) {
+              return null;
+            }
+            return (await _videoParts(ticket.batchId)).firstOrNull;
+          });
+          if (part == null) {
+            return error(
+              'The generated video is unavailable.',
+              batchId: batchId,
+            );
+          }
+          return ClientToolResult(
+            jsonEncode({
+              'model': model.spec.id,
+              'location': 'Creation; already displayed in this conversation.',
+            }),
+            metadata: {
+              GenerateImageTool.batchKey: ticket.batchId,
+              GenerateVideoTool.attachmentKey: part.encodePayload(),
+            },
+          );
+        }
         final parts = await AttachmentFileLock.synchronized(() async {
           cancellation?.throwIfCancelled();
           if (chat.getConversation(conversationId) == null ||
@@ -333,10 +382,10 @@ class ChatImageGenerationService {
     } catch (exception) {
       return error(
         cancellation?.isCancelled() == true
-            ? 'Image generation cancelled.'
+            ? 'Generation cancelled.'
             : exception is MediaFailure
             ? exception.message
-            : 'Image generation could not be completed.',
+            : 'Media generation could not be completed.',
         batchId: batchId,
       );
     } finally {
@@ -465,7 +514,7 @@ class ChatImageGenerationService {
     for (final item in await runner.repository.itemsForBatch(batchId))
       if (item.status == GenerationItemStatus.ready &&
           item.mode == MediaMode.image &&
-          KelivoFileUri.generationImageItemId(item.path) == item.id)
+          RyanFileUri.generationImageItemId(item.path) == item.id)
         ImagePart(uri: item.path, mime: item.mime, generationItemId: item.id),
   ];
 
@@ -474,7 +523,7 @@ class ChatImageGenerationService {
       if (item.status == GenerationItemStatus.ready &&
           item.mode == MediaMode.video &&
           item.mime.startsWith('video/') &&
-          KelivoFileUri.isGenerationFile(item.path, batchId))
+          RyanFileUri.isGenerationFile(item.path, batchId))
         FilePart(
           uri: item.path,
           mime: item.mime,
@@ -545,11 +594,12 @@ class ChatImageGenerationService {
     return part;
   }
 
-  static String _failureMessage(GenerationStatus status) => switch (status) {
-    GenerationStatus.cancelled => 'Image generation cancelled.',
-    GenerationStatus.interrupted => 'Image generation interrupted.',
-    _ => 'The image provider could not generate an image.',
-  };
+  static String _failureMessage(GenerationStatus status, String media) =>
+      switch (status) {
+        GenerationStatus.cancelled => 'Generation cancelled.',
+        GenerationStatus.interrupted => 'Generation interrupted.',
+        _ => 'The provider could not generate the $media.',
+      };
 
   static final _imageId = RegExp(GenerateImageTool.imageIdPattern);
 }

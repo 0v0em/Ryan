@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
@@ -11,7 +12,7 @@ import '../../../core/services/haptics.dart';
 import '../../../shared/widgets/emoji_text.dart';
 import '../../../shared/widgets/avatar_image.dart';
 import '../../../theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 import '../../../shared/widgets/section_card.dart';
 
 // Show an assistant picker for moving a topic.
@@ -34,7 +35,7 @@ Future<String?> showAssistantMoveSelector(
   if (!isDesktop) {
     final cs = Theme.of(context).colorScheme;
     final maxHeight = MediaQuery.of(context).size.height * 0.8;
-    return showModalBottomSheet<String>(
+    return showFloatingPanel<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

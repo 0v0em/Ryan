@@ -9,21 +9,21 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/database/business_restore_service.dart';
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/database/database_installation_gate.dart';
-import 'package:Kelivo/core/database/empty_database_recovery_guard.dart';
-import 'package:Kelivo/core/models/backup.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/services/backup/backup_task_progress.dart';
-import 'package:Kelivo/core/services/backup/cherry_direct_backup_reader.dart';
-import 'package:Kelivo/core/services/backup/cherry_importer.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/utils/app_directories.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/database/business_restore_service.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/database/database_installation_gate.dart';
+import 'package:ryan/core/database/empty_database_recovery_guard.dart';
+import 'package:ryan/core/models/backup.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/services/backup/backup_task_progress.dart';
+import 'package:ryan/core/services/backup/cherry_direct_backup_reader.dart';
+import 'package:ryan/core/services/backup/cherry_importer.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/utils/app_directories.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 import '../../../support/recovery_snapshot_fixture.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {

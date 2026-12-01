@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/core/models/scheduled_task.dart';
-import 'package:Kelivo/core/models/scheduled_task_payload.dart';
-import 'package:Kelivo/core/services/prepared_scheduled_tasks.dart';
-import 'package:Kelivo/core/services/scheduled_task_notifications.dart';
-import 'package:Kelivo/core/services/scheduled_task_preparation.dart';
-import 'package:Kelivo/core/services/scheduled_task_store.dart';
-import 'package:Kelivo/core/services/scheduled_tasks_service.dart';
+import 'package:ryan/core/models/scheduled_task.dart';
+import 'package:ryan/core/models/scheduled_task_payload.dart';
+import 'package:ryan/core/services/prepared_scheduled_tasks.dart';
+import 'package:ryan/core/services/scheduled_task_notifications.dart';
+import 'package:ryan/core/services/scheduled_task_preparation.dart';
+import 'package:ryan/core/services/scheduled_task_store.dart';
+import 'package:ryan/core/services/scheduled_tasks_service.dart';
 import '../../support/business_test_harness.dart';
 
 class _Preparation extends ScheduledTaskPreparation {

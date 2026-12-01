@@ -10,7 +10,7 @@ void main() {
         final dir = await Directory.systemTemp.createTemp('kelivo update ');
         addTearDown(() => dir.delete(recursive: true));
         final stage = await Directory('${dir.path}/staging').create();
-        final target = File('${dir.path}/Kelivo Release.AppImage'),
+        final target = File('${dir.path}/Ryan Release.AppImage'),
             next = File('${stage.path}/new');
         final log = File('${dir.path}/launch.log'),
             failure = File('${dir.path}/failed');

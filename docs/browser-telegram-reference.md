@@ -124,7 +124,7 @@ so its rectangular highlighting is not the pattern chosen for this UI pilot.
 
 ## Port and validation boundary
 
-Kelivo's shared `BrowserPress` now uses the above longer-side growth, drag
+Ryan's shared `BrowserPress` now uses the above longer-side growth, drag
 resistance, reciprocal stretch and separate lift springs. Its material receives
 a clipped 300-point, peak-10% radial field with the configured light timing.
 The widget retains the light for its fade instead of dropping it at release.
@@ -166,7 +166,7 @@ This shader runs over Flutter-composited content, including the Android
 texture-backed WebView. It does not claim to run over iOS's WKWebView. Apple's
 passive material bridge still samples that live native view through public
 system materials. Telegram's `CABackdropLayer` and `CAMeshTransform` custom
-path is private and is not copied into Kelivo. Shared controls, menu rows,
+path is private and is not copied into Ryan. Shared controls, menu rows,
 selection, light and gesture animations remain Flutter implementations.
 
 ## The local menu-morph implementation
@@ -178,7 +178,7 @@ the supplied checkout; it must not be presented as proof of the behavior of
 every released Telegram build. Its menu geometry uses the source's same-side
 edge, keeps the source hidden through the return transition, and allows closing
 to take over an opening immediately. Its runtime morph delegates to a private
-UIKit coordinator, despite using custom buttons and rows. Kelivo transfers the
+UIKit coordinator, despite using custom buttons and rows. Ryan transfers the
 lifecycle and interruption behavior to the shared Flutter menu, rather than
 using that iOS-only coordinator.
 

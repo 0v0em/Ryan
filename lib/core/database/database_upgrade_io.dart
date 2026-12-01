@@ -15,7 +15,7 @@ extension DatabaseUpgradeProgressReporting on DatabaseUpgradeStageSink {
     } catch (error, stackTrace) {
       developer.log(
         'Could not report database upgrade progress.',
-        name: 'Kelivo.database.upgrade',
+        name: 'Ryan.database.upgrade',
         error: error,
         stackTrace: stackTrace,
       );

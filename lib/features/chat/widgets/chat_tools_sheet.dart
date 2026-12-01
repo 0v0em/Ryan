@@ -1,50 +1,51 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/feature_help_button.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/conversation_automatic_tools.dart';
-import 'package:Kelivo/core/models/conversation_mcp_settings.dart';
-import 'package:Kelivo/core/models/skills_binding.dart';
-import 'package:Kelivo/core/services/skills/skills_service.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/conversation_automatic_tools.dart';
+import 'package:ryan/core/models/conversation_mcp_settings.dart';
+import 'package:ryan/core/models/skills_binding.dart';
+import 'package:ryan/core/services/skills/skills_service.dart';
 import '../../../utils/platform_utils.dart';
 import '../utils/ensure_conversation.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/mcp_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/media/media_models.dart';
-import 'package:Kelivo/core/services/api/builtin_tools.dart';
-import 'package:Kelivo/core/services/haptics.dart';
-import 'package:Kelivo/features/home/services/local_tool_labels.dart';
-import 'package:Kelivo/features/home/services/local_tool_toggle.dart';
-import 'package:Kelivo/features/home/services/local_tools_service.dart';
-import 'package:Kelivo/features/home/services/tool_handler_service.dart';
-import 'package:Kelivo/features/home/utils/model_display_helper.dart';
-import 'package:Kelivo/features/workspace/widgets/workspace_section.dart';
-import 'package:Kelivo/features/workspace/widgets/skills/conversation_skills_sheet.dart';
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/ios_text_button.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/mcp_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/media/media_models.dart';
+import 'package:ryan/core/services/api/builtin_tools.dart';
+import 'package:ryan/core/services/haptics.dart';
+import 'package:ryan/features/home/services/local_tool_labels.dart';
+import 'package:ryan/features/home/services/local_tool_toggle.dart';
+import 'package:ryan/features/home/services/local_tools_service.dart';
+import 'package:ryan/features/home/services/tool_handler_service.dart';
+import 'package:ryan/features/home/utils/model_display_helper.dart';
+import 'package:ryan/features/workspace/widgets/workspace_section.dart';
+import 'package:ryan/features/workspace/widgets/skills/conversation_skills_sheet.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/ios_text_button.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 import 'tools_sheet_row.dart';
 import '../../mcp/widgets/mcp_server_avatar.dart';
 import '../../mcp/widgets/mcp_tool_connection_status.dart';
 import '../../mcp/utils/mcp_tool_groups.dart';
 
-/// Opens the composer's controls for local tools, MCP servers, and the workspace.
+/// Opens chat controls for local tools, MCP servers, and the workspace.
 Future<void> showChatToolsSheet(
   BuildContext context, {
   required String assistantId,
@@ -62,7 +63,7 @@ Future<void> showChatToolsSheet(
     );
     if (conversationId == null || !context.mounted) return;
   }
-  return showModalBottomSheet<void>(
+  return showFloatingPanel<void>(
     context: context,
     sheetAnimationStyle: AppBrand.isVio
         ? (MediaQuery.disableAnimationsOf(context)
@@ -293,6 +294,10 @@ class _ChatToolsSheetState extends State<ChatToolsSheet> {
             Lucide.Image,
             l10n.creationLocalToolTitle,
             !temporary &&
+                ToolHandlerService.automaticMediaEnabled(
+                  settings,
+                  conversation,
+                ) &&
                 ToolHandlerService.automaticImageConfigured(
                   settings,
                   provider,

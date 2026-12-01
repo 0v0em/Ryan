@@ -179,7 +179,7 @@ class _QuickPhraseTab extends StatelessWidget {
       return;
     }
     final quickPhraseProvider = context.read<QuickPhraseProvider>();
-    final result = await showModalBottomSheet<Map<String, String>?>(
+    final result = await showFloatingPanel<Map<String, String>?>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

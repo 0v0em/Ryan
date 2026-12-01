@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/models/avatar_config.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/search/search_service.dart';
-import 'package:Kelivo/core/services/api/builtin_tools.dart';
-import 'package:Kelivo/desktop/search_provider_popover.dart';
-import 'package:Kelivo/features/search/widgets/search_service_avatar.dart';
-import 'package:Kelivo/features/search/widgets/search_settings_sheet.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/models/avatar_config.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/search/search_service.dart';
+import 'package:ryan/core/services/api/builtin_tools.dart';
+import 'package:ryan/desktop/search_provider_popover.dart';
+import 'package:ryan/features/search/widgets/search_service_avatar.dart';
+import 'package:ryan/features/search/widgets/search_settings_sheet.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 
 import '../../../support/business_test_harness.dart';
 

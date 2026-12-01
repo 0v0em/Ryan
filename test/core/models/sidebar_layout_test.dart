@@ -1,5 +1,5 @@
-import 'package:Kelivo/core/models/sidebar_layout.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
+import 'package:ryan/core/models/sidebar_layout.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/business_test_harness.dart';

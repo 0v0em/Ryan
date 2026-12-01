@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -42,7 +43,7 @@ Future<bool> showWorldBookEntryTransfer(
             ),
           ),
         )
-      : await showModalBottomSheet<String>(
+      : await showFloatingPanel<String>(
           context: context,
           isScrollControlled: true,
           backgroundColor: context.overlaySurface,

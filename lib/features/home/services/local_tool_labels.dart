@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 
 import 'local_tools_service.dart';
 import 'tool_handler_service.dart';

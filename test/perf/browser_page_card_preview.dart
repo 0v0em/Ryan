@@ -8,16 +8,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/providers/tts_provider.dart';
-import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
-import 'package:Kelivo/features/home/services/ask_user_interaction_service.dart';
-import 'package:Kelivo/features/home/services/local_tools_service.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/theme/palettes.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/providers/tts_provider.dart';
+import 'package:ryan/features/chat/widgets/chat_message_widget.dart';
+import 'package:ryan/features/home/services/ask_user_interaction_service.dart';
+import 'package:ryan/features/home/services/local_tools_service.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/theme/palettes.dart';
 import '../support/business_test_harness.dart';
 
 void main() {
@@ -84,7 +84,7 @@ void main() {
                   'page': {
                     'tab_id': 'preview-tab',
                     'url': 'https://github.com/Chevey339/kelivo',
-                    'title': 'Kelivo — 开源 AI 助手与 Agent 客户端',
+                    'title': 'Ryan — 开源 AI 助手与 Agent 客户端',
                     'elements': [
                       {'ref': 'e1', 'name': 'Releases'},
                     ],
@@ -118,12 +118,12 @@ void main() {
           role: 'assistant',
           parts: parts,
           timestamp: DateTime(2026, 10, 21, 10),
-          modelId: 'Kelivo',
+          modelId: 'Ryan',
         ),
         showModelIcon: false,
         showTokenStats: false,
         useAssistantName: true,
-        assistantName: 'Kelivo',
+        assistantName: 'Ryan',
       );
       await tester.pumpWidget(
         MultiProvider(

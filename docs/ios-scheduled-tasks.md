@@ -21,7 +21,7 @@
 
 相关平台文档：[本地通知](https://developer.apple.com/documentation/usernotifications/scheduling-a-notification-locally-from-your-app)、[短期后台执行](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time)。
 
-系统时区变化会在下一次运行机会撤销未来候选并重新计算本地日程。App 未运行期间已登记的通知仍使用登记时的具体时刻。跨时区旅行时应打开 Kelivo 重新核对。
+系统时区变化会在下一次运行机会撤销未来候选并重新计算本地日程。App 未运行期间已登记的通知仍使用登记时的具体时刻。跨时区旅行时应打开 Ryan 重新核对。
 
 首版没有 App Intents、快捷指令执行入口或远端执行器。这些是原方案列出的后续增强入口，不能用本地预生成冒充后台实时执行。几天不打开 App 也不会无限补生成过去的任务。
 

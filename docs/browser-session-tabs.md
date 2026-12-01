@@ -47,7 +47,7 @@ WebView currently exists. The UI and tools expose the same conversation scope.
 
 The separation of conversation pools, agent quota, and process-wide native
 budget follows the inspected [OpenMinis implementation at b4c0661](https://github.com/OpenMinis/OpenMinis/blob/b4c0661d5631ebab4d1a2e6f3fd4c805d4030a6c/src/ios/Agent/BrowserUse/BrowserTabPool.swift).
-Kelivo keeps its existing three-instance budget and does not adopt Minis'
+Ryan keeps its existing three-instance budget and does not adopt Minis'
 busy-page preemption. No reference implementation code is copied.
 
 Focused coverage is in `browser_service_test.dart`, `browser_tools_service_test.dart`,

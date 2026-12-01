@@ -9,13 +9,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:Kelivo/core/models/environment_state.dart';
-import 'package:Kelivo/core/providers/environment_provider.dart';
-import 'package:Kelivo/core/services/sandbox/android_proot_runtime.dart';
-import 'package:Kelivo/core/services/sandbox/environment_installer.dart';
-import 'package:Kelivo/core/services/sandbox/mirror_speed_test.dart';
-import 'package:Kelivo/core/services/sandbox/rootfs_source.dart';
-import 'package:Kelivo/core/services/sandbox/workspace_channel.dart';
+import 'package:ryan/core/models/environment_state.dart';
+import 'package:ryan/core/providers/environment_provider.dart';
+import 'package:ryan/core/services/sandbox/android_proot_runtime.dart';
+import 'package:ryan/core/services/sandbox/environment_installer.dart';
+import 'package:ryan/core/services/sandbox/mirror_speed_test.dart';
+import 'package:ryan/core/services/sandbox/rootfs_source.dart';
+import 'package:ryan/core/services/sandbox/workspace_channel.dart';
 
 import '../../../support/business_test_harness.dart';
 
@@ -208,7 +208,7 @@ void main() {
     expect(env.state.rootfsDir, installer.rootfsDir.path);
     expect(
       await File(
-        p.join(installer.rootfsDir.path, kKelivoVersionFile),
+        p.join(installer.rootfsDir.path, kRyanVersionFile),
       ).readAsString(),
       'ubuntu 24.04.3 arm64 noble\n',
     );
@@ -253,7 +253,7 @@ void main() {
       expect(workspace.patchArgs?['arch'], 'armhf');
       expect(
         await File(
-          p.join(installer.rootfsDir.path, kKelivoVersionFile),
+          p.join(installer.rootfsDir.path, kRyanVersionFile),
         ).readAsString(),
         'ubuntu 24.04.3 armhf noble\n',
       );
@@ -352,7 +352,7 @@ void main() {
           );
           await installer.rootfsDir.create();
           final marker = await File(
-            p.join(installer.rootfsDir.path, kKelivoVersionFile),
+            p.join(installer.rootfsDir.path, kRyanVersionFile),
           ).writeAsString('ubuntu 24.04.3 arm64 noble\n');
           final userFile = await File(
             p.join(installer.rootfsDir.path, 'keep.txt'),
@@ -407,7 +407,7 @@ void main() {
           expect(env.state.errorMessage, isNull);
           expect(
             await File(
-              p.join(installer.rootfsDir.path, kKelivoVersionFile),
+              p.join(installer.rootfsDir.path, kRyanVersionFile),
             ).readAsString(),
             'ubuntu 24.04.3 armhf noble\n',
           );
@@ -505,7 +505,7 @@ void main() {
         p.join(envDir.path, 'previous-rootfs'),
       ).create();
       await File(
-        p.join(previous.path, kKelivoVersionFile),
+        p.join(previous.path, kRyanVersionFile),
       ).writeAsString('debian 13 arm64 trixie\n');
       await File(p.join(previous.path, 'keep.txt')).writeAsString('old work');
       await env.setState(
@@ -548,7 +548,7 @@ void main() {
           expect(await outside.readAsString(), 'keep original contents');
         }
         final marker = File(
-          p.join(installer.rootfsDir.path, kKelivoVersionFile),
+          p.join(installer.rootfsDir.path, kRyanVersionFile),
         );
         expect(
           await FileSystemEntity.type(marker.path, followLinks: false),
@@ -568,12 +568,12 @@ void main() {
           p.join(envDir.path, 'previous-rootfs'),
         ).create();
         await File(
-          p.join(previous.path, kKelivoVersionFile),
+          p.join(previous.path, kRyanVersionFile),
         ).writeAsString('debian 12 arm64 bookworm\n');
         if (hasCurrent) {
           await installer.rootfsDir.create();
           await File(
-            p.join(installer.rootfsDir.path, kKelivoVersionFile),
+            p.join(installer.rootfsDir.path, kRyanVersionFile),
           ).writeAsString('ubuntu 24.04.3 arm64 noble\n');
         }
         await installer.tmpDir.create();
@@ -717,7 +717,7 @@ void main() {
         expect(env.state.errorMessage, EnvironmentError.cleanupIncomplete);
         expect(env.state.distro, 'alpine');
         final marker = File(
-          p.join(installer.rootfsDir.path, kKelivoVersionFile),
+          p.join(installer.rootfsDir.path, kRyanVersionFile),
         );
         expect(await marker.readAsString(), startsWith('alpine '));
         expect(await previousLocked.exists(), isTrue);
@@ -754,7 +754,7 @@ void main() {
           if (backupFailure) {
             expect(
               await File(
-                p.join(installer.rootfsDir.path, kKelivoVersionFile),
+                p.join(installer.rootfsDir.path, kRyanVersionFile),
               ).exists(),
               isTrue,
             );
@@ -762,7 +762,7 @@ void main() {
             expect(await installer.rootfsDir.exists(), isFalse);
             // Even a surviving version marker is now outside the active path.
             await File(
-              p.join(installer.deletingRootfsDir.path, kKelivoVersionFile),
+              p.join(installer.deletingRootfsDir.path, kRyanVersionFile),
             ).writeAsString('ubuntu 24.04.3 arm64 noble\n');
             final restarted = buildInstaller(servingTarball());
             await restarted.recoverInterruptedInstall();
@@ -805,7 +805,7 @@ void main() {
       p.join(installer.deletingRootfsDir.path, 'old-work'),
     ).writeAsString('retired data');
     await File(
-      p.join(installer.deletingRootfsDir.path, kKelivoVersionFile),
+      p.join(installer.deletingRootfsDir.path, kRyanVersionFile),
     ).writeAsString('debian 12 arm64 bookworm\n');
     await env.setState(const EnvironmentState(phase: EnvironmentPhase.ready));
     await installer.recoverInterruptedInstall();
@@ -886,7 +886,7 @@ void main() {
     final installer = buildInstaller(servingTarball());
     await installer.rootfsDir.create();
     await File(
-      p.join(installer.rootfsDir.path, kKelivoVersionFile),
+      p.join(installer.rootfsDir.path, kRyanVersionFile),
     ).writeAsString('alpine 3.25.1 arm64 v3.25\n');
     expect(await installer.checkForUpdate(), isFalse);
     expect(env.state.availableVersion, isNull);
@@ -993,7 +993,7 @@ class _WorkspaceHarness {
           await Directory(dest).create(recursive: true);
           if (versionLinkTarget != null) {
             await Link(
-              p.join(dest, kKelivoVersionFile),
+              p.join(dest, kRyanVersionFile),
             ).create(versionLinkTarget!);
           }
           sink?.success(<String, Object?>{

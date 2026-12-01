@@ -1,3 +1,4 @@
+import '../widgets/floating_panel.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart'
@@ -209,7 +210,7 @@ class _WebViewPageState extends State<WebViewPage> {
                     }
                     break;
                   case 'console':
-                    showModalBottomSheet(
+                    showFloatingPanel(
                       context: context,
                       isScrollControlled: true,
                       builder: (ctx) => _ConsoleSheet(messages: _console),

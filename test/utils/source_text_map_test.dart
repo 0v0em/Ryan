@@ -1,5 +1,5 @@
-import 'package:Kelivo/utils/protected_text.dart';
-import 'package:Kelivo/utils/source_text_map.dart';
+import 'package:ryan/utils/protected_text.dart';
+import 'package:ryan/utils/source_text_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markstream/markstream_core.dart';
 

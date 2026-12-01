@@ -664,7 +664,7 @@ Future<String?> _showMemoryTextSheet(
       allowEmpty: allowEmpty,
     );
   }
-  return showModalBottomSheet<String>(
+  return showFloatingPanel<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,
@@ -848,7 +848,7 @@ Future<T?> _showMemoryChoiceSheet<T>(
   (T value, String label)? trailingAction,
 }) {
   final cs = Theme.of(context).colorScheme;
-  return showModalBottomSheet<T>(
+  return showFloatingPanel<T>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

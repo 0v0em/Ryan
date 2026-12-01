@@ -9,16 +9,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:re_editor/re_editor.dart';
 
-import 'package:Kelivo/core/models/chat_input_data.dart';
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/app_text_selection_toolbar.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/shared/widgets/long_message_editor.dart';
-import 'package:Kelivo/theme/design_tokens.dart';
+import 'package:ryan/core/models/chat_input_data.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/features/home/widgets/chat_input_bar.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/app_text_selection_toolbar.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/shared/widgets/long_message_editor.dart';
+import 'package:ryan/theme/design_tokens.dart';
 
 import '../../../support/business_test_harness.dart';
 
@@ -52,6 +52,7 @@ void main() {
     FocusNode? otherFocusNode,
     double? backgroundOpacity,
     VoidCallback? onMore,
+    VoidCallback? onPickPhotos,
     VoidCallback? onSelectModel,
     String? sendButtonTooltip,
     ChatInputBarController? mediaController,
@@ -92,10 +93,12 @@ void main() {
                       controller: controller,
                       focusNode: focusNode,
                       onMore: onMore,
+                      onPickPhotos: onPickPhotos,
                       onSelectModel: onSelectModel,
                       sendButtonTooltip: sendButtonTooltip,
                       mediaController: mediaController,
                       onOpenTools: onOpenTools,
+                      showToolsButton: onOpenTools != null,
                       onConfigureReasoning: onConfigureReasoning,
                       supportsReasoning: supportsReasoning,
                       onExtractImageText: onExtractImageText,
@@ -227,7 +230,7 @@ void main() {
         tester,
         controller,
         focusNode,
-        onMore: () => attachments++,
+        onPickPhotos: () => attachments++,
         onSend: (input) async {
           sentText = input.text;
           return ChatInputSubmissionResult.sent;
@@ -248,21 +251,35 @@ void main() {
         ),
       );
       expect(capsule, findsOneWidget);
+      final popover = find.byKey(const ValueKey('chat-creation-mode-popover'));
+      Finder inPopover(Finder target) =>
+          find.descendant(of: popover, matching: target);
+      final imageIcon = inPopover(find.byIcon(LucideIcons.imagePlus400));
+      final videoIcon = inPopover(find.byIcon(LucideIcons.video400));
+
       await tester.tap(find.byTooltip('Add an attachment'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('chat-attachment-popover')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Gallery'));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byTooltip('Create'));
       await tester.pumpAndSettle();
-      Finder inSheet(Finder target) =>
-          find.descendant(of: find.byType(BottomSheet), matching: target);
-      final imageIcon = inSheet(find.byIcon(LucideIcons.imagePlus400));
-      final videoIcon = inSheet(find.byIcon(LucideIcons.video400));
-      expect(find.text('Default Model'), findsNothing);
-      expect(find.text('Image'), findsNothing);
-      expect(find.text('Video'), findsNothing);
-      expect(find.text('Text'), findsNothing);
-      expect(tester.getCenter(imageIcon).dy, tester.getCenter(videoIcon).dy);
+      expect(popover, findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(inPopover(find.text('Image')), findsOneWidget);
+      expect(inPopover(find.text('Video')), findsOneWidget);
+      expect(inPopover(find.text('Text')), findsNothing);
       expect(
-        tester.getCenter(imageIcon).dx,
-        lessThan(tester.getCenter(videoIcon).dx),
+        tester.getRect(popover).bottom,
+        closeTo(tester.getRect(find.byTooltip('Create')).top - 12, 1),
+      );
+      expect(
+        tester.getCenter(imageIcon).dy,
+        lessThan(tester.getCenter(videoIcon).dy),
       );
       expect(find.byIcon(LucideIcons.circleAlert), findsNothing);
       await tester.tap(videoIcon);
@@ -276,27 +293,73 @@ void main() {
       expect(capsule, findsOneWidget);
       await tester.tap(find.byTooltip('Video'));
       await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byIcon(LucideIcons.sparkles400), findsOneWidget);
+      await tester.tap(find.byTooltip('Create'));
+      await tester.pumpAndSettle();
+      await tester.tap(videoIcon);
+      await tester.pumpAndSettle();
+      await tester.longPress(find.byTooltip('Video'));
+      await tester.pumpAndSettle();
       await tester.tap(imageIcon);
       await tester.pumpAndSettle();
       expect(find.byIcon(LucideIcons.imagePlus400), findsOneWidget);
       expect(tester.getSize(bar).height, idleHeight);
       expect(capsule, findsOneWidget);
-      controller.text = 'Ocean at sunset';
-      await tester.pump();
-      expect(tester.getSize(bar).height, greaterThan(idleHeight));
-      await tester.tap(find.byTooltip('Image'));
+      focusNode.requestFocus();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 240);
+      addTearDown(tester.view.resetViewInsets);
+      controller.value = const TextEditingValue(
+        text: 'Ocean at sunset',
+        selection: TextSelection.collapsed(offset: 5),
+      );
       await tester.pumpAndSettle();
-      expect(inSheet(find.byTooltip('Text')), findsNothing);
+      final editingRect = tester.getRect(bar);
+      expect(focusNode.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await tester.tap(find.byTooltip('Add an attachment'));
+      await tester.pumpAndSettle();
+      expect(find.text('Gallery'), findsOneWidget);
+      expect(tester.getRect(bar), editingRect);
+      expect(focusNode.hasFocus, isTrue);
+      await tester.tapAt(const Offset(10, 15));
+      await tester.pumpAndSettle();
+      expect(find.text('Gallery'), findsNothing);
+      expect(tester.getRect(bar), editingRect);
+      expect(focusNode.hasFocus, isTrue);
+      expect(tester.getSize(bar).height, greaterThan(idleHeight));
+      await tester.longPress(find.byTooltip('Image'));
+      await tester.pumpAndSettle();
+      expect(inPopover(find.text('Text')), findsNothing);
+      expect(tester.getRect(popover).bottom, lessThan(editingRect.bottom));
+      expect(tester.getRect(bar), editingRect);
+      expect(focusNode.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(popover, findsNothing);
+      expect(tester.getRect(bar), editingRect);
+      expect(focusNode.hasFocus, isTrue);
+      await tester.longPress(find.byTooltip('Image'));
+      await tester.pumpAndSettle();
       await tester.tap(videoIcon);
       await tester.pumpAndSettle();
       expect(controller.text, 'Ocean at sunset');
+      expect(controller.selection, const TextSelection.collapsed(offset: 5));
+      expect(tester.getRect(bar), editingRect);
+      expect(focusNode.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
       expect(find.byIcon(LucideIcons.video400), findsOneWidget);
       expect(find.text('Video'), findsNothing);
       expect(find.byIcon(LucideIcons.x400), findsNothing);
-      await tester.tap(find.byTooltip('Video'));
+      await tester.longPress(find.byTooltip('Video'));
       await tester.pumpAndSettle();
-      await tester.tap(videoIcon);
+      await tester.tap(imageIcon);
       await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Image'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
       expect(find.byIcon(LucideIcons.sparkles400), findsOneWidget);
       expect(find.byTooltip('Text'), findsNothing);
       expect(controller.text, 'Ocean at sunset');
@@ -391,37 +454,33 @@ void main() {
 
   for (final reasoning in [false, true]) {
     testWidgets(
-      'Ryan chat menu has tools and only supported thinking ($reasoning)',
+      'Ryan phone composer hides the tools and reasoning menu ($reasoning)',
       (tester) async {
         final controller = TextEditingController(text: 'draft');
         final focus = FocusNode();
         addTearDown(controller.dispose);
         addTearDown(focus.dispose);
-        var opened = 0;
         await pumpBar(
           tester,
           controller,
           focus,
-          onOpenTools: () => opened++,
+          onOpenTools: () {},
           onConfigureReasoning: () {},
           supportsReasoning: reasoning,
         );
         final l10n = AppLocalizations.of(
           tester.element(find.byType(ChatInputBar)),
         )!;
-        await tester.tap(find.byTooltip(l10n.chatComposerMoreTools));
+        await tester.tap(find.byType(LongMessageEditor));
         await tester.pumpAndSettle();
+        expect(focus.hasFocus, isTrue);
+        expect(find.byIcon(LucideIcons.ellipsis), findsNothing);
+        expect(find.byTooltip(l10n.chatInputBarToolsTooltip), findsNothing);
         expect(
-          find.text(l10n.ryanThinkingDepth),
-          reasoning ? findsOneWidget : findsNothing,
+          find.byTooltip(l10n.chatInputBarReasoningStrengthTooltip),
+          findsNothing,
         );
-        expect(find.text(l10n.workspaceEntrySessionSkills), findsNothing);
-        expect(find.text(l10n.chatInputBarOcrTooltip), findsNothing);
-        expect(find.text(l10n.chatInputBarMcpServersTooltip), findsNothing);
-        expect(find.text(l10n.contextManagement), findsNothing);
-        await tester.tap(find.text(l10n.chatInputBarToolsTooltip));
-        await tester.pumpAndSettle();
-        expect(opened, 1);
+        expect(controller.text, 'draft');
       },
       variant: const TargetPlatformVariant({TargetPlatform.android}),
       skip: !AppBrand.isVio,

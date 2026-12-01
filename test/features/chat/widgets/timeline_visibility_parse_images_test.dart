@@ -1,5 +1,5 @@
-import 'package:Kelivo/shared/markdown/tool_result_images.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
+import 'package:ryan/shared/markdown/tool_result_images.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

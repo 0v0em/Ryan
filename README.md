@@ -11,10 +11,10 @@
 Use every major model in one app, give it a workspace to get real work done, and keep your data on your own device.
 
 <p>
-  <a href="https://github.com/Chevey339/kelivo/releases/latest"><img src="https://img.shields.io/github/v/release/Chevey339/kelivo?style=flat-square&amp;label=release" alt="Latest release" /></a>
-  <a href="https://github.com/Chevey339/kelivo/releases"><img src="https://img.shields.io/github/downloads/Chevey339/kelivo/total?style=flat-square" alt="Downloads" /></a>
-  <a href="https://github.com/Chevey339/kelivo/stargazers"><img src="https://img.shields.io/github/stars/Chevey339/kelivo?style=flat-square" alt="Stars" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Chevey339/kelivo?style=flat-square" alt="License" /></a>
+  <a href="https://github.com/0v0em/Ryan/releases/latest"><img src="https://img.shields.io/github/v/release/0v0em/Ryan?style=flat-square&amp;label=release" alt="Latest release" /></a>
+  <a href="https://github.com/0v0em/Ryan/releases"><img src="https://img.shields.io/github/downloads/0v0em/Ryan/total?style=flat-square" alt="Downloads" /></a>
+  <a href="https://github.com/0v0em/Ryan/stargazers"><img src="https://img.shields.io/github/stars/0v0em/Ryan?style=flat-square" alt="Stars" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/0v0em/Ryan?style=flat-square" alt="License" /></a>
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/built%20with-Flutter-02569B?style=flat-square&amp;logo=flutter&amp;logoColor=white" alt="Built with Flutter" /></a>
 </p>
 
@@ -25,7 +25,7 @@ Use every major model in one app, give it a workspace to get real work done, and
 
 <a href="https://trendshift.io/repositories/15452?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-15452" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/15452" alt="Chevey339%2Fkelivo | Trendshift" width="250" height="55"/></a>
 
-[Website](https://kelivo.psycheas.top) · [User Guide](https://kelivo.psycheas.top/guide) · [Download](#-download) · [Report an Issue](https://github.com/Chevey339/kelivo/issues)
+[Upstream website](https://kelivo.psycheas.top) · [Upstream guide](https://kelivo.psycheas.top/guide) · [Download](#-download) · [Report an Issue](https://github.com/0v0em/Ryan/issues)
 
 **English** · [简体中文](README_ZH_CN.md)
 
@@ -33,11 +33,11 @@ Use every major model in one app, give it a workspace to get real work done, and
 
 ## 💡 Overview
 
-Kelivo is a cross-platform LLM client built with Flutter for Android, iOS, macOS, Windows and Linux. Connect your own API keys or sign in with a supported subscription, and switch between OpenAI, Gemini, Claude, DeepSeek, OpenRouter and any OpenAI-compatible service without switching apps.
+Ryan is a cross-platform LLM client built with Flutter for Android, iOS, macOS, Windows and Linux. Connect your own API keys or sign in with a supported subscription, and switch between OpenAI, Gemini, Claude, DeepSeek, OpenRouter and any OpenAI-compatible service without switching apps.
 
-Kelivo goes beyond chat. Models can search the web, call MCP servers, follow skills and remember what matters to you. Bind a conversation to a **workspace** and the model can read and edit files and run commands: inside a Linux sandbox on your phone, or in a native shell on your computer.
+Ryan goes beyond chat. Models can search the web, call MCP servers, follow skills and remember what matters to you. Bind a conversation to a **workspace** and the model can read and edit files and run commands: inside a Linux sandbox on your phone, or in a native shell on your computer.
 
-Conversations, settings and files are stored locally. Kelivo has no account system of its own; back up to WebDAV or S3-compatible storage whenever you choose.
+Conversations, settings and files are stored locally. Ryan has no account system of its own; back up to WebDAV or S3-compatible storage whenever you choose.
 
 ## 💖 Sponsors
 
@@ -47,14 +47,14 @@ Conversations, settings and files are stored locally. Kelivo has no account syst
   <a href="https://sta1n.ai/"><img src="docs/sponsors/sta1n.png" alt="STA1N API" width="150"></a><br />
   <b><a href="https://sta1n.ai/">STA1N API🍪</a></b>
 </td>
-<td valign="middle">Thanks to <a href="https://sta1n.ai/">STA1N API🍪</a> for sponsoring Kelivo! An API service focused on roleplay (RP) and character chat.</td>
+<td valign="middle">Thanks to <a href="https://sta1n.ai/">STA1N API🍪</a> for sponsoring Ryan! An API service focused on roleplay (RP) and character chat.</td>
 </tr>
 <tr>
 <td width="180" align="center" valign="middle">
   <a href="https://api.10dianai.com"><img src="docs/sponsors/10dian.png" alt="10dian-API" width="150"></a><br />
   <b><a href="https://api.10dianai.com">10dian-API</a></b>
 </td>
-<td valign="middle">Thanks to <a href="https://api.10dianai.com">10dian-API</a> for sponsoring Kelivo! 10dian-API provides secure, fast and stable API services for developers and AI enthusiasts, with transparent, affordable pricing and a focus on user experience. It promises 100% genuine models with no substitution. One key to unlock a world of AI!</td>
+<td valign="middle">Thanks to <a href="https://api.10dianai.com">10dian-API</a> for sponsoring Ryan! 10dian-API provides secure, fast and stable API services for developers and AI enthusiasts, with transparent, affordable pricing and a focus on user experience. It promises 100% genuine models with no substitution. One key to unlock a world of AI!</td>
 </tr>
 <tr>
 <td width="180" align="center" valign="middle">
@@ -73,11 +73,11 @@ Conversations, settings and files are stored locally. Kelivo has no account syst
 <td width="180" align="center" valign="middle">
   <b><a href="https://ai.ota1245.top/">砂糖酒馆</a></b>
 </td>
-<td valign="middle">Thanks to <a href="https://ai.ota1245.top/">砂糖酒馆</a> for sponsoring Kelivo! Focused on character chat with transparent, per-request pricing. Offers mainstream text models including Gemini, Claude, DeepSeek and GLM, plus NAI image generation, TTS and video models. Prioritizes privacy, with no data reselling or model substitution, and a 1:1 recharge credit ratio. <a href="https://www.16688.com.cn/shop/S929990">Purchase credits</a>.</td>
+<td valign="middle">Thanks to <a href="https://ai.ota1245.top/">砂糖酒馆</a> for sponsoring Ryan! Focused on character chat with transparent, per-request pricing. Offers mainstream text models including Gemini, Claude, DeepSeek and GLM, plus NAI image generation, TTS and video models. Prioritizes privacy, with no data reselling or model substitution, and a 1:1 recharge credit ratio. <a href="https://www.16688.com.cn/shop/S929990">Purchase credits</a>.</td>
 </tr>
 </table>
 
-If Kelivo is useful to you, you can also [support the project on WeChat](docx/sponsor.jpg).
+If Ryan is useful to you, you can also [support the project on WeChat](docx/sponsor.jpg).
 
 ## 📸 Screenshots
 
@@ -90,13 +90,13 @@ If Kelivo is useful to you, you can also [support the project on WeChat](docx/sp
 
 ## 🚀 Download
 
-| Platform | Get Kelivo | Package | Requirements |
+| Platform | Get Ryan | Package | Requirements |
 | --- | --- | --- | --- |
-| iOS / iPadOS | [App Store](https://apps.apple.com/us/app/kelivo/id6752122930) · [TestFlight](https://testflight.apple.com/join/erbGGykR) (beta) | App Store, or unsigned IPA in [Releases](https://github.com/Chevey339/kelivo/releases/latest) | iOS 15.0 or later |
-| Android | [GitHub Releases](https://github.com/Chevey339/kelivo/releases/latest) | APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) | Android 7.0 or later |
-| macOS | [GitHub Releases](https://github.com/Chevey339/kelivo/releases/latest) | DMG | macOS 12.0 or later, Apple silicon or Intel |
-| Windows | [GitHub Releases](https://github.com/Chevey339/kelivo/releases/latest) | Installer (`setup.exe`) or portable ZIP | Windows 10 or 11 |
-| Linux | [GitHub Releases](https://github.com/Chevey339/kelivo/releases/latest) | AppImage, DEB, RPM, tar.gz | x86_64 |
+| iOS / iPadOS | [App Store](https://apps.apple.com/us/app/kelivo/id6752122930) · [TestFlight](https://testflight.apple.com/join/erbGGykR) (beta) | App Store, or unsigned IPA in [Releases](https://github.com/0v0em/Ryan/releases/latest) | iOS 15.0 or later |
+| Android | [GitHub Releases](https://github.com/0v0em/Ryan/releases/latest) | APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`) | Android 7.0 or later |
+| macOS | [GitHub Releases](https://github.com/0v0em/Ryan/releases/latest) | DMG | macOS 12.0 or later, Apple silicon or Intel |
+| Windows | [GitHub Releases](https://github.com/0v0em/Ryan/releases/latest) | Installer (`setup.exe`) or portable ZIP | Windows 10 or 11 |
+| Linux | [GitHub Releases](https://github.com/0v0em/Ryan/releases/latest) | AppImage, DEB, RPM, tar.gz | x86_64 |
 | HarmonyOS | [kelivo-ohos](https://github.com/Chevey339/kelivo-ohos) | Maintained in a separate repository | — |
 
 Linux uses the system player for video playback. Install `ffmpeg` for video covers with AppImage or tar.gz builds.
@@ -117,7 +117,7 @@ The [User Guide](https://kelivo.psycheas.top/guide) (Chinese) covers providers, 
 
 - **Native protocols**: OpenAI Chat Completions and Responses API, Google Gemini and Vertex AI, and Anthropic Claude, plus any OpenAI-compatible endpoint, including self-hosted models.
 - **Built-in presets** for OpenAI, Gemini, Claude, DeepSeek, OpenRouter, SiliconFlow, Alibaba Cloud, Zhipu AI, xAI, ByteDance and more.
-- **Account sign-in**: use a ChatGPT (Codex), Grok or Kimi Code account directly. Kelivo syncs the available models and shows your usage limits.
+- **Account sign-in**: use a ChatGPT (Codex), Grok or Kimi Code account directly. Ryan syncs the available models and shows your usage limits.
 - **Model capabilities**: set input and output modalities, tool use and reasoning per model. Choose a reasoning level from off to maximum, or set a custom token budget.
 - **Provider-side tools**, where supported: native web search, URL context, code execution, code interpreter and image generation.
 - **Multiple API keys** per provider, with round-robin, priority, least-used or random load balancing and automatic error tracking.
@@ -147,7 +147,7 @@ The [User Guide](https://kelivo.psycheas.top/guide) (Chinese) covers providers, 
 
 ### 🔍 Search, Voice and Vision
 
-- **Web search** with 24 services: Bing, DuckDuckGo, SearXNG, Brave, Exa, Tavily, Jina, Perplexity, Serper, Firecrawl, You.com, LinkUp, Parallel, Querit, TinyFish, AnySearch, Grok, Ollama, Bocha, Metaso, Zhipu, Doubao, StepFun and Kelivo. Multiple API keys are rotated automatically, and answers show their cited sources.
+- **Web search** with 24 services: Bing, DuckDuckGo, SearXNG, Brave, Exa, Tavily, Jina, Perplexity, Serper, Firecrawl, You.com, LinkUp, Parallel, Querit, TinyFish, AnySearch, Grok, Ollama, Bocha, Metaso, Zhipu, Doubao, StepFun and Ryan. Multiple API keys are rotated automatically, and answers show their cited sources.
 - **Text-to-speech**: the system voice, or OpenAI, Gemini, Azure, ElevenLabs, MiniMax, Qwen, Groq, xAI, MiMo, StepFun and Fish Audio.
 - **Speech recognition**: the system recognizer, offline on-device models, or cloud services from OpenAI (Realtime), DashScope, Volcengine, MiMo and StepFun.
 - **Multimodal input**: images, PDF and Word documents, text and code files, and audio for models that accept it. OCR with a dedicated vision model, and configurable image compression.
@@ -178,8 +178,8 @@ The [User Guide](https://kelivo.psycheas.top/guide) (Chinese) covers providers, 
 
 ### 🔗 System Integration
 
-- **Mobile**: generation continues in the background with completion notifications, Live Activities on iOS, and Live Updates or a floating status capsule on Android. Share text and files to Kelivo from other apps, or send selected text to it from the Android text selection menu.
-- **Desktop**: a multi-pane layout, customizable keyboard shortcuts including a global shortcut to show or hide Kelivo, system tray, drag-and-drop attachments, and window size and position restored between launches.
+- **Mobile**: generation continues in the background with completion notifications, Live Activities on iOS, and Live Updates or a floating status capsule on Android. Share text and files to Ryan from other apps, or send selected text to it from the Android text selection menu.
+- **Desktop**: a multi-pane layout, customizable keyboard shortcuts including a global shortcut to show or hide Ryan, system tray, drag-and-drop attachments, and window size and position restored between launches.
 
 ## 📊 Platform Differences
 
@@ -193,7 +193,7 @@ Most features work on every platform. These depend on the operating system:
 | Access to outside folders | Up to 10 mounted folders | Up to 10 mounted folders | Link any local folder |
 | MCP over STDIO | In sandbox | In sandbox | Native |
 | Scheduled tasks | ✓ | — | ✓ |
-| Background generation | Notification, Live Updates, floating capsule | Extra background time, Live Activities | While Kelivo is running |
+| Background generation | Notification, Live Updates, floating capsule | Extra background time, Live Activities | While Ryan is running |
 | Platform-specific device tools | Calendar, location, screen time | Calendar, location, weather, reminders, Health | — |
 | Global shortcut and system tray | — | — | ✓ |
 
@@ -210,8 +210,8 @@ On desktop, workspace commands run with your user account's permissions and are 
 - Android only: `python3`, `curl` and `tar`. The Gradle build downloads the PRoot binaries automatically.
 
 ```bash
-git clone https://github.com/Chevey339/kelivo.git
-cd kelivo
+git clone https://github.com/0v0em/Ryan.git
+cd Ryan
 flutter pub get
 flutter run
 ```
@@ -228,26 +228,26 @@ dart analyze --fatal-infos lib test
 flutter test
 ```
 
-- **Bug reports and feature requests**: use the [issue templates](https://github.com/Chevey339/kelivo/issues/new/choose).
+- **Bug reports and feature requests**: use the [issue templates](https://github.com/0v0em/Ryan/issues/new/choose).
 - **UI changes**: follow the UI guidelines in [AGENTS.md](AGENTS.md), including separate mobile and desktop layouts for new pages.
 - **Localization**: strings live in [`lib/l10n`](lib/l10n), with `app_en.arb` as the template. Run `flutter gen-l10n` after editing and commit the generated files.
 - **Questions and discussion**: join us on [Discord](https://discord.gg/Tb8DyvvV5T) or in the [QQ group](https://qm.qq.com/q/OQaXetKssC).
 
 ## 🙏 Acknowledgements
 
-- [RikkaHub](https://github.com/re-ovo/rikkahub), whose beautiful and practical design inspired Kelivo's interface.
-- [Minis](https://github.com/OpenMinis/OpenMinis): Kelivo's iOS Linux sandbox is built on its [iSH-ARM64](https://github.com/OpenMinis/ish-arm64) port, and much of the workspace feature draws on its design.
+- [RikkaHub](https://github.com/re-ovo/rikkahub), whose beautiful and practical design inspired Ryan's interface.
+- [Minis](https://github.com/OpenMinis/OpenMinis): Ryan's iOS Linux sandbox is built on its [iSH-ARM64](https://github.com/OpenMinis/ish-arm64) port, and much of the workspace feature draws on its design.
 - [iSH](https://github.com/ish-app/ish), the upstream Linux shell for iOS behind the iOS sandbox.
 - [PRoot](https://github.com/termux/proot) and [Termux](https://termux.dev), which power the Android Linux sandbox.
 - [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), which provides offline speech recognition.
-- Every open-source package Kelivo depends on, listed in [`pubspec.yaml`](pubspec.yaml).
+- Every open-source package Ryan depends on, listed in [`pubspec.yaml`](pubspec.yaml).
 
 Full third-party notices for the sandbox components are in [`ios/sandbox/NOTICE`](ios/sandbox/NOTICE) and [`android/app/src/main/jniLibs/NOTICE`](android/app/src/main/jniLibs/NOTICE).
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Chevey339/kelivo&type=Date)](https://star-history.com/#Chevey339/kelivo&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=0v0em/Ryan&type=Date)](https://star-history.com/#0v0em/Ryan&Date)
 
 ## 📄 License
 
-Kelivo is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+Ryan is licensed under the [GNU Affero General Public License v3.0](LICENSE).

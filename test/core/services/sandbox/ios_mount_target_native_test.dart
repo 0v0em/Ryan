@@ -20,7 +20,7 @@ void main() {
         '-framework',
         'Foundation',
         '-Iios/Runner/Workspace',
-        'ios/Runner/Workspace/KelivoISHMountTarget.m',
+        'ios/Runner/Workspace/RyanISHMountTarget.m',
         'test/native/ios_mount_target_test.m',
         '-o',
         binary,

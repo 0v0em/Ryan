@@ -1,9 +1,9 @@
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/desktop/setting/about_pane.dart';
-import 'package:Kelivo/features/dev/models/markdown_playground_model.dart';
-import 'package:Kelivo/features/dev/pages/markdown_playground_page.dart';
-import 'package:Kelivo/features/settings/pages/about_page.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/desktop/setting/about_pane.dart';
+import 'package:ryan/features/dev/models/markdown_playground_model.dart';
+import 'package:ryan/features/dev/pages/markdown_playground_page.dart';
+import 'package:ryan/features/settings/pages/about_page.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markstream/markstream.dart';
@@ -174,8 +174,8 @@ void main() {
       (tester) async {
         _size(tester, desktop ? const Size(1280, 1000) : const Size(390, 844));
         PackageInfo.setMockInitialValues(
-          appName: 'Kelivo',
-          packageName: 'Kelivo',
+          appName: 'Ryan',
+          packageName: 'Ryan',
           version: '1.0',
           buildNumber: '1',
           buildSignature: '',

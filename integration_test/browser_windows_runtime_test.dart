@@ -19,22 +19,22 @@ import 'package:integration_test/integration_test.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/database/business_repository.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/browser/browser_engine.dart';
-import 'package:Kelivo/core/services/browser/browser_native_engine.dart';
-import 'package:Kelivo/core/services/browser/browser_service.dart';
-import 'package:Kelivo/core/services/browser/browser_store.dart';
-import 'package:Kelivo/core/services/browser/browser_windows_environment.dart';
-import 'package:Kelivo/features/browser/models/browser_models.dart';
-import 'package:Kelivo/features/browser/pages/browser_page.dart';
-import 'package:Kelivo/features/browser/widgets/browser_controls.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/database/business_repository.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/browser/browser_engine.dart';
+import 'package:ryan/core/services/browser/browser_native_engine.dart';
+import 'package:ryan/core/services/browser/browser_service.dart';
+import 'package:ryan/core/services/browser/browser_store.dart';
+import 'package:ryan/core/services/browser/browser_windows_environment.dart';
+import 'package:ryan/features/browser/models/browser_models.dart';
+import 'package:ryan/features/browser/pages/browser_page.dart';
+import 'package:ryan/features/browser/widgets/browser_controls.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 
 // Run in an independently named Windows runner, with a process-local
-// WEBVIEW2_USER_DATA_FOLDER. No normal Kelivo database or profile is opened.
+// WEBVIEW2_USER_DATA_FOLDER. No normal Ryan database or profile is opened.
 // flutter drive -d windows --driver=test_driver/integration_test.dart \
 //   --target=integration_test/browser_windows_runtime_test.dart
 void main() {
@@ -204,7 +204,7 @@ ${request.uri.path == '/bridge' ? "window.flutter_inappwebview.callHandler('prob
 
     try {
       await windowManager.ensureInitialized();
-      await windowManager.setTitle('Kelivo Browser Probe');
+      await windowManager.setTitle('Ryan Browser Probe');
       await windowManager.show();
       await windowManager.focus();
       await tester.pumpWidget(
@@ -270,7 +270,7 @@ ${request.uri.path == '/bridge' ? "window.flutter_inappwebview.callHandler('prob
           frame.image.dispose();
           codec.dispose();
         }
-        final report = Platform.environment['KELIVO_BROWSER_PROBE_REPORT'];
+        final report = Platform.environment['RYAN_BROWSER_PROBE_REPORT'];
         if (report != null) {
           await File(
             '${File(report).parent.path}/$phase-thumbnail.jpg',
@@ -467,7 +467,7 @@ ${request.uri.path == '/bridge' ? "window.flutter_inappwebview.callHandler('prob
       await check('thumbnail contains bounded real pixels', () async {
         final bytes = await engines[tab.id]!.thumbnail();
         expect(bytes, isNotNull);
-        final report = Platform.environment['KELIVO_BROWSER_PROBE_REPORT'];
+        final report = Platform.environment['RYAN_BROWSER_PROBE_REPORT'];
         if (report != null) {
           await File(
             '${File(report).parent.path}/native-thumbnail.jpg',
@@ -949,7 +949,7 @@ while (setTimeout(()=>{}, 0) <= $callId) {}
         'rasterFrames': rasterFrames,
         'framesResponsive': framesResponsive,
       };
-      final report = Platform.environment['KELIVO_BROWSER_PROBE_REPORT'];
+      final report = Platform.environment['RYAN_BROWSER_PROBE_REPORT'];
       if (report != null) {
         await File(report).writeAsString(
           const JsonEncoder.withIndent('  ').convert(binding.reportData),

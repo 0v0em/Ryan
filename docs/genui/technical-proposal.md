@@ -1,4 +1,4 @@
-# Kelivo IntelligentUI 技术方案：原生组件、精简 DSL、一次完整交付
+# Ryan IntelligentUI 技术方案：原生组件、精简 DSL、一次完整交付
 
 > 修订日期：2026-10-23（America/Los_Angeles）\
 > 核验基线：`Chevey339/kelivo@e06ba9dec55958404ba37951cd63396559a9f7e8`；该提交时间为 2026-10-23 02:17 PDT。本轮核对了上一基线 `58d9badf` 至此的增量；旧版恢复验证仍固定使用 `58d9badf` 的 v3 源码。\
@@ -7,14 +7,14 @@
 
 ## 1. 最终决策
 
-**可行。采用“Kelivo 原生组件目录 + 精简行式 DSL + 本地状态与计算 + markstream 接入 + 按需 Skill”，WebView 仅提供范围明确的补充预览。**
+**可行。采用“Ryan 原生组件目录 + 精简行式 DSL + 本地状态与计算 + markstream 接入 + 按需 Skill”，WebView 仅提供范围明确的补充预览。**
 
 本次把“完整”定义为：选定的常用场景从模型生成、原生展示、交互、状态保存，到复制、朗读、搜索、导出、fork 和备份恢复，全部闭环。组件范围保持克制；移出的能力不作为本项目后续阶段承诺。
 
 核心决策：
 
-1. 模型在普通助手回复中输出 `kelivo-ui` fence。一个 fence 对应一个界面，使用 Kelivo UI DSL v1；完整声明到达后即可逐步显示。
-2. Kelivo 自己拥有组件契约、主题、交互与状态。Flutter 原生控件承担主路径，图表通过受控的 `fl_chart` 封装实现。
+1. 模型在普通助手回复中输出 `kelivo-ui` fence。一个 fence 对应一个界面，使用 Ryan UI DSL v1；完整声明到达后即可逐步显示。
+2. Ryan 自己拥有组件契约、主题、交互与状态。Flutter 原生控件承担主路径，图表通过受控的 `fl_chart` 封装实现。
 3. 内部使用类型化组件图、状态路径和依赖图。借鉴 OpenUI 与 A2UI 的适用思想，但本次不实现完整 OpenUI Lang、不引入未发布 A2UI Dart 包、不做 A2UI 导入适配。
 4. 限定为 21 种原生组件、五类常见图表、有限表格和有界公式计算。删除地图、通用 Scene2D、物理仿真、通用关系图布局等。
 5. 原生主路径覆盖 Android、iOS、macOS、Windows、Linux。`kelivo-ohos` 不在本仓库本次范围。
@@ -39,7 +39,7 @@
 | 多选、日期选择、范围滑块、富文本编辑 | **删除独立组件** | 对初次目标场景贡献小，边界与交互分支多 | 单选、普通输入、两个 NumberField 等已有组合 |
 | Image、Code、Citation 等重复内容组件 | **不另建** | 已有 Markdown 能表达，多建一套增加渲染与导出维护 | 使用受限 Markdown 内容；不递归激活 UI |
 | 任意函数、通用 map/filter、循环、CSS、事件脚本 | **删除** | 把 DSL 变成语言运行时，难控制性能与模型质量 | 白名单纯函数、条件表达式与专门的有限 `@sample` |
-| A2UI 导入、完整 OpenUI 兼容、跨回复 patch | **删除** | 没有本次实际输入来源；适配、版本及状态合并成本高 | 一份明确的 Kelivo DSL v1，修改生成新回复或新 revision |
+| A2UI 导入、完整 OpenUI 兼容、跨回复 patch | **删除** | 没有本次实际输入来源；适配、版本及状态合并成本高 | 一份明确的 Ryan DSL v1，修改生成新回复或新 revision |
 | UI 内工具执行、网络查询/写入、自动发送 | **删除** | 引入权限、结果生命周期及跨 provider 行为 | 本地计算；Ask 只准备可见草稿 |
 | 全套插件生态、远程 catalog、组件热下载 | **删除** | 没有首批需求，维护和版本协商成本高 | 随应用发布的单一 catalog |
 | 通用 isolate/worker 管理器 | **不建** | 小规模计算尚无测量证据需要；增加序列化和取消逻辑 | 数据上限、操作预算、局部更新；只有实测阻塞才定位优化 |
@@ -77,11 +77,11 @@ A2UI 的 `updateComponents` 可以仅带一个组件，因此 JSONL 同样可以
 
 ## 4. OpenAI 与其他项目：借鉴的范围
 
-OpenAI 公开资料可以支持“统一的组件视觉、内容优先、局部交互、明确动作与合适的展示容器”这些设计原则。ChatKit 提供声明式组件与动作；Apps SDK UI 提供 React 组件及语义 tokens。它们可作为 Kelivo Flutter 设计系统的参考，但不能据此推断 ChatGPT 所有可视化的私有渲染架构。公开第三方 Apps 的 iframe 路径，也说明良好体验并不等于所有内容都由同一种原生 renderer 实现。[O1][O2][O3][O4]
+OpenAI 公开资料可以支持“统一的组件视觉、内容优先、局部交互、明确动作与合适的展示容器”这些设计原则。ChatKit 提供声明式组件与动作；Apps SDK UI 提供 React 组件及语义 tokens。它们可作为 Ryan Flutter 设计系统的参考，但不能据此推断 ChatGPT 所有可视化的私有渲染架构。公开第三方 Apps 的 iframe 路径，也说明良好体验并不等于所有内容都由同一种原生 renderer 实现。[O1][O2][O3][O4]
 
 本次具体借鉴：
 
-- **视觉**：延续 Kelivo 当前主题，使用语义前景、表面、边框和焦点状态；减少装饰性卡片套卡片。图表以清晰刻度、单位和说明为中心。
+- **视觉**：延续 Ryan 当前主题，使用语义前景、表面、边框和焦点状态；减少装饰性卡片套卡片。图表以清晰刻度、单位和说明为中心。
 - **交互**：控件修改后本地即时反馈；清楚区分修改参数、重置和发起下一轮对话。
 - **呈现**：回复正文先给有用结论，UI 用来探索；窄屏可展开，复杂度不挤进消息列表。
 - **一致性**：同一个控件在不同模型输出中具有相同尺寸、校验、键盘和无障碍行为。
@@ -173,11 +173,11 @@ flowchart TD
 | `host/` | UiHostScope、markstream block adapter、草稿动作、文本投影和 Web 预览接入 |
 | 数据层 | `lib/core/database/` 下新增状态 repository，复用既有消息/备份服务 |
 
-不新建 provider/agent 会话层。模型供应商适配、消息流、重试和工具体系继续由 Kelivo 原实现负责。
+不新建 provider/agent 会话层。模型供应商适配、消息流、重试和工具体系继续由 Ryan 原实现负责。
 
 实施依赖固定为 **catalog → parser → 纯表达式 → 内存 controller → 数据库及生命周期**。catalog 元数据、IR、parser、求值和状态快照保持可由纯 Dart 使用，不能经 barrel export 间接引入 Flutter builder 或平台插件；这使手动评测脚本与离线解析测试无需启动 UI。先在 controller 中完成初值、overrides、Reset 和规范化快照，再把该快照接入 Drift，不为尚未确定的运行时预设复杂存储抽象。
 
-## 7. Kelivo UI DSL v1
+## 7. Ryan UI DSL v1
 
 ### 7.1 语言边界
 
@@ -268,7 +268,7 @@ scalarType   = "number" | "string" | "boolean" ;
 
 ### 7.4 自洽的组合示例
 
-以下是**拟定义的 Kelivo catalog 契约**，不是 OpenUI/A2UI 的现成语法。每条声明占一个物理行；编辑器视觉折行不影响协议。
+以下是**拟定义的 Ryan catalog 契约**，不是 OpenUI/A2UI 的现成语法。每条声明占一个物理行；编辑器视觉折行不影响协议。
 
 ```kelivo-ui
 ui 1 catalog "kelivo.native/1"
@@ -304,7 +304,7 @@ NumberField 的暂态文本（空串、`-`、尚未完成的小数、IME composi
 
 ### 8.1 接入点与可信宿主
 
-在 `lib/shared/markdown/kelivo_markdown_extensions.dart` 的稳定 `codeBlockBuilders` 注册 `kelivo-ui`，不要把业务语言嵌入 markstream parser。
+在 `lib/shared/markdown/ryan_markdown_extensions.dart` 的稳定 `codeBlockBuilders` 注册 `kelivo-ui`，不要把业务语言嵌入 markstream parser。
 
 `MarkdownSurfaceScope` 继续提供 frosted/solid/tinted 和背景信息。新增轻量 `UiHostScope`，仅在受信的助手主回复入口提供：
 
@@ -586,7 +586,7 @@ catalog 为每个组件声明文本模板/语义字段，生成统一分发与�
 
 ### 12.1 原生设计系统
 
-复用 Kelivo app-defined widgets、现有主题、图标和动效依赖。[K4]
+复用 Ryan app-defined widgets、现有主题、图标和动效依赖。[K4]
 
 - 建议以 4 px 级差组织间距；输入高度与点击区域按宿主平台规范设置，不让模型决定。
 - 卡片表面复用现有 `MarkdownSurfaceScope`，在 frosted/solid/tinted 下验证文字和图表对比度。
@@ -781,7 +781,7 @@ few-shot 不是凭 schema 自动推理出来的场景：模板需要维护，但
 ### 14.3 Skill 的最小规则
 
 ```text
-Use Kelivo native components when local interaction helps answer the user.
+Use Ryan native components when local interaction helps answer the user.
 Read the protocol and only the relevant component reference.
 Write a useful human-readable conclusion outside the UI fence.
 Emit one kelivo-ui block using the advertised DSL and catalog version.
@@ -804,7 +804,7 @@ Do not use Web preview for supported charts, forms, tables or calculators.
 | `provider` / `drift` / `crypto` | 复用 | 状态通知、既有数据库和源码摘要；不引入新状态管理体系 |
 | `petitparser` | 优先复用现有依赖 | 实现小型表达式/声明 parser；不引入完整 JS/Dart evaluator |
 | `flutter_math_fork` 等既有内容能力 | 复用 | Formula 与 Markdown 使用既有渲染，不新增平行公式系统 |
-| `fl_chart` | **新增，唯一计划新增的功能库** | 复用成熟 native 图表绘制/命中，避免重写五类图形；Kelivo 包装其 API、主题、语义与预算 |
+| `fl_chart` | **新增，唯一计划新增的功能库** | 复用成熟 native 图表绘制/命中，避免重写五类图形；Ryan 包装其 API、主题、语义与预算 |
 | `webview_flutter` / wkwebview | 复用已有 | Android/iOS/macOS 的独立受限预览；验证内容级存储隔离，不新增 WK fork 或扩大到聊天列表 |
 | `webview_flutter_android` | 如直接使用平台 controller，则显式声明直接依赖 | 禁止导入未声明的传递依赖；沿用现有解析图中的兼容版本，不引入另一套引擎，依赖差异在对应 commit 说明 |
 | `flutter_map` | 不引入 | 地图完全移出 |
@@ -961,12 +961,12 @@ flutter test
 
 ## 18. 证据与参考
 
-以下区分源码事实与本文提出的设计。Kelivo 原有证据固定 `58d9badf`，本轮通过 [K22] 核对到 `e06ba9de` 的增量；这不把旧 reader 的测试基线改成新提交。外部源码尽量固定提交，实施时核对实际锁定依赖。
+以下区分源码事实与本文提出的设计。Ryan 原有证据固定 `58d9badf`，本轮通过 [K22] 核对到 `e06ba9de` 的增量；这不把旧 reader 的测试基线改成新提交。外部源码尽量固定提交，实施时核对实际锁定依赖。
 
-### Kelivo
+### Ryan
 
 - [K1] [pubspec.yaml：markstream、Flutter 与依赖](https://github.com/Chevey339/kelivo/blob/58d9badfb0912bb01739a71d2dc26ed7deded90b/pubspec.yaml)
-- [K2] [Markdown 扩展注册](https://github.com/Chevey339/kelivo/blob/58d9badfb0912bb01739a71d2dc26ed7deded90b/lib/shared/markdown/kelivo_markdown_extensions.dart)、[视觉表面 scope](https://github.com/Chevey339/kelivo/blob/58d9badfb0912bb01739a71d2dc26ed7deded90b/lib/shared/markdown/markdown_surface_scope.dart)
+- [K2] [Markdown 扩展注册](https://github.com/Chevey339/kelivo/blob/58d9badfb0912bb01739a71d2dc26ed7deded90b/lib/shared/markdown/ryan_markdown_extensions.dart)、[视觉表面 scope](https://github.com/Chevey339/kelivo/blob/58d9badfb0912bb01739a71d2dc26ed7deded90b/lib/shared/markdown/markdown_surface_scope.dart)
 - [K3] [加密备份提交 58d9badf](https://github.com/Chevey339/kelivo/commit/58d9badfb0912bb01739a71d2dc26ed7deded90b)
 - [K4] [AGENTS.md](https://github.com/Chevey339/kelivo/blob/58d9badfb0912bb01739a71d2dc26ed7deded90b/AGENTS.md)
 - [K5] [CodeBlockNode](https://github.com/Chevey339/kelivo/blob/58d9badfb0912bb01739a71d2dc26ed7deded90b/dependencies/markstream/lib/src/core/ast/nodes.dart)、[extension registry](https://github.com/Chevey339/kelivo/blob/58d9badfb0912bb01739a71d2dc26ed7deded90b/dependencies/markstream/lib/src/flutter/extensions/registry.dart)

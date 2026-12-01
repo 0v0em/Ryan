@@ -1,21 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:Kelivo/core/database/app_database.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/core/models/quote_ref.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/workspace_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/core/services/storage/attachment_file_lock.dart';
-import 'package:Kelivo/core/services/workspace/file_link_resolver.dart';
-import 'package:Kelivo/core/services/workspace/workspace_paths.dart';
-import 'package:Kelivo/core/services/workspace/workspace_session_sync.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tool_context.dart';
-import 'package:Kelivo/shared/markdown/markdown_image_sources.dart';
-import 'package:Kelivo/utils/app_directories.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/database/app_database.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/core/models/quote_ref.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/workspace_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/core/services/storage/attachment_file_lock.dart';
+import 'package:ryan/core/services/workspace/file_link_resolver.dart';
+import 'package:ryan/core/services/workspace/workspace_paths.dart';
+import 'package:ryan/core/services/workspace/workspace_session_sync.dart';
+import 'package:ryan/core/services/workspace/workspace_tool_context.dart';
+import 'package:ryan/shared/markdown/markdown_image_sources.dart';
+import 'package:ryan/utils/app_directories.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path/path.dart' as p;
@@ -63,7 +63,7 @@ void main() {
 
   Future<File> resolve(String href, String conversationId) async =>
       (await resolver.resolveToHostFile(
-        KelivoLink.tryParse(href)!,
+        RyanLink.tryParse(href)!,
         conversationId: conversationId,
         binding: WorkspaceBinding(workspaceId: workspace.id),
       ))!;
@@ -632,7 +632,7 @@ void main() {
       ).single;
       expect(
         await resolver.resolveToHostFile(
-          KelivoLink.tryParse(href)!,
+          RyanLink.tryParse(href)!,
           conversationId: fork.id,
           binding: const WorkspaceBinding(),
         ),

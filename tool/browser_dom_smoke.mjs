@@ -1,15 +1,15 @@
 // Real Chromium coverage for the exact JavaScript embedded in the Dart tool.
-// Usage: KELIVO_PLAYWRIGHT_MODULE=/path/to/playwright node tool/browser_dom_smoke.mjs
-// Optional: KELIVO_CHROME_EXECUTABLE=/path/to/chrome
+// Usage: RYAN_PLAYWRIGHT_MODULE=/path/to/playwright node tool/browser_dom_smoke.mjs
+// Optional: RYAN_CHROME_EXECUTABLE=/path/to/chrome
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
-const {chromium} = require(process.env.KELIVO_PLAYWRIGHT_MODULE || 'playwright');
+const {chromium} = require(process.env.RYAN_PLAYWRIGHT_MODULE || 'playwright');
 const source = readFileSync(new URL('../lib/core/services/browser/browser_automation_script.dart', import.meta.url),'utf8');
 const implementation = source.match(/static const _implementation = r'''([\s\S]*?)''';/)[1];
 const browser = await chromium.launch({
-  executablePath:process.env.KELIVO_CHROME_EXECUTABLE || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  executablePath:process.env.RYAN_CHROME_EXECUTABLE || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless:true,
 });
 let checks = 0, snapshotId = 0;
@@ -44,10 +44,10 @@ try {
   assert.equal((await run('click',{ref:snap.elements.find(el=>el.name==='Change').ref})).ok,true);
   assert.equal(await page.locator('#status').innerText(),'changed');
   assert.equal((await run('click',{ref:snap.elements.find(el=>el.name==='Change').ref})).ok,true); checks++;
-  assert.equal((await run('type',{selector:'#name',text:'Kelivo',clear_first:true})).ok,true);
-  assert.equal(await page.locator('#name').inputValue(),'Kelivo');
+  assert.equal((await run('type',{selector:'#name',text:'Ryan',clear_first:true})).ok,true);
+  assert.equal(await page.locator('#name').inputValue(),'Ryan');
   await run('type',{selector:'#name',text:' browser',clear_first:false});
-  assert.equal(await page.locator('#name').inputValue(),'Kelivo browser'); checks++;
+  assert.equal(await page.locator('#name').inputValue(),'Ryan browser'); checks++;
   assert.match((await run('click',{selector:'button'})).error,/ambiguous_selector/); checks++;
   assert.match((await run('click',{x:1001,y:10})).error,/coordinates_outside_viewport/); checks++;
   await page.evaluate(()=>{const overlay=document.createElement('div');overlay.id='overlay';overlay.style='position:fixed;inset:0;z-index:999;background:white';document.body.append(overlay);});

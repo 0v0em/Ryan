@@ -1,12 +1,14 @@
+import 'floating_panel.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../../theme/app_heading_style.dart';
+import '../../core/app_brand.dart';
 
-import 'package:Kelivo/core/services/haptics.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/core/services/haptics.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 /// Opens the app's keyboard-aware form sheet.
 ///
@@ -18,7 +20,7 @@ Future<T?> showFormSheet<T>(
   required WidgetBuilder builder,
   Color? backgroundColor,
 }) {
-  return showModalBottomSheet<T>(
+  return showFloatingPanel<T>(
     context: context,
     isScrollControlled: true,
     sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
@@ -81,17 +83,19 @@ class FormSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: cs.onSurface.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(999),
+            if (!AppBrand.isVio) ...[
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: cs.onSurface.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+            ],
             Center(
               child: Text(
                 title,

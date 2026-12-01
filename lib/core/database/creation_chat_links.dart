@@ -92,17 +92,17 @@ extension CreationChatLinks on MediaRepository {
       for (final r in changes) {
         final id = r.read<String>('id');
         final old = r.readNullable<String>('uri');
-        if (old == null || !KelivoFileUri.isGenerationId(id)) continue;
+        if (old == null || !RyanFileUri.isGenerationId(id)) continue;
         final path = r.readNullable<String>('path');
         final live =
-            path != null && KelivoFileUri.generationImageItemId(path) == id;
+            path != null && RyanFileUri.generationImageItemId(path) == id;
         final target = live ? path : 'unavailable:creation/$id';
         final available =
             live && prepared.contains(old) && candidates[old]?.uri == path;
         if (old == target && (r.read<int>('unavailable') != 0) == !available) {
           continue;
         }
-        if (live && KelivoFileUri.decodeToSegments(old)?.first == 'upload') {
+        if (live && RyanFileUri.decodeToSegments(old)?.first == 'upload') {
           if (!available) {
             complete = false;
             continue;
@@ -150,15 +150,15 @@ extension CreationChatLinks on MediaRepository {
               }
               final id = record['generationItemId'] as String;
               final old = record['uri'] as String;
-              if (!KelivoFileUri.isGenerationId(id)) return raw;
+              if (!RyanFileUri.isGenerationId(id)) return raw;
               final row = await item(id);
               final live =
                   row?.status == GenerationItemStatus.ready &&
-                  KelivoFileUri.generationImageItemId(row!.path) == id;
+                  RyanFileUri.generationImageItemId(row!.path) == id;
               final uri = live ? row.path : 'unavailable:creation/$id';
               if (uri == old ||
                   (live &&
-                      KelivoFileUri.decodeToSegments(old)?.first == 'upload' &&
+                      RyanFileUri.decodeToSegments(old)?.first == 'upload' &&
                       !prepared.contains(old))) {
                 return raw;
               }
@@ -197,7 +197,7 @@ extension CreationChatLinks on MediaRepository {
           final row = await item(id);
           final uris = jsonEncode([
             if (row?.status == GenerationItemStatus.ready &&
-                KelivoFileUri.generationImageItemId(row!.path) == id)
+                RyanFileUri.generationImageItemId(row!.path) == id)
               row.path,
           ]);
           if (uris == r.readNullable<String>('images')) continue;
@@ -256,7 +256,7 @@ extension CreationChatLinks on MediaRepository {
     final ids = {
       for (final row in unavailable)
         if (row.read<String>('path') case final path)
-          if (KelivoFileUri.generationImageItemId(path) case final id?)
+          if (RyanFileUri.generationImageItemId(path) case final id?)
             path: id,
     };
     if (ids.isEmpty) return {};
@@ -269,7 +269,7 @@ extension CreationChatLinks on MediaRepository {
         .get();
     return {
       for (final row in installed)
-        if (KelivoFileUri.generationImageItemId(row.read<String>('path')) ==
+        if (RyanFileUri.generationImageItemId(row.read<String>('path')) ==
             row.read<String>('id'))
           row.read<String>('old'): (
             uri: row.read<String>('path'),
@@ -285,10 +285,10 @@ extension CreationChatLinks on MediaRepository {
     return {
       for (final row in rows)
         if (row.key.startsWith(_pendingCopyPrefix) &&
-            KelivoFileUri.generationImageItemId(row.value) != null)
+            RyanFileUri.generationImageItemId(row.value) != null)
           if (row.key.substring(_pendingCopyPrefix.length) case final old
-              when KelivoFileUri.decodeToSegments(old)?.first == 'upload' ||
-                  KelivoFileUri.isGenerationReferenceSnapshot(old))
+              when RyanFileUri.decodeToSegments(old)?.first == 'upload' ||
+                  RyanFileUri.isGenerationReferenceSnapshot(old))
             old: row.value,
     };
   }
@@ -337,7 +337,7 @@ extension CreationChatLinks on MediaRepository {
           .get();
       for (final r in outputs) {
         final id = r.read<String>('id'), path = r.read<String>('path');
-        if (KelivoFileUri.generationImageItemId(path) == id) {
+        if (RyanFileUri.generationImageItemId(path) == id) {
           visible[(
                 r.read<String>('conversation_id'),
                 ContextImageIdentity('', 'creation:$id').handle,
@@ -362,7 +362,7 @@ extension CreationChatLinks on MediaRepository {
         if (ref is! Map || ref['unavailable'] == true) continue;
         final path = ref['path'];
         if (path is! String ||
-            !KelivoFileUri.isGenerationReferenceSnapshot(path, batch: batch)) {
+            !RyanFileUri.isGenerationReferenceSnapshot(path, batch: batch)) {
           continue;
         }
         final source =
@@ -372,7 +372,7 @@ extension CreationChatLinks on MediaRepository {
             ? parent
             : null;
         if (source != null &&
-            KelivoFileUri.generationImageItemId(source) != null) {
+            RyanFileUri.generationImageItemId(source) != null) {
           result[path] = source;
         }
       }

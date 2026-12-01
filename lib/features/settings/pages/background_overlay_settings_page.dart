@@ -1,6 +1,6 @@
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
+import 'package:ryan/core/app_brand.dart';
 import 'dart:async';
 import 'dart:io';
 

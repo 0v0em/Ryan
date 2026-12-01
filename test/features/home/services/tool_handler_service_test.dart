@@ -1,118 +1,151 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:Kelivo/core/app_brand.dart';
-import 'package:Kelivo/core/models/conversation_automatic_tools.dart';
-import 'package:Kelivo/core/models/conversation_mcp_settings.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/media_creation.dart';
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
-import 'package:Kelivo/core/models/image_context.dart';
-import 'package:Kelivo/core/services/api/request_image_context.dart';
-import 'package:Kelivo/core/services/api/tool_call_cancellation.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
+import 'package:ryan/core/app_brand.dart';
+import 'package:ryan/core/models/conversation_automatic_tools.dart';
+import 'package:ryan/core/models/conversation_mcp_settings.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/media_creation.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/image_context.dart';
+import 'package:ryan/core/services/api/request_image_context.dart';
+import 'package:ryan/core/services/api/tool_call_cancellation.dart';
+import 'package:ryan/core/services/tools/generate_video_tool.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mcp_client/mcp_client.dart' as mcp;
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/tool_schema_override.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/mcp_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/mcp/mcp_tool_service.dart';
-import 'package:Kelivo/core/services/search/search_tool_service.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
-import 'package:Kelivo/features/home/services/local_tools_service.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/features/home/services/tool_handler_service.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/tool_schema_override.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/mcp_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/mcp/mcp_tool_service.dart';
+import 'package:ryan/core/services/search/search_tool_service.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
+import 'package:ryan/features/home/services/local_tools_service.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/features/home/services/tool_handler_service.dart';
 
 import '../../../support/business_test_harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Ryan advertises the configured image tool until paused', (
-    tester,
-  ) async {
-    final chat = _PermissionChat(
-      Conversation(
-        id: 'chat',
-        title: 'Chat',
-        createdAt: DateTime(2026),
-        updatedAt: DateTime(2026),
-      ),
-    );
-    final preferences = createBusinessTestPreferences();
-    final settings = SettingsProvider(preferences);
-    final assistants = AssistantProvider(preferences: preferences);
-    final mcp = McpProvider(preferences: preferences);
-    final tools = McpToolService();
-    addTearDown(chat.dispose);
-    addTearDown(settings.dispose);
-    addTearDown(assistants.dispose);
-    addTearDown(mcp.dispose);
-    addTearDown(tools.dispose);
-    await Future.wait([settings.loaded, assistants.loaded]);
-    await settings.setProviderConfig(
-      'images',
-      ProviderConfig(
-        id: 'images',
-        name: 'Image API',
-        enabled: true,
-        baseUrl: 'https://api.openai.com/v1',
-        apiKey: 'test',
-        models: ['gpt-image-1'],
-      ),
-    );
-    await settings.setCreationModel(CreationModelSlot.image, (
-      providerKey: 'images',
-      modelId: 'gpt-image-1',
-    ));
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<ChatService>.value(value: chat),
-          ChangeNotifierProvider<AssistantProvider>.value(value: assistants),
-          ChangeNotifierProvider<McpProvider>.value(value: mcp),
-          ChangeNotifierProvider<McpToolService>.value(value: tools),
-        ],
-        child: const SizedBox.shrink(),
-      ),
-    );
-    final service = ToolHandlerService(
-      contextProvider: tester.element(find.byType(SizedBox)),
-    );
-    Iterable<Map<String, dynamic>> imageTools() => service
-        .buildToolDefinitions(
+  testWidgets(
+    'Ryan advertises configured media tools according to global and chat settings',
+    (tester) async {
+      final chat = _PermissionChat(
+        Conversation(
+          id: 'chat',
+          title: 'Chat',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+      final preferences = createBusinessTestPreferences();
+      final settings = SettingsProvider(preferences);
+      final assistants = AssistantProvider(preferences: preferences);
+      final mcp = McpProvider(preferences: preferences);
+      final tools = McpToolService();
+      addTearDown(chat.dispose);
+      addTearDown(settings.dispose);
+      addTearDown(assistants.dispose);
+      addTearDown(mcp.dispose);
+      addTearDown(tools.dispose);
+      await Future.wait([settings.loaded, assistants.loaded]);
+      await settings.setProviderConfig(
+        'images',
+        ProviderConfig(
+          id: 'images',
+          name: 'Image API',
+          enabled: true,
+          baseUrl: 'https://images.example.test/v1',
+          apiKey: 'test',
+          models: ['gpt-image-1', 'sora-2'],
+        ),
+      );
+      await settings.setCreationModel(CreationModelSlot.image, (
+        providerKey: 'images',
+        modelId: 'gpt-image-1',
+      ));
+      await settings.setCreationModel(CreationModelSlot.video, (
+        providerKey: 'images',
+        modelId: 'sora-2',
+      ));
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<ChatService>.value(value: chat),
+            ChangeNotifierProvider<AssistantProvider>.value(value: assistants),
+            ChangeNotifierProvider<McpProvider>.value(value: mcp),
+            ChangeNotifierProvider<McpToolService>.value(value: tools),
+          ],
+          child: const SizedBox.shrink(),
+        ),
+      );
+      final service = ToolHandlerService(
+        contextProvider: tester.element(find.byType(SizedBox)),
+      );
+      Iterable<String> mediaTools() => service
+          .buildToolDefinitions(
+            settings,
+            null,
+            'openai',
+            'gpt-4o',
+            false,
+            isToolModel: (_, _) => true,
+            conversationId: 'chat',
+          )
+          .map((tool) => (tool['function'] as Map)['name'] as String)
+          .where(
+            (name) =>
+                name == LocalToolNames.generateImage ||
+                name == GenerateVideoTool.name,
+          );
+
+      expect(
+        ToolHandlerService.automaticImageConfigured(
           settings,
-          null,
           'openai',
           'gpt-4o',
-          false,
-          isToolModel: (_, _) => true,
-          conversationId: 'chat',
-        )
-        .where(
-          (tool) =>
-              (tool['function'] as Map)['name'] == LocalToolNames.generateImage,
-        );
-
-    expect(
-      ToolHandlerService.automaticImageConfigured(settings, 'openai', 'gpt-4o'),
-      isTrue,
-    );
-    expect(imageTools(), hasLength(1));
-    chat.conversation = chat.conversation.copyWith(
-      extras: ConversationAutomaticTools.setPaused(
-        chat.conversation.extras,
-        AutomaticChatTool.generateImage,
-        true,
-      ),
-    );
-    expect(imageTools(), isEmpty);
-  }, skip: !AppBrand.isVio);
+        ),
+        isTrue,
+      );
+      const bothMediaTools = [
+        LocalToolNames.generateImage,
+        GenerateVideoTool.name,
+      ];
+      expect(mediaTools(), unorderedEquals(bothMediaTools));
+      await settings.setAutomaticChatMedia(false);
+      expect(mediaTools(), isEmpty);
+      chat.conversation = chat.conversation.copyWith(
+        extras: ConversationAutomaticTools.setMediaSetting(
+          chat.conversation.extras,
+          AutomaticChatMediaSetting.enabled,
+        ),
+      );
+      expect(mediaTools(), unorderedEquals(bothMediaTools));
+      chat.conversation = chat.conversation.copyWith(
+        extras: ConversationAutomaticTools.setPaused(
+          chat.conversation.extras,
+          AutomaticChatTool.generateImage,
+          true,
+        ),
+      );
+      expect(mediaTools(), [GenerateVideoTool.name]);
+      chat.conversation = chat.conversation.copyWith(
+        extras: ConversationAutomaticTools.setMediaSetting(
+          chat.conversation.extras,
+          AutomaticChatMediaSetting.inherit,
+        ),
+      );
+      expect(mediaTools(), isEmpty);
+    },
+    skip: !AppBrand.isVio,
+  );
 
   testWidgets(
     'image recall checks the current switch during an existing request',

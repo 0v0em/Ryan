@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_heading_style.dart';
 
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/shared/widgets/ios_switch.dart';
-import 'package:Kelivo/shared/widgets/ios_tactile.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/shared/widgets/ios_switch.dart';
+import 'package:ryan/shared/widgets/ios_tactile.dart';
+import 'package:ryan/theme/app_font_weights.dart';
 
 /// Settings-style rows matching Backup (`_iosNavRow` / `_iosSwitchRow` /
 /// `_iosDivider` / `header()` / snapshot footer) and World Book

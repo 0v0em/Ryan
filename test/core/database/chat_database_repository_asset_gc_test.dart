@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
-import 'package:Kelivo/core/database/chat_database_repository.dart';
-import 'package:Kelivo/core/models/chat_message.dart';
-import 'package:Kelivo/core/models/conversation.dart';
-import 'package:Kelivo/core/models/message_part.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/database/chat_database_repository.dart';
+import 'package:ryan/core/models/chat_message.dart';
+import 'package:ryan/core/models/conversation.dart';
+import 'package:ryan/core/models/message_part.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 
 void main() {
   test('dirty browser preview protects every stage of asset GC', () async {
@@ -195,7 +195,7 @@ void main() {
     final now = DateTime.utc(2026, 7, 12);
     final conversation = Conversation(
       id: 'conversation-k',
-      title: 'Kelivo assets',
+      title: 'Ryan assets',
       createdAt: now,
       updatedAt: now,
       messageIds: const ['revision-k'],
@@ -274,7 +274,7 @@ void main() {
     });
 
     final now = DateTime.utc(2026, 8, 10);
-    const assetPath = r'C:\Users\Alice\Kelivo\images\corrupt.png';
+    const assetPath = r'C:\Users\Alice\Ryan\images\corrupt.png';
     const conversationId = 'conversation-malformed-gc';
     const messageId = 'revision-malformed-gc';
     const assetId = 'asset-malformed-gc';

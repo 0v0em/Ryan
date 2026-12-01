@@ -1,7 +1,9 @@
+import 'floating_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import '../../core/app_brand.dart';
 import '../../icons/lucide_adapter.dart';
 import '../../theme/app_font_weights.dart';
 import '../../theme/app_semantic_colors.dart';
@@ -18,32 +20,42 @@ Future<DateTime?> showIosDatePicker(
   required DateTime lastDate,
   required DateTime initialDate,
   String? title,
+  bool Function(DateTime)? selectableDay,
 }) {
-  final useDialog = switch (defaultTargetPlatform) {
-    TargetPlatform.macOS ||
-    TargetPlatform.windows ||
-    TargetPlatform.linux => true,
-    _ => MediaQuery.sizeOf(context).width >= 720,
-  };
+  final useDialog =
+      AppBrand.isVio ||
+      (switch (defaultTargetPlatform) {
+        TargetPlatform.macOS ||
+        TargetPlatform.windows ||
+        TargetPlatform.linux => true,
+        _ => MediaQuery.sizeOf(context).width >= 720,
+      });
   final normalizedInitial = _calendarDate(initialDate);
   if (useDialog) {
     return showDialog<DateTime>(
       context: context,
-      builder: (context) => Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        backgroundColor: Colors.transparent,
-        child: _IosDatePickerPanel(
+      builder: (context) {
+        final panel = _IosDatePickerPanel(
           firstDate: firstDate,
           lastDate: lastDate,
           initialDate: normalizedInitial,
           title: title,
+          selectableDay: selectableDay,
           desktop: true,
-        ),
-      ),
+        );
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: AppBrand.isVio ? 16 : 24,
+            vertical: 24,
+          ),
+          backgroundColor: Colors.transparent,
+          child: AppBrand.isVio ? SingleChildScrollView(child: panel) : panel,
+        );
+      },
     );
   }
 
-  return showModalBottomSheet<DateTime>(
+  return showFloatingPanel<DateTime>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -52,6 +64,7 @@ Future<DateTime?> showIosDatePicker(
       lastDate: lastDate,
       initialDate: normalizedInitial,
       title: title,
+      selectableDay: selectableDay,
     ),
   );
 }
@@ -62,10 +75,12 @@ class _IosDatePickerPanel extends StatefulWidget {
     required this.lastDate,
     required this.initialDate,
     this.title,
+    this.selectableDay,
     this.desktop = false,
   });
 
   final String? title;
+  final bool Function(DateTime)? selectableDay;
   final DateTime firstDate;
   final DateTime lastDate;
   final DateTime initialDate;
@@ -92,14 +107,23 @@ class _IosDatePickerPanelState extends State<_IosDatePickerPanel> {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final local = MaterialLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final showDays = _mode == _CalendarPickerMode.day;
     final content = Container(
       width: widget.desktop ? 360 : double.infinity,
       margin: widget.desktop
           ? EdgeInsets.zero
           : EdgeInsets.only(left: 12, right: 12, bottom: 12 + bottomInset),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(widget.desktop ? 18 : 22),
+        color: AppBrand.isVio ? cs.surface : cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(
+          AppBrand.isVio
+              ? 16
+              : widget.desktop
+              ? 18
+              : 22,
+        ),
       ),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       child: Column(
@@ -124,12 +148,11 @@ class _IosDatePickerPanelState extends State<_IosDatePickerPanel> {
 
           Row(
             children: [
-              IosIconButton(
+              _navigationButton(
                 key: const ValueKey('ios-date-picker-prev-year'),
-                icon: Lucide.ChevronLeft,
-                size: 18,
-                padding: const EdgeInsets.all(7),
-                onTap: _mode == _CalendarPickerMode.day
+                previous: true,
+                tooltip: showDays ? local.previousMonthTooltip : null,
+                onTap: showDays
                     ? (_canShowPreviousMonth() ? () => _shiftMonth(-1) : null)
                     : (_canShowPreviousYear() ? () => _shiftYear(-1) : null),
               ),
@@ -143,32 +166,34 @@ class _IosDatePickerPanelState extends State<_IosDatePickerPanel> {
                           : _CalendarPickerMode.day;
                     }),
                     borderRadius: BorderRadius.circular(13),
-                    baseColor: cs.onSurface.withValues(
-                      alpha: isDark ? 0.08 : 0.06,
-                    ),
+                    baseColor: AppBrand.isVio
+                        ? Colors.transparent
+                        : cs.onSurface.withValues(alpha: isDark ? 0.08 : 0.06),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 7,
                     ),
                     child: Text(
-                      _mode == _CalendarPickerMode.day
-                          ? DateFormat('yyyy-MM').format(_visibleMonth)
+                      showDays
+                          ? (AppBrand.isVio
+                                    ? DateFormat.yMMMM(locale)
+                                    : DateFormat('yyyy-MM'))
+                                .format(_visibleMonth)
                           : DateFormat('yyyy').format(_visibleMonth),
                       style: TextStyle(
                         color: cs.onSurface.withValues(alpha: 0.9),
-                        fontSize: 15,
+                        fontSize: AppBrand.isVio ? 17 : 15,
                         fontWeight: AppFontWeights.heavy,
                       ),
                     ),
                   ),
                 ),
               ),
-              IosIconButton(
+              _navigationButton(
                 key: const ValueKey('ios-date-picker-next-year'),
-                icon: Lucide.ChevronRight,
-                size: 18,
-                padding: const EdgeInsets.all(7),
-                onTap: _mode == _CalendarPickerMode.day
+                previous: false,
+                tooltip: showDays ? local.nextMonthTooltip : null,
+                onTap: showDays
                     ? (_canShowNextMonth() ? () => _shiftMonth(1) : null)
                     : (_canShowNextYear() ? () => _shiftYear(1) : null),
               ),
@@ -184,8 +209,10 @@ class _IosDatePickerPanelState extends State<_IosDatePickerPanel> {
                       child: Text(
                         label,
                         style: TextStyle(
-                          color: cs.onSurface.withValues(alpha: 0.42),
-                          fontSize: 11,
+                          color: AppBrand.isVio
+                              ? cs.onSurfaceVariant
+                              : cs.onSurface.withValues(alpha: 0.42),
+                          fontSize: AppBrand.isVio ? 12 : 11,
                           fontWeight: AppFontWeights.emphasis,
                         ),
                       ),
@@ -199,6 +226,7 @@ class _IosDatePickerPanelState extends State<_IosDatePickerPanel> {
               selectedDate: _selectedDate,
               firstDate: _calendarDate(widget.firstDate),
               lastDate: _calendarDate(widget.lastDate),
+              selectableDay: widget.selectableDay,
               onSelected: (date) {
                 _selectedDate = date;
                 Navigator.of(context).pop(date);
@@ -223,6 +251,38 @@ class _IosDatePickerPanelState extends State<_IosDatePickerPanel> {
 
     if (widget.desktop) return content;
     return SafeArea(top: false, child: content);
+  }
+
+  Widget _navigationButton({
+    required Key key,
+    required bool previous,
+    required String? tooltip,
+    required VoidCallback? onTap,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    final reversed = Directionality.of(context) == TextDirection.rtl;
+    final left = previous != reversed;
+    final button = IosIconButton(
+      key: key,
+      icon: AppBrand.isVio
+          ? (left ? Lucide.ArrowLeft : Lucide.ArrowRight)
+          : (previous ? Lucide.ChevronLeft : Lucide.ChevronRight),
+      size: AppBrand.isVio ? 20 : 18,
+      minSize: AppBrand.isVio ? 44 : null,
+      tooltip: AppBrand.isVio ? tooltip : null,
+      padding: const EdgeInsets.all(7),
+      onTap: onTap,
+    );
+    if (!AppBrand.isVio) return button;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        color: colors.primaryContainer.withValues(
+          alpha: onTap == null ? .2 : .75,
+        ),
+      ),
+      child: button,
+    );
   }
 
   bool _canShowPreviousYear() {
@@ -270,7 +330,9 @@ class _IosDatePickerPanelState extends State<_IosDatePickerPanel> {
   List<String> _weekdayLabels(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
     final weekStart = DateTime(2026, 5, 4);
-    final formatter = DateFormat.E(locale);
+    final formatter = AppBrand.isVio && locale.startsWith('zh')
+        ? DateFormat('EEEEE', locale)
+        : DateFormat.E(locale);
     return [
       for (var i = 0; i < 7; i++)
         formatter.format(_addCalendarDays(weekStart, i)),
@@ -286,6 +348,7 @@ class _MonthGrid extends StatelessWidget {
     required this.selectedDate,
     required this.firstDate,
     required this.lastDate,
+    this.selectableDay,
     required this.onSelected,
   });
 
@@ -293,6 +356,7 @@ class _MonthGrid extends StatelessWidget {
   final DateTime selectedDate;
   final DateTime firstDate;
   final DateTime lastDate;
+  final bool Function(DateTime)? selectableDay;
   final ValueChanged<DateTime> onSelected;
 
   @override
@@ -302,22 +366,30 @@ class _MonthGrid extends StatelessWidget {
       monthStart,
       DateTime.monday - monthStart.weekday,
     );
+    final today = _calendarDate(DateTime.now());
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
-        mainAxisSpacing: 7,
-        crossAxisSpacing: 7,
+        mainAxisSpacing: AppBrand.isVio ? 4 : 7,
+        crossAxisSpacing: AppBrand.isVio ? 4 : 7,
       ),
       itemCount: 42,
       itemBuilder: (context, index) {
         final date = _addCalendarDays(gridStart, index);
+        if (AppBrand.isVio && date.month != visibleMonth.month) {
+          return const SizedBox.shrink();
+        }
         return _DateCell(
           date: date,
+          today: date == today,
           inVisibleMonth: date.month == visibleMonth.month,
           selected: _calendarDate(date) == selectedDate,
-          enabled: !date.isBefore(firstDate) && !date.isAfter(lastDate),
+          enabled:
+              !date.isBefore(firstDate) &&
+              !date.isAfter(lastDate) &&
+              (selectableDay?.call(date) ?? true),
           onTap: () => onSelected(_calendarDate(date)),
         );
       },
@@ -404,7 +476,9 @@ class _MonthCell extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final background = selected
-        ? cs.onSurface.withValues(alpha: isDark ? 0.18 : 0.14)
+        ? AppBrand.isVio
+              ? cs.primaryContainer
+              : cs.onSurface.withValues(alpha: isDark ? 0.18 : 0.14)
         : context.appColors.surfaceFill;
     return IosCardPress(
       onTap: enabled ? onTap : null,
@@ -433,6 +507,7 @@ class _MonthCell extends StatelessWidget {
 class _DateCell extends StatelessWidget {
   const _DateCell({
     required this.date,
+    required this.today,
     required this.inVisibleMonth,
     required this.selected,
     required this.enabled,
@@ -440,6 +515,7 @@ class _DateCell extends StatelessWidget {
   });
 
   final DateTime date;
+  final bool today;
   final bool inVisibleMonth;
   final bool selected;
   final bool enabled;
@@ -449,32 +525,92 @@ class _DateCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background = selected
-        ? cs.onSurface.withValues(alpha: isDark ? 0.18 : 0.14)
+    final highlighted = selected && (!AppBrand.isVio || enabled);
+    final background = highlighted
+        ? AppBrand.isVio
+              ? cs.primaryContainer
+              : cs.onSurface.withValues(alpha: isDark ? 0.18 : 0.14)
         : Colors.transparent;
     final alpha = !enabled
-        ? 0.18
+        ? (AppBrand.isVio ? 0.34 : 0.18)
         : inVisibleMonth
         ? 0.82
         : 0.34;
-    return IosCardPress(
-      onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(12),
-      baseColor: background,
-      pressedBlendStrength: selected ? 0 : null,
-      padding: EdgeInsets.zero,
-      child: Center(
-        child: Text(
-          date.day.toString(),
-          style: TextStyle(
-            color: cs.onSurface.withValues(alpha: alpha),
-            fontSize: 12,
-            fontWeight: selected
-                ? AppFontWeights.heavy
-                : AppFontWeights.semibold,
-          ),
+    final label = Center(
+      child: Text(
+        date.day.toString(),
+        style: TextStyle(
+          color: AppBrand.isVio && highlighted
+              ? cs.onPrimaryContainer
+              : cs.onSurface.withValues(alpha: alpha),
+          fontSize: AppBrand.isVio ? 15 : 12,
+          fontWeight: highlighted
+              ? AppFontWeights.heavy
+              : AppFontWeights.semibold,
         ),
       ),
     );
+    final cell = IosCardPress(
+      onTap: enabled ? onTap : null,
+      borderRadius: BorderRadius.circular(AppBrand.isVio ? 8 : 12),
+      baseColor: background,
+      pressedBlendStrength: highlighted ? 0 : null,
+      padding: EdgeInsets.zero,
+      child: AppBrand.isVio && today
+          ? Stack(
+              alignment: Alignment.bottomCenter,
+              children: [
+                label,
+                Positioned(
+                  bottom: 4,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: cs.primary.withValues(alpha: enabled ? 1 : .4),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const SizedBox.square(dimension: 4),
+                  ),
+                ),
+              ],
+            )
+          : label,
+    );
+    if (!AppBrand.isVio || !enabled || highlighted) return cell;
+    return CustomPaint(
+      foregroundPainter: _CalendarDateOutline(
+        cs.outline.withValues(alpha: .65),
+      ),
+      child: cell,
+    );
   }
+}
+
+class _CalendarDateOutline extends CustomPainter {
+  const _CalendarDateOutline(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(.5),
+          const Radius.circular(8),
+        ),
+      );
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final metric = path.computeMetrics().first;
+    for (var offset = 0.0; offset < metric.length; offset += 7) {
+      canvas.drawPath(metric.extractPath(offset, offset + 4), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CalendarDateOutline oldDelegate) =>
+      color != oldDelegate.color;
 }

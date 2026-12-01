@@ -1,8 +1,8 @@
-import 'package:Kelivo/core/models/assistant.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
+import 'package:ryan/core/models/assistant.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
 
 /// Conversation extras applied when starting a chat with [assistant].
 Map<String, dynamic> workspaceExtrasForNewConversation({

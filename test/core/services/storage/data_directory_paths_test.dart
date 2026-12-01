@@ -1,27 +1,27 @@
 import 'dart:convert';
 
-import 'package:Kelivo/core/services/storage/data_directory_paths.dart';
+import 'package:ryan/core/services/storage/data_directory_paths.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:Kelivo/shared/markdown/markdown_image_sources.dart';
+import 'package:ryan/shared/markdown/markdown_image_sources.dart';
 import 'package:markstream/markstream_core.dart';
 
 void main() {
   final paths = DataDirectoryPaths(
-    r'C:\Users\Alice\AppData\Roaming\Kelivo',
+    r'C:\Users\Alice\AppData\Roaming\Ryan',
     r'D:\聊天数据',
   );
 
   test('rewrites Windows native, slash and file URI paths in payloads', () {
     final before = jsonEncode({
-      'avatar': r'C:\Users\Alice\AppData\Roaming\Kelivo\avatars\me.png',
+      'avatar': r'C:\Users\Alice\AppData\Roaming\Ryan\avatars\me.png',
       'cwd': 'c:/users/alice/appdata/roaming/kelivo/workspaces/one/files',
       'markdown':
-          '![image](file:///C:/Users/Alice/AppData/Roaming/Kelivo/images/a%20b.png)',
+          '![image](file:///C:/Users/Alice/AppData/Roaming/Ryan/images/a%20b.png)',
       'external': r'C:\Users\Alice\Pictures\photo.png',
       'portable': 'kelivo-file:///images/foo.png',
-      'other': r'C:\Users\Alice\AppData\Roaming\Kelivo-copy\images\a.png',
+      'other': r'C:\Users\Alice\AppData\Roaming\Ryan-copy\images\a.png',
       'nested': jsonEncode({
-        'output': r'C:\Users\Alice\AppData\Roaming\Kelivo\sessions\one\out.txt',
+        'output': r'C:\Users\Alice\AppData\Roaming\Ryan\sessions\one\out.txt',
       }),
     });
     final after = jsonDecode(paths.rewrite(before));
@@ -34,7 +34,7 @@ void main() {
     expect(after['portable'], 'kelivo-file:///images/foo.png');
     expect(
       after['other'],
-      r'C:\Users\Alice\AppData\Roaming\Kelivo-copy\images\a.png',
+      r'C:\Users\Alice\AppData\Roaming\Ryan-copy\images\a.png',
     );
     expect(
       jsonDecode(after['nested'])['output'],
@@ -46,7 +46,7 @@ void main() {
     'rewrites JSON encoded primitive preferences without changing unrelated formatting',
     () {
       final before = jsonEncode(
-        r'C:\Users\Alice\AppData\Roaming\Kelivo\fonts\font.ttf',
+        r'C:\Users\Alice\AppData\Roaming\Ryan\fonts\font.ttf',
       );
       expect(jsonDecode(paths.rewrite(before)), r'D:\聊天数据\fonts\font.ttf');
       const unrelated = '{ "value": "https://example.com/image.png" }';

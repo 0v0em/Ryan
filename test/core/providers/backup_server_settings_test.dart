@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:Kelivo/core/models/backup.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
+import 'package:ryan/core/models/backup.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

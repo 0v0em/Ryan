@@ -4,7 +4,7 @@ Vendored unchanged from the pub.dev `flutter_inappwebview_macos` **1.1.2**
 package, except for the patches below. The original Apache-2.0 `LICENSE` is kept.
 
 - Repository: https://github.com/pichillilorenzo/flutter_inappwebview/tree/master/flutter_inappwebview_macos
-- Published archive SHA-256 recorded in Kelivo's lockfile:
+- Published archive SHA-256 recorded in Ryan's lockfile:
   `c1fbb86af1a3738e3541364d7d1866315ffb0468a1a77e34198c9be571287da1`
 
 ## Local patch: deterministic WKWebView bounds

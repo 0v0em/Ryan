@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:Kelivo/core/database/business_preferences.dart';
-import 'package:Kelivo/core/models/mobile_background_settings.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/mobile_background.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:ryan/core/database/business_preferences.dart';
+import 'package:ryan/core/models/mobile_background_settings.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/mobile_background.dart';
+import 'package:ryan/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

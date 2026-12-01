@@ -1,4 +1,5 @@
-import 'package:Kelivo/shared/widgets/settings_scaffold.dart';
+import '../../../shared/widgets/floating_panel.dart';
+import 'package:ryan/shared/widgets/settings_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/settings_provider.dart';
@@ -11,9 +12,9 @@ import '../../model/widgets/model_select_sheet.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../../../shared/widgets/ios_tile_button.dart';
 import '../../../core/services/haptics.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
-import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
+import 'package:ryan/shared/widgets/section_card.dart';
 
 class MultiKeyManagerPage extends StatefulWidget {
   const MultiKeyManagerPage({
@@ -706,7 +707,7 @@ class _MultiKeyManagerPageState extends State<MultiKeyManagerPage> {
       }
     }
 
-    final selected = await showModalBottomSheet<LoadBalanceStrategy>(
+    final selected = await showFloatingPanel<LoadBalanceStrategy>(
       context: context,
       backgroundColor: context.overlaySurface,
       shape: const RoundedRectangleBorder(
@@ -791,7 +792,7 @@ class _MultiKeyManagerPageState extends State<MultiKeyManagerPage> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final inputCtrl = TextEditingController();
-    final result = await showModalBottomSheet<List<String>?>(
+    final result = await showFloatingPanel<List<String>?>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,
@@ -907,7 +908,7 @@ class _MultiKeyManagerPageState extends State<MultiKeyManagerPage> {
     final aliasCtrl = TextEditingController(text: k.name ?? '');
     final keyCtrl = TextEditingController(text: k.key);
     final priCtrl = TextEditingController(text: k.priority.toString());
-    final updated = await showModalBottomSheet<ApiKeyConfig?>(
+    final updated = await showFloatingPanel<ApiKeyConfig?>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.overlaySurface,

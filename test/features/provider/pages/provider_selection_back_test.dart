@@ -1,16 +1,16 @@
-import 'package:Kelivo/icons/lucide_adapter.dart';
-import 'package:Kelivo/core/app_brand.dart';
+import 'package:ryan/icons/lucide_adapter.dart';
+import 'package:ryan/core/app_brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import 'package:Kelivo/core/providers/assistant_provider.dart';
-import 'package:Kelivo/core/providers/settings_provider.dart';
-import 'package:Kelivo/core/services/chat/chat_service.dart';
-import 'package:Kelivo/features/provider/pages/provider_detail_page.dart';
-import 'package:Kelivo/features/provider/pages/providers_page.dart';
-import 'package:Kelivo/l10n/app_localizations.dart';
-import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:ryan/core/providers/assistant_provider.dart';
+import 'package:ryan/core/providers/settings_provider.dart';
+import 'package:ryan/core/services/chat/chat_service.dart';
+import 'package:ryan/features/provider/pages/provider_detail_page.dart';
+import 'package:ryan/features/provider/pages/providers_page.dart';
+import 'package:ryan/l10n/app_localizations.dart';
+import 'package:ryan/shared/widgets/snackbar.dart';
 
 import '../../../support/business_test_harness.dart';
 

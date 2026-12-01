@@ -116,8 +116,15 @@ class MediaCreationController extends ChangeNotifier {
         ) ??
         const [];
     _topicsSubscription = runner.repository.watchTopics().listen((topics) {
+      final previous = _topicsById;
       _topics = topics;
       _topicsById = {for (final topic in topics) topic.id: topic};
+      final openTopic = _workbenchTopicId;
+      if (openTopic != null &&
+          previous.containsKey(openTopic) &&
+          !_topicsById.containsKey(openTopic)) {
+        _workbenchTopicId = null;
+      }
       notifyListeners();
     }, onError: _storageError);
     _batchesSubscription = runner.repository.watchBatches().listen((batches) {
@@ -196,10 +203,19 @@ class MediaCreationController extends ChangeNotifier {
   final _repeatingBatches = <String>{};
   final _namingTopics = <String>{};
   final _lastSubmissionByTopic = <String, String>{};
+  String? _workbenchTopicId;
   MediaMode _mode = MediaMode.image;
   bool _disposed = false;
 
   MediaMode get mode => _mode;
+  String? get workbenchTopicId => _workbenchTopicId;
+
+  void showWorkbenchTopic(String? id) {
+    if (_workbenchTopicId == id) return;
+    _workbenchTopicId = id;
+    notifyListeners();
+  }
+
   List<GenerationTopicRow> get topics => _topics;
   GenerationTopicRow? topic(String id) => _topicsById[id];
   List<GenerationBatchRow> batchesFor(String id) =>
@@ -215,7 +231,8 @@ class MediaCreationController extends ChangeNotifier {
   bool submitting(String? topicId) => _work.contains(topicId);
   bool namingTopic(String id) => _namingTopics.contains(id);
   bool get autoTitle =>
-      preferences.getBool(BusinessKeyRegistry.creationAutoTitleKey) ?? true;
+      preferences.getBool(BusinessKeyRegistry.creationAutoTitleKey) ??
+      !AppBrand.isVio;
 
   CreationTopicView get topicView {
     final key = preferences.getString(BusinessKeyRegistry.creationTopicViewKey);
@@ -243,6 +260,7 @@ class MediaCreationController extends ChangeNotifier {
       : CreationWaitGame.random;
 
   CreationWaitGame get waitGame {
+    if (AppBrand.isVio) return defaultWaitGame;
     final key = preferences.getString(BusinessKeyRegistry.creationWaitGameKey);
     return CreationWaitGame.values
             .where((value) => value.name == key)
@@ -251,6 +269,7 @@ class MediaCreationController extends ChangeNotifier {
   }
 
   Future<void> setWaitGame(CreationWaitGame game) async {
+    if (AppBrand.isVio) return;
     await preferences.setString(
       BusinessKeyRegistry.creationWaitGameKey,
       game.name,
@@ -267,7 +286,7 @@ class MediaCreationController extends ChangeNotifier {
 
   int get galleryCount => _readyItems.length;
   List<String> _galleryOrder = const [];
-  late Map<String, String> _artworkTitles = _readArtworkTitles();
+  late final Map<String, String> _artworkTitles = _readArtworkTitles();
   GenerationItemRow? item(String id) => _itemsById[id];
   String? artworkTitle(String id) => _artworkTitles[id];
 
@@ -292,34 +311,13 @@ class MediaCreationController extends ChangeNotifier {
     return {};
   }
 
-  Future<void> renameArtwork(String id, String name) =>
-      preferences.runExclusiveMutation(() async {
-        if (_disposed || !_itemsById.containsKey(id)) return;
-        final title = name.trim();
-        final titles = _readArtworkTitles()
-          ..removeWhere((itemId, _) => !_itemsById.containsKey(itemId));
-        if (title.isEmpty) {
-          titles.remove(id);
-        } else {
-          titles[id] = title;
-        }
-        await preferences.setString(
-          BusinessKeyRegistry.creationArtworkTitlesKey,
-          jsonEncode(titles),
-        );
-        _artworkTitles = titles;
-        if (!_disposed) notifyListeners();
-      });
-
   List<GenerationItemRow> galleryItems(
     CreationGalleryFilter filter,
     String query, {
     String? Function(String conversationId)? conversationTitle,
-    bool favoritesOnly = false,
   }) {
     final term = query.trim().toLowerCase();
     final matches = _readyItems.where((item) {
-      if (favoritesOnly && !item.favorite) return false;
       final matches = switch (filter) {
         CreationGalleryFilter.all => true,
         CreationGalleryFilter.images => item.mode == MediaMode.image,
@@ -527,6 +525,9 @@ class MediaCreationController extends ChangeNotifier {
 
   List<String> suggestedRatiosFor(String? topicId) {
     final ratios = ratiosFor(topicId);
+    if (mode == MediaMode.image && resolutionsFor(topicId).isNotEmpty) {
+      return ratios;
+    }
     final selected = ratioFor(topicId);
     final choices = <String>{
       ..._commonRatios.where(ratios.contains),
@@ -551,7 +552,10 @@ class MediaCreationController extends ChangeNotifier {
   String ratioFor(String? topicId) {
     final ratios = ratiosFor(topicId);
     if (parameters['size'] case final String size
-        when usesRatioPresets(topicId)) {
+        when usesRatioPresets(topicId) &&
+            (resolutionFor(topicId) ??
+                    OpenAiImagesAdapter.standardResolution) ==
+                OpenAiImagesAdapter.standardResolution) {
       final choice = model!;
       final matching = ratios
           .where(
@@ -754,7 +758,9 @@ class MediaCreationController extends ChangeNotifier {
 
   String? resolutionFor(String? topicId) {
     final choices = resolutionsFor(topicId);
-    final value = _currentOptions.resolution;
+    final value = mode == MediaMode.image
+        ? parameters['imageResolution']
+        : _currentOptions.resolution;
     return choices.contains(value) ? value : choices.firstOrNull;
   }
 
@@ -813,7 +819,13 @@ class MediaCreationController extends ChangeNotifier {
   }
 
   void selectDuration(int value) => _updateOptions(duration: value);
-  void selectResolution(String value) => _updateOptions(resolution: value);
+  void selectResolution(String value) {
+    if (mode == MediaMode.image) {
+      setParameter('imageResolution', value);
+    } else {
+      _updateOptions(resolution: value);
+    }
+  }
 
   Map<String, dynamic> get parameters =>
       _currentOptions.parameters[model?.key] ?? const {};

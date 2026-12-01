@@ -1,3 +1,4 @@
+import '../../../shared/widgets/floating_panel.dart';
 import 'package:uuid/uuid.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -11,8 +12,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../core/services/haptics.dart';
 import '../../../shared/widgets/ios_tile_button.dart';
-import 'package:Kelivo/theme/app_font_weights.dart';
-import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:ryan/theme/app_font_weights.dart';
+import 'package:ryan/theme/app_semantic_colors.dart';
 
 class _ImportResult {
   final String key;
@@ -293,7 +294,7 @@ Future<List<String>> importProvidersFromText(
 Future<void> showImportProviderSheet(BuildContext context) async {
   final cs = Theme.of(context).colorScheme;
   final controller = TextEditingController();
-  await showModalBottomSheet<void>(
+  await showFloatingPanel<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.overlaySurface,

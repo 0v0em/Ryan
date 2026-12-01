@@ -1,4 +1,4 @@
-import 'package:Kelivo/core/services/workspace/network_path_check.dart';
+import 'package:ryan/core/services/workspace/network_path_check.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,14 +7,14 @@ import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:Kelivo/core/models/tool_permission_mode.dart';
-import 'package:Kelivo/core/models/workspace.dart';
-import 'package:Kelivo/core/models/workspace_binding.dart';
-import 'package:Kelivo/core/services/workspace/workspace_paths.dart';
-import 'package:Kelivo/core/services/workspace/workspace_tools_service.dart';
-import 'package:Kelivo/features/home/services/tool_approval_service.dart';
-import 'package:Kelivo/utils/mcp_structured_image.dart';
-import 'package:Kelivo/utils/sandbox_path_resolver.dart';
+import 'package:ryan/core/models/tool_permission_mode.dart';
+import 'package:ryan/core/models/workspace.dart';
+import 'package:ryan/core/models/workspace_binding.dart';
+import 'package:ryan/core/services/workspace/workspace_paths.dart';
+import 'package:ryan/core/services/workspace/workspace_tools_service.dart';
+import 'package:ryan/features/home/services/tool_approval_service.dart';
+import 'package:ryan/utils/mcp_structured_image.dart';
+import 'package:ryan/utils/sandbox_path_resolver.dart';
 import '../../../support/claude_test_api.dart' show FakePathProviderPlatform;
 
 class DenyApproval extends ToolApprovalService {

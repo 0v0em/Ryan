@@ -1,4 +1,4 @@
-# Kelivo IntelligentUI 设计稿（DESIGN.md）
+# Ryan IntelligentUI 设计稿（DESIGN.md）
 
 > 范围：`plan-1023.md` 的视觉与交互规格。原型：`index.html`（纯 HTML，无 Flutter）。截图：`png/`。
 > 基线：完全沿用 kelivo 现有视觉（SurfaceLadder、IosSwitch / IosCheckbox / SegmentedTabs / IosFormTextField、markstream 代码块与引用样式），**不引入新的视觉语言**。

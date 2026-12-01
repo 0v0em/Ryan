@@ -36,17 +36,17 @@
          tools:ignore="ProtectedPermissions" />
     <!-- OS auto-backup/device-transfer can restore a partial SQLite file
          family (db without -wal, receipt without db), which the fail-closed
-         startup gate rejects. Kelivo ships its own backup (WebDAV/S3/local
+         startup gate rejects. Ryan ships its own backup (WebDAV/S3/local
          export), so system backup is disabled. -->
     <application
-        android:label="${kelivoAppLabel}"
-        android:name=".KelivoApplication"
+        android:label="${ryanAppLabel}"
+        android:name=".RyanApplication"
         android:appCategory="productivity"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:usesCleartextTraffic="true"
         android:requestLegacyExternalStorage="true"
-        android:icon="${kelivoLauncherIcon}">
+        android:icon="${ryanLauncherIcon}">
         <!-- Shares from another task must reach the existing chat composer. -->
         <activity
             android:name=".MainActivity"
@@ -89,10 +89,10 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".voice.NailongSpeechService"
-            android:label="奶龙"
-            android:enabled="${nailongEngineEnabled}"
-            android:process=":nailong"
+            android:name=".voice.RyanSpeechService"
+            android:label="Ryan Voices"
+            android:enabled="${bundledVoiceEnabled}"
+            android:process=":voices"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.TTS_SERVICE" />

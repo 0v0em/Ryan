@@ -1,5 +1,5 @@
-name: kelivo_l10n_tools
-description: Contextual ARB translation and Flutter ICU validation for Kelivo.
+name: ryan_l10n_tools
+description: Contextual ARB translation and Flutter ICU validation for Ryan.
 publish_to: none
 
 environment:

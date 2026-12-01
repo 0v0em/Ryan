@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:Kelivo/core/services/api/tool_call_cancellation.dart';
-import 'package:Kelivo/core/services/workspace/workspace_file_coordinator.dart';
+import 'package:ryan/core/services/api/tool_call_cancellation.dart';
+import 'package:ryan/core/services/workspace/workspace_file_coordinator.dart';
 
 void main() {
   late Directory temp;
