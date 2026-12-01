@@ -1,4 +1,4 @@
-# AFENTS.md
+# AGENTS.md
 
 ## Project overview
 
@@ -53,6 +53,9 @@ flutter test test/perf/timeline_scroll_bench.dart
 ```
 
 ## UI guidelines
+
+- For every UI/UX task, read [.agents/skills/apple-design/SKILL.md](.agents/skills/apple-design/SKILL.md) and its applicable references before changing or reviewing the interface. Follow Apple's Human Interface Guidelines.
+- Apply Liquid Glass on supported frameworks and platforms to floating controls and navigation surfaces. In Flutter, use the framework-supported equivalent, keep content readable in light and dark appearances, and respect accessibility preferences for contrast and motion.
 
 - **Use app-defined widgets** from `lib/shared/widgets/` and `lib/shared/dialogs/` instead of raw Flutter/Material widgets wherever an equivalent exists (e.g. `SectionCard`, `CustomBottomSheet`, `IosFormTextField`, `IosCheckbox`, `InteractiveDrawer`).
 - **BottomSheet**: both Flutter's built-in bottom sheet and `CustomBottomSheet` are fine on mobile. Never use any bottom sheet on desktop — use a dialog or another interaction pattern instead.

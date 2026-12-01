@@ -21,6 +21,8 @@ void main() {
         preferences: createBusinessTestPreferences(),
       );
       addTearDown(assistants.dispose);
+      final highContrast = ValueNotifier(false);
+      addTearDown(highContrast.dispose);
       final expanded = ValueNotifier<bool?>(true);
       addTearDown(expanded.dispose);
       var chatTaps = 0;
@@ -31,6 +33,16 @@ void main() {
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => ValueListenableBuilder<bool>(
+              valueListenable: highContrast,
+              child: child,
+              builder: (context, enabled, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(highContrast: enabled, disableAnimations: enabled),
+                child: child!,
+              ),
+            ),
             home: Scaffold(
               body: ValueListenableBuilder<bool?>(
                 valueListenable: expanded,
@@ -80,6 +92,17 @@ void main() {
         ),
       );
       expect(tester.widget<Material>(panel).color!.a, lessThan(1));
+      final glass = find.descendant(
+        of: assistant,
+        matching: find.byType(BackdropFilter),
+      );
+      expect(glass, findsOneWidget);
+      highContrast.value = true;
+      await tester.pump();
+      expect(tester.widget<Material>(panel).color!.a, 1);
+      expect(glass, findsNothing);
+      highContrast.value = false;
+      await tester.pump();
       expect(
         tester.getBottomLeft(input).dy,
         lessThan(tester.getTopLeft(chat).dy),
