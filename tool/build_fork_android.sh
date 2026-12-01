@@ -28,3 +28,5 @@ flutter build apk --release \
   --target-platform "$target_platforms" \
   --dart-define=RYAN_APP_NAME=Ryan \
   --dart-define=RYAN_ANDROID_RELEASES_URL=https://ryan-android-10019-download.glassytapioca.chatgpt.site
+
+python3 tool/verify_android_apk.py build/app/outputs/flutter-apk/app-release.apk "$target_platforms"
