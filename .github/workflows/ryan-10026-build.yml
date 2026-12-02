@@ -19,10 +19,16 @@ jobs:
           cat .ci/ryan-10026/part-* > "$RUNNER_TEMP/ryan-10026.patch.gz"
           printf '%s  %s\n' 'f2fc0c31d77750366ab333c58d53e4c36c9c9a90c2aad15a41727d5d45b50442' "$RUNNER_TEMP/ryan-10026.patch.gz" | sha256sum -c -
           gzip -dc "$RUNNER_TEMP/ryan-10026.patch.gz" | git apply --index
+          for name in interface microphone; do
+            gzip -dc ".ci/ryan-10026/${name}.patch.gz" > "$RUNNER_TEMP/${name}.patch"
+          done
+          printf '%s  %s\n' '5ec8402cbf72da206c7bc45b05b8c75e67cb2114c0bc9a9315cb02934cfa60f5' "$RUNNER_TEMP/interface.patch" '5e09626f2f80b603b7eccd0b2a628c7592114846509f8e9afd40a7a24ccd29c7' "$RUNNER_TEMP/microphone.patch" | sha256sum -c -
+          git apply --index "$RUNNER_TEMP/interface.patch"
+          git apply --index "$RUNNER_TEMP/microphone.patch"
           git rm --cached -r .ci/ryan-10026
           git rm --cached .github/workflows/ryan-10026-build.yml
           tree="$(git write-tree)"
-          test "$tree" = 407c4e6e80555eae935ec5317f73bbcfc19798c1
+          test "$tree" = 987d1de7c40fdc02f09101e5d1a8db8bba753ca3
           git archive --prefix=Ryan-Android-10026-source/ "$tree" | gzip -n > "$RUNNER_TEMP/Ryan-Android-10026-source.tar.gz"
       - uses: actions/setup-java@v4
         with:
@@ -37,10 +43,11 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
           mkdir -p ~/.gradle
           printf '%s\n' 'org.gradle.jvmargs=-Xmx3500m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8' 'org.gradle.workers.max=2' 'kotlin.compiler.execution.strategy=in-process' > ~/.gradle/gradle.properties
-      - name: Build and verify ARM64 package
+      - name: Test, build and verify the complete ARM64 package
         run: |
           python3 tool/test_verify_android_apk.py
           flutter pub get --enforce-lockfile
+          flutter test --no-pub --concurrency=1 test/core/services/asr/system_asr_service_test.dart test/features/settings/widgets/app_color_picker_test.dart test/shared/widgets/anchored_popover_motion_test.dart test/shared/widgets/floating_panel_test.dart
           bash tool/build_fork_android.sh 10026 android-arm64
           mkdir -p release
           cp build/app/outputs/flutter-apk/app-release.apk release/Ryan-Android-10026-unsigned.apk
@@ -49,7 +56,7 @@ jobs:
           sha256sum Ryan-Android-10026-unsigned.apk Ryan-Android-10026-source.tar.gz > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Ryan-Android-10026-unsigned
+          name: Ryan-Android-10026-full-unsigned
           path: release/
           if-no-files-found: error
           retention-days: 7
