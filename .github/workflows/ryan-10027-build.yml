@@ -27,12 +27,12 @@ jobs:
           git apply --index "$RUNNER_TEMP/microphone.patch"
           git rm --cached -r .ci/ryan-10026
           git rm --cached .github/workflows/ryan-10026-build.yml
+          git rm --cached -r .ci/ryan-10027
+          git rm --cached .github/workflows/ryan-10027-build.yml
           tree="$(git write-tree)"
           test "$tree" = 987d1de7c40fdc02f09101e5d1a8db8bba753ca3
           cat .ci/ryan-10027/part-*.b64 | base64 --decode > "$RUNNER_TEMP/ryan-10027.patch.gz"
           printf '%s  %s\n' 'c065ecf1b7ada07f0d56531b677909c4b8b01220dac97c51785c22c9c75bbab7' "$RUNNER_TEMP/ryan-10027.patch.gz" | sha256sum -c -
-          git rm --cached -r .ci/ryan-10027
-          git rm --cached .github/workflows/ryan-10027-build.yml
           gzip -dc "$RUNNER_TEMP/ryan-10027.patch.gz" | git apply --index
           tree="$(git write-tree)"
           test "$tree" = f45a6f711cfc7734f4c21083145ef64d4f5396b8
