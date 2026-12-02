@@ -1,0 +1,76 @@
+name: Ryan Android 10028 build
+on:
+  push:
+    branches: [codex/android-10028-build]
+permissions:
+  contents: read
+jobs:
+  build-unsigned:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RYAN_UNSIGNED_CI_BUILD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconstruct and verify Ryan source for 10028
+        run: |
+          cat .ci/ryan-10026/part-* > "$RUNNER_TEMP/ryan-10026.patch.gz"
+          printf '%s  %s\n' 'f2fc0c31d77750366ab333c58d53e4c36c9c9a90c2aad15a41727d5d45b50442' "$RUNNER_TEMP/ryan-10026.patch.gz" | sha256sum -c -
+          gzip -dc "$RUNNER_TEMP/ryan-10026.patch.gz" | git apply --index
+          for name in interface microphone; do
+            gzip -dc ".ci/ryan-10026/${name}.patch.gz" > "$RUNNER_TEMP/${name}.patch"
+          done
+          printf '%s  %s\n' '5ec8402cbf72da206c7bc45b05b8c75e67cb2114c0bc9a9315cb02934cfa60f5' "$RUNNER_TEMP/interface.patch" '5e09626f2f80b603b7eccd0b2a628c7592114846509f8e9afd40a7a24ccd29c7' "$RUNNER_TEMP/microphone.patch" | sha256sum -c -
+          git apply --index "$RUNNER_TEMP/interface.patch"
+          git apply --index "$RUNNER_TEMP/microphone.patch"
+          git rm --cached -r .ci/ryan-10026
+          git rm --cached .github/workflows/ryan-10026-build.yml
+          git rm --cached -r .ci/ryan-10027
+          git rm --cached .github/workflows/ryan-10027-build.yml
+          tree="$(git write-tree)"
+          test "$tree" = 987d1de7c40fdc02f09101e5d1a8db8bba753ca3
+          cat .ci/ryan-10027/part-*.b64 | base64 --decode > "$RUNNER_TEMP/ryan-10027.patch.gz"
+          printf '%s  %s\n' 'c065ecf1b7ada07f0d56531b677909c4b8b01220dac97c51785c22c9c75bbab7' "$RUNNER_TEMP/ryan-10027.patch.gz" | sha256sum -c -
+          gzip -dc "$RUNNER_TEMP/ryan-10027.patch.gz" | git apply --index
+          tree="$(git write-tree)"
+          test "$tree" = f45a6f711cfc7734f4c21083145ef64d4f5396b8
+          cat .ci/ryan-10028/*.b64 | base64 --decode > "$RUNNER_TEMP/ryan-10028.patch.gz"
+          printf '%s  %s\n' 'f07d5b14ec7512e0010a9480646c43dce84959c113a7112d299aa009e8a2436a' "$RUNNER_TEMP/ryan-10028.patch.gz" | sha256sum -c -
+          git rm --cached -r .ci/ryan-10028
+          git rm --cached .github/workflows/ryan-10028-build.yml
+          gzip -dc "$RUNNER_TEMP/ryan-10028.patch.gz" | git apply --index
+          tree="$(git write-tree)"
+          git archive --prefix=Ryan-Android-10028-source/ "$tree" | gzip -n > "$RUNNER_TEMP/Ryan-Android-10028-source.tar.gz"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.6'
+          channel: stable
+      - name: Prepare Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+          mkdir -p ~/.gradle
+          printf '%s\n' 'org.gradle.jvmargs=-Xmx3500m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8' 'org.gradle.workers.max=2' 'kotlin.compiler.execution.strategy=in-process' > ~/.gradle/gradle.properties
+      - name: Test, build and verify the complete ARM64 package
+        run: |
+          python3 tool/test_verify_android_apk.py
+          flutter pub get --enforce-lockfile
+          flutter test --no-pub --concurrency=1 test/core/providers/provider_catalog_preview_test.dart test/shared/widgets/settings_page_route_test.dart test/core/services/media/adapters/openai_images_test.dart
+          flutter test --no-pub --concurrency=1 --name 'shares gallery artwork|discovers on paste|graceful exit' test/features/media/media_creation_test.dart test/features/provider/provider_url_forms_test.dart test/features/home/controllers/home_page_controller_composer_draft_test.dart
+          bash tool/build_fork_android.sh 10028 android-arm64
+          mkdir -p release
+          cp build/app/outputs/flutter-apk/app-release.apk release/Ryan-Android-10028-unsigned.apk
+          cp "$RUNNER_TEMP/Ryan-Android-10028-source.tar.gz" release/
+          cd release
+          sha256sum Ryan-Android-10028-unsigned.apk Ryan-Android-10028-source.tar.gz > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ryan-Android-10028-full-unsigned
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
