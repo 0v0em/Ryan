@@ -50,6 +50,9 @@ jobs:
           printf '%s  %s\n' '927c2faa5eb0ddf521e59b660b9102518d2aeaafe9d38d45dd2e7f322cbcf3dd' "$RUNNER_TEMP/ray-brand.patch.gz" '981ce4fe268c563ca65d672f2ff009db9b9dc7ac8f26b51b24852fd764b1fdce' "$RUNNER_TEMP/ray-final.patch.gz" | sha256sum -c -
           gzip -dc "$RUNNER_TEMP/ray-brand.patch.gz" | git apply --index
           gzip -dc "$RUNNER_TEMP/ray-final.patch.gz" | git apply --index
+          cat .ci/ray-10029/approved-*.b64 | base64 --decode > "$RUNNER_TEMP/ray-approved.patch.gz"
+          printf '%s  %s\n' 'bc1953312cb6fcbe8b13041dfd5de4cfebbf4db34b24fba3a278b1cf77bf6f9b' "$RUNNER_TEMP/ray-approved.patch.gz" | sha256sum -c -
+          gzip -dc "$RUNNER_TEMP/ray-approved.patch.gz" | git apply --index
           tree="$(git write-tree)"
           git archive --prefix=Ray-Android-10029-source/ "$tree" | gzip -n > "$RUNNER_TEMP/Ray-Android-10029-source.tar.gz"
       - uses: actions/setup-java@v4
@@ -69,7 +72,7 @@ jobs:
         run: |
           python3 tool/test_verify_android_apk.py
           flutter pub get --enforce-lockfile
-          flutter test --no-pub --concurrency=1 test/core/app_brand_localizations_test.dart test/shared/widgets/action_confirmation_test.dart test/shared/widgets/settings_page_route_test.dart test/features/settings/search/settings_adjustment_test.dart test/core/providers/provider_catalog_preview_test.dart
+          flutter test --no-pub --concurrency=1 test/core/app_brand_localizations_test.dart test/shared/widgets/action_confirmation_test.dart test/shared/widgets/settings_page_route_test.dart test/features/settings/search/settings_adjustment_test.dart test/features/settings/pages/about_page_test.dart test/core/providers/provider_catalog_preview_test.dart
           flutter test --no-pub --concurrency=1 --name 'shares gallery artwork|discovers on paste|graceful exit|shows GIF only' test/features/media/media_creation_test.dart test/features/provider/provider_url_forms_test.dart test/features/home/controllers/home_page_controller_composer_draft_test.dart
           bash tool/build_fork_android.sh 10029 android-arm64
           apk=build/app/outputs/flutter-apk/app-release.apk
@@ -77,6 +80,7 @@ jobs:
           test "$("$sdk/aapt2" dump packagename "$apk")" = 'com.psyche.ray'
           "$sdk/aapt2" dump badging "$apk" > "$RUNNER_TEMP/ray-badging.txt"
           grep -Fx "application-label:'Ray'" "$RUNNER_TEMP/ray-badging.txt"
+          cmp LICENSE <(unzip -p "$apk" assets/flutter_assets/LICENSE)
           mkdir -p release
           cp build/app/outputs/flutter-apk/app-release.apk release/Ray-Android-10029-unsigned.apk
           cp "$RUNNER_TEMP/Ray-Android-10029-source.tar.gz" release/
@@ -84,7 +88,7 @@ jobs:
           sha256sum Ray-Android-10029-unsigned.apk Ray-Android-10029-source.tar.gz > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Ray-Android-10029-full-unsigned
+          name: Ray-Android-10029-final-unsigned
           path: release/
           if-no-files-found: error
           retention-days: 7
