@@ -16,6 +16,8 @@ jobs:
           persist-credentials: false
       - name: Reconstruct and verify Ryan source for 10028
         run: |
+          git rm --cached -r .ci/ryan-10028
+          git rm --cached .github/workflows/ryan-10028-build.yml
           cat .ci/ryan-10026/part-* > "$RUNNER_TEMP/ryan-10026.patch.gz"
           printf '%s  %s\n' 'f2fc0c31d77750366ab333c58d53e4c36c9c9a90c2aad15a41727d5d45b50442' "$RUNNER_TEMP/ryan-10026.patch.gz" | sha256sum -c -
           gzip -dc "$RUNNER_TEMP/ryan-10026.patch.gz" | git apply --index
@@ -38,8 +40,6 @@ jobs:
           test "$tree" = f45a6f711cfc7734f4c21083145ef64d4f5396b8
           cat .ci/ryan-10028/*.b64 | base64 --decode > "$RUNNER_TEMP/ryan-10028.patch.gz"
           printf '%s  %s\n' 'f07d5b14ec7512e0010a9480646c43dce84959c113a7112d299aa009e8a2436a' "$RUNNER_TEMP/ryan-10028.patch.gz" | sha256sum -c -
-          git rm --cached -r .ci/ryan-10028
-          git rm --cached .github/workflows/ryan-10028-build.yml
           gzip -dc "$RUNNER_TEMP/ryan-10028.patch.gz" | git apply --index
           tree="$(git write-tree)"
           git archive --prefix=Ryan-Android-10028-source/ "$tree" | gzip -n > "$RUNNER_TEMP/Ryan-Android-10028-source.tar.gz"
