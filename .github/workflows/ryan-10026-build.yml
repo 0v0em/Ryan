@@ -1,0 +1,55 @@
+name: Ryan Android 10026 build
+on:
+  push:
+    branches: [codex/android-10026-build]
+permissions:
+  contents: read
+jobs:
+  build-unsigned:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RYAN_UNSIGNED_CI_BUILD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconstruct verified 10026 source
+        run: |
+          cat .ci/ryan-10026/part-* > "$RUNNER_TEMP/ryan-10026.patch.gz"
+          printf '%s  %s\n' 'f2fc0c31d77750366ab333c58d53e4c36c9c9a90c2aad15a41727d5d45b50442' "$RUNNER_TEMP/ryan-10026.patch.gz" | sha256sum -c -
+          gzip -dc "$RUNNER_TEMP/ryan-10026.patch.gz" | git apply --index
+          git rm --cached -r .ci/ryan-10026
+          git rm --cached .github/workflows/ryan-10026-build.yml
+          tree="$(git write-tree)"
+          test "$tree" = 407c4e6e80555eae935ec5317f73bbcfc19798c1
+          git archive --prefix=Ryan-Android-10026-source/ "$tree" | gzip -n > "$RUNNER_TEMP/Ryan-Android-10026-source.tar.gz"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.6'
+          channel: stable
+      - name: Prepare Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+          mkdir -p ~/.gradle
+          printf '%s\n' 'org.gradle.jvmargs=-Xmx3500m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8' 'org.gradle.workers.max=2' 'kotlin.compiler.execution.strategy=in-process' > ~/.gradle/gradle.properties
+      - name: Build and verify ARM64 package
+        run: |
+          python3 tool/test_verify_android_apk.py
+          flutter pub get --enforce-lockfile
+          bash tool/build_fork_android.sh 10026 android-arm64
+          mkdir -p release
+          cp build/app/outputs/flutter-apk/app-release.apk release/Ryan-Android-10026-unsigned.apk
+          cp "$RUNNER_TEMP/Ryan-Android-10026-source.tar.gz" release/
+          cd release
+          sha256sum Ryan-Android-10026-unsigned.apk Ryan-Android-10026-source.tar.gz > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ryan-Android-10026-unsigned
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
